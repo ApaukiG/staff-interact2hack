@@ -1,0 +1,40 @@
+/* Estilos base. Solo usa tokens de tokens.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: var(--texto-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: var(--anillo-foco); outline-offset: var(--separacion-foco); }
+
+a { color: var(--color-acento); }
+
+h1, h2, h3, p { margin: 0; }
+
+.kicker {
+  font: var(--texto-kicker);
+  letter-spacing: var(--espaciado-kicker);
+  text-transform: uppercase;
+  color: var(--color-acento);
+}
+
+.titulo-pantalla {
+  font: var(--texto-titulo);
+  text-transform: uppercase;
+}
+
+@media (min-width: 900px) {
+  .titulo-pantalla { font: var(--texto-titulo-escritorio); }
+}
+
+.suave { color: var(--color-texto-suave); }
+.dato { font: var(--texto-dato); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}

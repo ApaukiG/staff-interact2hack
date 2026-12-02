@@ -1,0 +1,65 @@
+/* Tokens del sistema «Credencial Neón». Fuente de verdad: DESIGN.md §5.
+   Ningún otro archivo escribe un color, una fuente o un tamaño literal (DESIGN.md D-02). */
+
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/big-shoulders-display-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 900; font-display: swap; src: url("/fonts/big-shoulders-display-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/sora-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/sora-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  /* 5.1 Color · base */
+  --color-fondo: #050307;
+  --color-superficie: #0B0612;
+  --color-texto: #FFFFFF;
+  --color-texto-suave: #A5A4A6;
+  --color-borde: #28262A;
+  --color-borde-control: #69686A;
+  --color-acento: #A46CFB;
+  --color-sobre-acento: #0B0612;
+  --color-ahora: #5CF000;
+  --color-profundo: #5B2BB5;
+  /* 5.1 Color · estados y marcas */
+  --color-vencida: #FF6B5E;
+  --color-por-vencer: #FFB547;
+
+  /* 5.2 Tipografía */
+  --fuente-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --fuente-texto: "Sora", "Segoe UI", sans-serif;
+  --texto-cifra: 900 40px/36px var(--fuente-display);
+  --texto-titulo: 900 32px/30px var(--fuente-display);
+  --texto-titulo-escritorio: 900 44px/40px var(--fuente-display);
+  --texto-tarjeta: 900 24px/24px var(--fuente-display);
+  --texto-destacado: 600 17px/24px var(--fuente-texto);
+  --texto-base: 400 16px/24px var(--fuente-texto);
+  --texto-dato: 600 15px/20px var(--fuente-texto);
+  --texto-pequeno: 400 13px/20px var(--fuente-texto);
+  --texto-kicker: 600 13px/16px var(--fuente-texto);
+  --espaciado-kicker: 0.16em;
+
+  /* 5.3 Espaciado, bordes y radios */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+  --espacio-8: 64px;
+  --radio: 0;
+  --radio-punto: 50%;
+  --borde-fino: 1px solid;
+  --borde-control: 2px solid;
+  --borde-estado: 4px;
+  --alto-tactil: 48px;
+  --anillo-foco: 3px solid var(--color-ahora);
+  --separacion-foco: 2px;
+
+  /* 5.4 Movimiento */
+  --duracion-estado: 200ms;
+  --duracion-panel: 300ms;
+  --curva: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duracion-estado: 0ms; --duracion-panel: 0ms; }
+}
