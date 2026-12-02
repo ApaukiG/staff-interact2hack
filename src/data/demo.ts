@@ -1,0 +1,65 @@
+import type { Tarea, Usuario } from './tipos'
+
+// Datos de prueba del Avance 3. Sin base de datos: todo vive en memoria.
+
+export const LUGARES = [
+  'Casa Blanca',
+  'Salón Azul',
+  'Da Vinci',
+  'Teatro Calderón de la Barca',
+  'Teatro Shakespeare',
+] // P-26
+
+export const USUARIOS: Usuario[] = [
+  { id: 'u-admin', nombre: 'Andrés Mora', correo: 'amora@usfq.edu.ec', telefono: '0991111111', perfil: 'admin', disponibilidad: 'Todo el evento' },
+  { id: 'u-apauki', nombre: 'Apauki Guandinango', correo: 'pguandinango@estud.usfq.edu.ec', telefono: '0992222222', perfil: 'staff', disponibilidad: 'Vie–Dom 08:00–18:00' },
+  { id: 'u-ana', nombre: 'Ana Torres', correo: 'atorres@estud.usfq.edu.ec', telefono: '0993333333', perfil: 'staff', disponibilidad: 'Vie–Sáb 08:00–14:00' },
+  { id: 'u-luis', nombre: 'Luis Paredes', correo: 'lparedes@estud.usfq.edu.ec', telefono: '0994444444', perfil: 'staff', disponibilidad: 'Sáb–Dom 12:00–20:00' },
+  { id: 'u-sofia', nombre: 'Sofía Cevallos', correo: 'scevallos@estud.usfq.edu.ec', telefono: '0995555555', perfil: 'staff', disponibilidad: 'Vie–Dom 10:00–16:00' },
+]
+
+const enMinutos = (min: number) => new Date(Date.now() + min * 60_000).toISOString()
+
+let n = 0
+const pasos = (...textos: string[]) => textos.map((texto) => ({ id: `p-${++n}`, texto, hecho: false }))
+
+export function tareasDemo(): Tarea[] {
+  return [
+    {
+      id: 't-1', titulo: 'Revisar sonido y proyector', lugar: 'Teatro Calderón de la Barca', vence: enMinutos(38),
+      responsables: ['u-apauki', 'u-ana'], urgente: false,
+      checklist: pasos('Encender el proyector y probar la imagen', 'Probar los dos micrófonos inalámbricos', 'Revisar el cable HDMI del atril', 'Avisar al organizador que todo está listo'),
+    },
+    {
+      id: 't-2', titulo: 'Guiar a los jurados al Salón Azul', lugar: 'Casa Blanca', vence: enMinutos(150),
+      responsables: ['u-apauki'], urgente: false,
+      checklist: pasos('Recibir a los jurados en la entrada', 'Entregar credenciales', 'Acompañarlos al Salón Azul'),
+    },
+    {
+      id: 't-3', titulo: 'Reponer agua en las mesas', lugar: 'Da Vinci', vence: enMinutos(25),
+      responsables: [], urgente: true,
+      checklist: pasos('Retirar botellas vacías', 'Colocar dos botellas por mesa'),
+    },
+    {
+      id: 't-4', titulo: 'Armar el registro de equipos', lugar: 'Casa Blanca', vence: enMinutos(-20),
+      responsables: ['u-luis'], urgente: false,
+      checklist: pasos('Colocar la mesa de registro', 'Imprimir la lista de equipos', 'Preparar las pulseras'),
+    },
+    {
+      id: 't-5', titulo: 'Preparar el almuerzo de los jurados', lugar: 'Salón Azul', vence: enMinutos(240),
+      responsables: [], urgente: false,
+      checklist: pasos('Confirmar el pedido con catering', 'Montar la mesa'),
+    },
+    {
+      id: 't-6', titulo: 'Colocar señalética de baños', lugar: 'Teatro Shakespeare', vence: enMinutos(-90),
+      responsables: ['u-apauki'], urgente: false,
+      checklist: pasos('Pegar carteles en el pasillo', 'Pegar carteles en las puertas').map((p) => ({ ...p, hecho: true })),
+      completadaPor: 'u-apauki', completadaEn: enMinutos(-110), observaciones: 'Faltó un cartel en el segundo piso.',
+    },
+    {
+      id: 't-7', titulo: 'Probar el internet del Da Vinci', lugar: 'Da Vinci', vence: enMinutos(300),
+      responsables: ['u-sofia'], urgente: false,
+      checklist: pasos('Conectarse a la red del evento', 'Hacer una prueba de velocidad'),
+    },
+  ]
+}

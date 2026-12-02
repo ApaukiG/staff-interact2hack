@@ -1,0 +1,100 @@
+import { useState } from 'react'
+import { Aviso } from '../components/Aviso'
+import { Contador } from '../components/Contador'
+import { DeslizaFinalizar } from '../components/DeslizaFinalizar'
+import { Insignia, MarcaTiempo } from '../components/Estado'
+import { Icono } from '../components/Icono'
+import { estadoDe, hora, visibleParaStaff } from '../data/reglas'
+import { ir } from '../state/ruta'
+import { useTareas, usuarioPorId } from '../state/Tareas'
+import { StaffMarco } from './StaffMarco'
+
+/** Ejecución de una tarea en el celular (E4). */
+export function DetalleTarea({ id }: { id: string }) {
+  const { tareas, ahora, usuarioId, marcarPaso, finalizar } = useTareas()
+  const [observaciones, setObservaciones] = useState('')
+  const tarea = tareas.find((t) => t.id === id)
+
+  if (!tarea || !visibleParaStaff(tarea, usuarioId)) {
+    return (
+      <StaffMarco>
+        <Aviso tipo="error">Esta tarea no existe o no está asignada a ti.</Aviso>
+        <a className="boton secundario" href="#/tareas">Volver a mis tareas</a>
+      </StaffMarco>
+    )
+  }
+
+  const estado = estadoDe(tarea, ahora)
+  const enEjecucion = estado === 'ejecucion'
+  const hechos = tarea.checklist.filter((p) => p.hecho).length
+  const total = tarea.checklist.length
+  const faltan = total - hechos
+  const companeros = tarea.responsables.filter((r) => r !== usuarioId).map(usuarioPorId).filter(Boolean)
+
+  if (tarea.completadaPor) {
+    return (
+      <StaffMarco activa="historial">
+        <Aviso tipo="exito">
+          Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre} a las {hora(tarea.completadaEn!)}.
+        </Aviso>
+        <h1 className="titulo-pantalla">{tarea.titulo}</h1>
+        {tarea.observaciones && <p className="suave bloque">Observaciones: {tarea.observaciones}</p>}
+        <a className="boton secundario" href="#/tareas">Volver a mis tareas</a>
+      </StaffMarco>
+    )
+  }
+
+  return (
+    // R19: mientras está en ejecución no hay navegación ni «Volver».
+    <StaffMarco ocultarNav={enEjecucion}>
+      {enEjecucion ? (
+        <p className="pequeno suave">Termina la tarea para volver a tu lista (R19).</p>
+      ) : (
+        <a className="volver" href="#/tareas"><Icono nombre="atras" />Mis tareas</a>
+      )}
+
+      <div className="fila-flex">
+        <Insignia estado={estado} />
+        <MarcaTiempo tarea={tarea} ahora={ahora} />
+      </div>
+      <h1 className="titulo-pantalla">{tarea.titulo}</h1>
+      <p className="dato con-icono"><Icono nombre="lugar" clase="ic ic-chico" />{tarea.lugar} · vence {hora(tarea.vence)}</p>
+
+      <Contador tarea={tarea} ahora={ahora} />
+
+      <fieldset className="checklist">
+        <legend className="kicker">Checklist · {hechos} de {total}</legend>
+        {tarea.checklist.map((p) => (
+          <label key={p.id} className="paso">
+            <input type="checkbox" checked={p.hecho} onChange={() => marcarPaso(tarea.id, p.id)} />
+            <span>{p.texto}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      {companeros.length > 0 && (
+        <section className="bloque">
+          <h2 className="kicker suave">Con quién la haces</h2>
+          {companeros.map((c) => (
+            <div key={c!.id} className="contacto">
+              <span className="destacado">{c!.nombre}</span>
+              <a href={`tel:${c!.telefono}`}><Icono nombre="tel" clase="ic ic-chico" />Llamar</a>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="campo bloque">
+        <label htmlFor="observaciones">Observaciones (opcional)</label>
+        <textarea id="observaciones" value={observaciones} onChange={(e) => setObservaciones(e.target.value)}
+          placeholder="Algo que el organizador deba saber" />
+      </div>
+
+      <DeslizaFinalizar
+        habilitado={faltan === 0}
+        motivo={`Marca ${faltan === 1 ? 'el paso que falta' : `los ${faltan} pasos que faltan`} para poder finalizar.`}
+        alFinalizar={() => { finalizar(tarea.id, observaciones); ir(`/tarea/${tarea.id}`) }}
+      />
+    </StaffMarco>
+  )
+}

@@ -54,6 +54,15 @@
   --anillo-foco: 3px solid var(--color-ahora);
   --separacion-foco: 2px;
 
+  /* Medidas de componentes (DESIGN.md §7) */
+  --icono-chico: 16px;
+  --icono: 24px;
+  --casilla: 28px;
+  --alto-deslizador: calc(var(--alto-tactil) + var(--espacio-2));
+  --alto-nav: 64px;
+  --ancho-movil: 480px;
+  --ancho-maximo: 1200px;
+
   /* 5.4 Movimiento */
   --duracion-estado: 200ms;
   --duracion-panel: 300ms;
