@@ -100,6 +100,15 @@ Una tarea eliminada (R21) no se muestra, así que no tiene color.
 | `--fuente-display` | `"Big Shoulders Display", "Arial Narrow", sans-serif` (pesos 700 y 900) |
 | `--fuente-texto` | `"Sora", "Segoe UI", sans-serif` (pesos 400 y 600) |
 
+Las fuentes viven en el repo, en `public/fonts/` (archivos `.woff2`, subconjunto latino, con su licencia OFL). Se cargan con `@font-face` desde ahí; nunca desde Google Fonts ni otro servicio externo, para que la tipografía no cambie sin conexión.
+
+| Archivo | Familia | Peso |
+| --- | --- | --- |
+| `big-shoulders-display-latin-700-normal.woff2` | Big Shoulders Display | 700 |
+| `big-shoulders-display-latin-900-normal.woff2` | Big Shoulders Display | 900 |
+| `sora-latin-400-normal.woff2` | Sora | 400 |
+| `sora-latin-600-normal.woff2` | Sora | 600 |
+
 | Nivel | Fuente | Tamaño / alto de línea | Peso | Uso |
 | --- | --- | --- | --- | --- |
 | `--texto-cifra` | display | 40 / 36 px | 900 | Contador, conteos del tablero |
@@ -331,6 +340,7 @@ Además:
 | D-13 | No hay desplazamiento horizontal a 360 px. | `document.documentElement.scrollWidth` es 360 en una ventana de 360 px. |
 | D-14 | Ningún texto baja de 13 px y Big Shoulders no baja de 24 px. | En las herramientas del navegador, el tamaño calculado de todo texto es ≥ 13 px y el de Big Shoulders ≥ 24 px. |
 | D-15 | Con movimiento reducido no hay transiciones. | Con `prefers-reduced-motion: reduce` activado en el navegador, las duraciones calculadas son 0. |
+| D-16 | Las fuentes se cargan desde el repo. | `grep -rn "fonts.googleapis\|fonts.gstatic" src docs` no devuelve nada, y en la pestaña Red del navegador las fuentes vienen de `/fonts/`. |
 
 ## 11. Supuestos de diseño
 
