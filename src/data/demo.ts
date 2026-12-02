@@ -11,7 +11,7 @@ export const LUGARES = [
 ] // P-26
 
 export const USUARIOS: Usuario[] = [
-  { id: 'u-admin', nombre: 'Andrés Mora', correo: 'amora@usfq.edu.ec', telefono: '0991111111', perfil: 'admin', disponibilidad: { desde: 0, hasta: 24 } },
+  { id: 'u-admin', nombre: 'Andrés Parra', correo: 'aparra@usfq.edu.ec', telefono: '0991111111', perfil: 'admin', disponibilidad: { desde: 0, hasta: 24 } },
   { id: 'u-apauki', nombre: 'Apauki Guandinango', correo: 'pguandinango@estud.usfq.edu.ec', telefono: '0992222222', perfil: 'staff', disponibilidad: { desde: 8, hasta: 18 } },
   { id: 'u-ana', nombre: 'Ana Torres', correo: 'atorres@estud.usfq.edu.ec', telefono: '0993333333', perfil: 'staff', disponibilidad: { desde: 8, hasta: 14 } },
   { id: 'u-luis', nombre: 'Luis Paredes', correo: 'lparedes@estud.usfq.edu.ec', telefono: '0994444444', perfil: 'staff', disponibilidad: { desde: 12, hasta: 20 } },

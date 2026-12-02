@@ -48,7 +48,7 @@ export function DetalleTarea({ id }: { id: string }) {
     // R19: mientras está en ejecución no hay navegación ni «Volver».
     <StaffMarco ocultarNav={enEjecucion}>
       {enEjecucion ? (
-        <p className="pequeno suave">Termina la tarea para volver a tu lista (R19).</p>
+        <p className="pequeno suave">Termina la tarea para volver a tu lista.</p>
       ) : (
         <a className="volver" href="#/tareas"><Icono nombre="atras" />Mis tareas</a>
       )}
