@@ -66,20 +66,26 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - **R7.** Una tarea en ejecución no se puede editar ni eliminar.
 - **R8.** Solo se puede finalizar una tarea con todos los ítems del checklist marcados.
 - **R9.** Finalizar una tarea exige una doble confirmación.
-- **R10.** Si hay varios responsables, basta con que uno la complete; queda registrado su nombre.
-- **R11.** Una tarea que pasa su fecha de vencimiento sin completarse queda «Vencida»; el administrador puede reasignarla y cambiar la fecha.
-- **R12.** Una tarea está «por vencer» cuando falta menos de 1 hora para su vencimiento y no está completada; se muestra un aviso en la parte superior de la pantalla.
+- **R10.** Si una tarea tiene varios responsables, basta con que uno la complete.
+- **R11.** Una tarea que pasa su fecha y hora de vencimiento sin completarse queda «Vencida».
+- **R12.** Una tarea está «por vencer» cuando falta menos de 1 hora para su vencimiento y no está completada.
 - **R13.** El tablero se ordena: vencidas, por vencer, en ejecución, sin asignar y completadas.
-- **R14.** El staff solo ve sus tareas; el administrador ve todas.
+- **R14.** El staff solo ve las tareas que tiene asignadas.
 - **R15.** Al asignar una tarea solo se muestran los miembros del staff disponibles en ese horario.
 - **R16.** Las tareas completadas no se pueden eliminar.
 - **R17.** Dos administradores no pueden editar la misma tarea a la vez; se usa un estado «En edición».
-- **R18.** Una tarea urgente puede completarla cualquier miembro del staff; se cierra con el primero que la completa.
+- **R18.** Una tarea urgente puede completarla cualquier miembro del staff, aunque no esté asignado.
 - **R19.** El staff no puede salir de una tarea en ejecución hasta terminarla.
-- **R20.** Sin conexión, el sistema avisa «No tienes conexión» y no permite guardar. No hay modo offline.
+- **R20.** Sin conexión, el sistema muestra el aviso «No tienes conexión».
 - **R21.** Eliminar una tarea no la borra del registro: queda marcada como eliminada y deja de mostrarse.
 - **R22.** Al completar una tarea, el staff puede escribir observaciones; el campo es opcional.
 - **R23.** Eliminar un usuario no lo borra del registro: queda desactivado y su nombre se conserva en las tareas que ejecutó.
+- **R24.** Al completarse una tarea, queda registrado el nombre de quien la completó.
+- **R25.** El administrador puede reasignar una tarea vencida y cambiar su fecha y hora de vencimiento.
+- **R26.** Mientras una tarea esté «por vencer», se muestra un aviso en la parte superior de la pantalla.
+- **R27.** El administrador ve todas las tareas.
+- **R28.** Una tarea urgente se cierra cuando el primer miembro del staff la completa.
+- **R29.** Sin conexión, el sistema no permite guardar cambios.
 
 ## 7. Épicas
 
@@ -96,6 +102,7 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - [SUPUESTO] La app usa la identidad visual del Interact2Hack, con los materiales que el cliente compartirá.
 - [SUPUESTO] Meta de éxito propuesta: al menos el 90 % de las tareas del evento se asignan y cierran en la app. Pregunta: ¿cómo sabremos que la app funcionó en el evento?
 - [SUPUESTO] La disponibilidad del staff se compara con la fecha y hora de vencimiento de la tarea (la tarea no tiene hora de inicio). Pregunta: ¿con qué hora se compara la disponibilidad al asignar?
+- [SUPUESTO] R13 no menciona las tareas pendientes: van en un grupo propio del tablero, entre «Sin asignar» y «Completadas». Pregunta: ¿dónde van las tareas pendientes en el tablero?
 - [SUPUESTO] Dentro de cada grupo del tablero, la tarea que vence primero va arriba. Pregunta: ¿qué orden prefiere dentro de cada grupo?
 - [SUPUESTO] Las tareas urgentes y el contador de tiempo (Should) no entran en el avance funcional del 2 de diciembre. Pregunta: si no entra todo, ¿qué prefiere ver primero?
 - Punto abierto: cuántos administradores habrá y cómo se reparten el trabajo. Pregunta: ¿alguno tendrá permisos distintos?
@@ -130,3 +137,9 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 | R21 | P-41 |
 | R22 | D2L («Cómo completar una tarea»), P-04 |
 | R23 | D2L («gestión de usuarios»), P-41 |
+| R24 | P-03, P-14 |
+| R25 | P-02 |
+| R26 | P-32 |
+| R27 | P-25 |
+| R28 | P-21 |
+| R29 | P-39 |

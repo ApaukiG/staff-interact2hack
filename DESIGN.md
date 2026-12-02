@@ -222,7 +222,7 @@ Bloque sobre `--color-superficie` con barra izquierda de `--borde-estado`, icono
 
 | Tipo | Color de la barra y del icono | Ejemplo | Rol |
 | --- | --- | --- | --- |
-| Por vencer (R12) | `--color-por-vencer` | «Revisar sonido y proyector vence a las 09:00.» | `status` |
+| Por vencer (R12, R26) | `--color-por-vencer` | «Revisar sonido y proyector vence a las 09:00.» | `status` |
 | Error / sin conexión (R20) | `--color-vencida` | «No tienes conexión. Tus cambios no se guardaron.» | `alert` |
 | Éxito | `--color-ahora` | «Tarea finalizada. Gracias, Apauki.» | `status` |
 | Información | `--color-acento` | «Esta tarea está en edición por Andrés.» | `status` |
@@ -251,7 +251,7 @@ Tabla con `caption` «Tablero de tareas, ordenado por prioridad» (A-14). Column
 | --- | --- |
 | Cargando | Bloques del tamaño de las tarjetas o filas en `--color-superficie`, sin brillo animado. |
 | Vacío | Texto que explica qué falta: «No tienes tareas asignadas. Cuando un organizador te asigne una, aparecerá aquí.» |
-| Sin conexión | Aviso de error fijo arriba y «Desliza para finalizar» deshabilitado con el motivo (R20). |
+| Sin conexión | Aviso de error fijo arriba y «Desliza para finalizar» deshabilitado con el motivo (R20, R29). |
 | Error | Aviso de error con la acción «Reintentar». |
 
 ## 8. Accesibilidad
