@@ -1,8 +1,6 @@
 # PRD · Herramienta de organización del staff del Interact2Hack
 
-**Fuentes:** docs/cliente/preguntas.md (respuestas del cliente, 11 de noviembre de 2026).
-
-> **Nota:** este PRD no se basó en la descripción del proyecto de D2L, que no estaba disponible en `docs/fuentes/`. Se construyó solo con las preguntas del avance 1 y las respuestas del cliente.
+**Fuentes:** `docs/fuentes/descripcion-proyecto.md` (descripción del proyecto en D2L, citada como «D2L») y `docs/cliente/preguntas.md` (respuestas del cliente, 11 de noviembre de 2026, citadas como P-xx).
 
 ## 1. Problema y contexto
 
@@ -25,10 +23,10 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 
 **Must**
 - Inicio de sesión con usuarios creados por el administrador (sin registro abierto).
-- Gestión de usuarios: nombre, correo de la universidad, teléfono, perfil y disponibilidad.
+- Gestión de usuarios: ver, crear, editar y eliminar usuarios con nombre, correo de la universidad, teléfono, perfil y disponibilidad.
 - Gestión de tareas: título, fecha y hora de vencimiento, lugar, checklist y responsables.
 - Lista de lugares precargada y editable.
-- Ejecución de tareas por el staff con checklist obligatorio y doble confirmación.
+- Ejecución de tareas por el staff con checklist obligatorio, campo opcional de observaciones y doble confirmación.
 - Estados de tarea y tablero ordenado por prioridad.
 - Aviso de tareas próximas a vencer.
 - Recuperación de contraseña por correo.
@@ -80,13 +78,15 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - **R19.** El staff no puede salir de una tarea en ejecución hasta terminarla.
 - **R20.** Sin conexión, el sistema avisa «No tienes conexión» y no permite guardar. No hay modo offline.
 - **R21.** Eliminar una tarea no la borra del registro: queda marcada como eliminada y deja de mostrarse.
+- **R22.** Al completar una tarea, el staff puede escribir observaciones; el campo es opcional.
+- **R23.** Eliminar un usuario no lo borra del registro: queda desactivado y su nombre se conserva en las tareas que ejecutó.
 
 ## 7. Épicas
 
 - **E1 · Acceso y cuentas (Must).** Inicio de sesión, recuperación de contraseña por correo y cambio de contraseña desde el perfil.
-- **E2 · Administración de usuarios (Must).** Crear usuarios con perfil y disponibilidad, enviar credenciales por correo y editar disponibilidad.
+- **E2 · Administración de usuarios (Must).** Ver, crear, editar y eliminar usuarios con perfil y disponibilidad, y enviar credenciales por correo.
 - **E3 · Gestión de tareas (Must).** Crear, editar y reasignar tareas con lugar, checklist, vencimiento y responsables; marcar como urgentes.
-- **E4 · Ejecución de tareas en el celular (Must).** Ver tareas asignadas, ejecutar el checklist, ver el contador y finalizar con doble confirmación.
+- **E4 · Ejecución de tareas en el celular (Must).** Ver tareas asignadas y su estado, ver el detalle completo, ejecutar el checklist, escribir observaciones opcionales, ver el contador y finalizar con doble confirmación.
 - **E5 · Tablero del administrador (Must).** Vista única del estado de todas las tareas, ordenada por prioridad, con avisos de vencimiento.
 - **E6 · Historial y registro (Should).** Historial del staff, pestaña de completadas y bitácora.
 
@@ -99,6 +99,8 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - [SUPUESTO] Dentro de cada grupo del tablero, la tarea que vence primero va arriba. Pregunta: ¿qué orden prefiere dentro de cada grupo?
 - [SUPUESTO] Las tareas urgentes y el contador de tiempo (Should) no entran en el avance funcional del 2 de diciembre. Pregunta: si no entra todo, ¿qué prefiere ver primero?
 - Punto abierto: cuántos administradores habrá y cómo se reparten el trabajo. Pregunta: ¿alguno tendrá permisos distintos?
+- Punto abierto: autoeliminación de administradores. Pregunta: ¿un administrador puede eliminarse a sí mismo, o el sistema lo impide?
+- Punto abierto: reabrir tareas completadas. Pregunta: si una tarea se marcó como completada por error, ¿alguien puede reabrirla? ¿Quién?
 - Punto abierto: registro de presencia del staff durante el evento. Pregunta: ¿hace falta registrar quién llegó cada día, o basta con la disponibilidad?
 
 ## 9. Trazabilidad
@@ -126,3 +128,5 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 | R19 | P-29 |
 | R20 | P-39 |
 | R21 | P-41 |
+| R22 | D2L («Cómo completar una tarea»), P-04 |
+| R23 | D2L («gestión de usuarios»), P-41 |
