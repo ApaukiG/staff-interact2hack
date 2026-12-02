@@ -11,11 +11,11 @@ export const LUGARES = [
 ] // P-26
 
 export const USUARIOS: Usuario[] = [
-  { id: 'u-admin', nombre: 'Andrés Mora', correo: 'amora@usfq.edu.ec', telefono: '0991111111', perfil: 'admin', disponibilidad: 'Todo el evento' },
-  { id: 'u-apauki', nombre: 'Apauki Guandinango', correo: 'pguandinango@estud.usfq.edu.ec', telefono: '0992222222', perfil: 'staff', disponibilidad: 'Vie–Dom 08:00–18:00' },
-  { id: 'u-ana', nombre: 'Ana Torres', correo: 'atorres@estud.usfq.edu.ec', telefono: '0993333333', perfil: 'staff', disponibilidad: 'Vie–Sáb 08:00–14:00' },
-  { id: 'u-luis', nombre: 'Luis Paredes', correo: 'lparedes@estud.usfq.edu.ec', telefono: '0994444444', perfil: 'staff', disponibilidad: 'Sáb–Dom 12:00–20:00' },
-  { id: 'u-sofia', nombre: 'Sofía Cevallos', correo: 'scevallos@estud.usfq.edu.ec', telefono: '0995555555', perfil: 'staff', disponibilidad: 'Vie–Dom 10:00–16:00' },
+  { id: 'u-admin', nombre: 'Andrés Mora', correo: 'amora@usfq.edu.ec', telefono: '0991111111', perfil: 'admin', disponibilidad: { desde: 0, hasta: 24 } },
+  { id: 'u-apauki', nombre: 'Apauki Guandinango', correo: 'pguandinango@estud.usfq.edu.ec', telefono: '0992222222', perfil: 'staff', disponibilidad: { desde: 8, hasta: 18 } },
+  { id: 'u-ana', nombre: 'Ana Torres', correo: 'atorres@estud.usfq.edu.ec', telefono: '0993333333', perfil: 'staff', disponibilidad: { desde: 8, hasta: 14 } },
+  { id: 'u-luis', nombre: 'Luis Paredes', correo: 'lparedes@estud.usfq.edu.ec', telefono: '0994444444', perfil: 'staff', disponibilidad: { desde: 12, hasta: 20 } },
+  { id: 'u-sofia', nombre: 'Sofía Cevallos', correo: 'scevallos@estud.usfq.edu.ec', telefono: '0995555555', perfil: 'staff', disponibilidad: { desde: 10, hasta: 16 } },
 ]
 
 const enMinutos = (min: number) => new Date(Date.now() + min * 60_000).toISOString()

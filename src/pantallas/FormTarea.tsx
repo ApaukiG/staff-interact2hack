@@ -1,0 +1,170 @@
+import { useState, type FormEvent } from 'react'
+import { Aviso } from '../components/Aviso'
+import { Icono } from '../components/Icono'
+import { LUGARES, USUARIOS } from '../data/demo'
+import { disponibleA, estadoDe, franja } from '../data/reglas'
+import type { PasoChecklist, Tarea } from '../data/tipos'
+import { ir } from '../state/ruta'
+import { useTareas } from '../state/Tareas'
+import { AdminMarco } from './AdminMarco'
+
+// datetime-local trabaja con hora local sin zona.
+const aLocal = (iso: string) => {
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+}
+
+let siguiente = 100
+const nuevoId = (prefijo: string) => `${prefijo}-${++siguiente}`
+
+/** E3 · Crear, editar y reasignar tareas. */
+export function FormTarea({ id }: { id?: string }) {
+  const { tareas, ahora, guardarTarea, eliminarTarea } = useTareas()
+  const original = id ? tareas.find((t) => t.id === id) : undefined
+
+  const [titulo, setTitulo] = useState(original?.titulo ?? '')
+  const [vence, setVence] = useState(original ? aLocal(original.vence) : aLocal(new Date(ahora + 2 * 3_600_000).toISOString()))
+  const [lugar, setLugar] = useState(original?.lugar ?? '')
+  const [pasos, setPasos] = useState<PasoChecklist[]>(original?.checklist ?? [{ id: nuevoId('p'), texto: '', hecho: false }])
+  const [responsables, setResponsables] = useState<string[]>(original?.responsables ?? [])
+  const [urgente, setUrgente] = useState(original?.urgente ?? false)
+  const [errores, setErrores] = useState<Record<string, string>>({})
+
+  if (id && !original) {
+    return <AdminMarco><Aviso tipo="error">Esa tarea no existe.</Aviso><a className="boton secundario" href="#/admin">Volver al tablero</a></AdminMarco>
+  }
+
+  const estado = original ? estadoDe(original, ahora) : undefined
+  // R7 y R16: una tarea en ejecución o completada no se edita.
+  if (estado === 'ejecucion' || estado === 'completada') {
+    return (
+      <AdminMarco>
+        <Aviso tipo="info">«{original!.titulo}» está {estado === 'ejecucion' ? 'en ejecución' : 'completada'} y no se puede editar ni eliminar.</Aviso>
+        <a className="boton secundario" href="#/admin">Volver al tablero</a>
+      </AdminMarco>
+    )
+  }
+
+  const venceIso = vence ? new Date(vence).toISOString() : ''
+  const staff = USUARIOS.filter((u) => u.perfil === 'staff')
+  // R15: solo el staff disponible a la hora de vencimiento (supuesto del PRD §8).
+  const disponibles = venceIso ? staff.filter((u) => disponibleA(u.disponibilidad, venceIso)) : staff
+  const noDisponibles = staff.length - disponibles.length
+
+  const validar = () => {
+    const e: Record<string, string> = {}
+    if (!titulo.trim()) e.titulo = 'Escribe un título para la tarea.'
+    if (!vence) e.vence = 'Elige la fecha y hora de vencimiento.'
+    else if (new Date(vence).getTime() <= Date.now()) e.vence = 'La hora de vencimiento ya pasó. Elige una hora futura.'
+    if (!lugar) e.lugar = 'Elige un lugar de la lista.'
+    if (!pasos.some((p) => p.texto.trim())) e.checklist = 'Agrega al menos un paso al checklist.'
+    return e
+  }
+
+  const guardar = (ev: FormEvent) => {
+    ev.preventDefault()
+    const e = validar()
+    setErrores(e)
+    if (Object.keys(e).length) return
+    const tarea: Tarea = {
+      ...(original ?? {}),
+      id: original?.id ?? nuevoId('t'),
+      titulo: titulo.trim(),
+      vence: venceIso,
+      lugar,
+      checklist: pasos.filter((p) => p.texto.trim()).map((p) => ({ ...p, texto: p.texto.trim(), hecho: false })),
+      responsables: responsables.filter((r) => disponibles.some((d) => d.id === r)),
+      urgente,
+    }
+    guardarTarea(tarea)
+    ir('/admin')
+  }
+
+  const alternar = (uid: string) =>
+    setResponsables((rs) => (rs.includes(uid) ? rs.filter((r) => r !== uid) : [...rs, uid]))
+
+  const campo = (nombre: string) => (errores[nombre] ? 'campo error' : 'campo')
+  const mensaje = (nombre: string) =>
+    errores[nombre] && <span id={`error-${nombre}`} className="mensaje">{errores[nombre]}</span>
+
+  return (
+    <AdminMarco>
+      <a className="volver" href="#/admin"><Icono nombre="atras" />Tablero</a>
+      <p className="kicker">{original ? (estado === 'vencida' ? 'Reasignar tarea vencida' : 'Editar tarea') : 'Nueva tarea'}</p>
+      <h1 className="titulo-pantalla">{original ? original.titulo : 'Crear tarea'}</h1>
+
+      <form className="formulario" onSubmit={guardar} noValidate>
+        <div className="columna">
+          <div className={campo('titulo')}>
+            <label htmlFor="titulo">Título</label>
+            <input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} aria-describedby={errores.titulo ? 'error-titulo' : undefined} />
+            {mensaje('titulo')}
+          </div>
+          <div className={campo('vence')}>
+            <label htmlFor="vence">Fecha y hora de vencimiento</label>
+            <input id="vence" type="datetime-local" value={vence} onChange={(e) => setVence(e.target.value)} aria-describedby={errores.vence ? 'error-vence' : undefined} />
+            {mensaje('vence')}
+          </div>
+          <div className={campo('lugar')}>
+            <label htmlFor="lugar">Lugar</label>
+            <select id="lugar" value={lugar} onChange={(e) => setLugar(e.target.value)} aria-describedby={errores.lugar ? 'error-lugar' : undefined}>
+              <option value="">Elige un lugar</option>
+              {LUGARES.map((l) => <option key={l}>{l}</option>)}
+            </select>
+            {mensaje('lugar')}
+          </div>
+
+          <fieldset className={campo('checklist')}>
+            <legend>Pasos del checklist</legend>
+            {pasos.map((p, i) => (
+              <div key={p.id} className="fila-paso">
+                <input aria-label={`Paso ${i + 1}`} value={p.texto} placeholder={`Paso ${i + 1}`}
+                  onChange={(e) => setPasos((ps) => ps.map((x) => (x.id === p.id ? { ...x, texto: e.target.value } : x)))} />
+                {pasos.length > 1 && (
+                  <button type="button" className="boton peligro chico" aria-label={`Quitar paso ${i + 1}`}
+                    onClick={() => setPasos((ps) => ps.filter((x) => x.id !== p.id))}>Quitar</button>
+                )}
+              </div>
+            ))}
+            <button type="button" className="boton secundario chico" onClick={() => setPasos((ps) => [...ps, { id: nuevoId('p'), texto: '', hecho: false }])}>
+              <Icono nombre="mas" clase="ic ic-chico" />Agregar paso
+            </button>
+            {mensaje('checklist')}
+          </fieldset>
+        </div>
+
+        <div className="columna">
+          <fieldset className="campo">
+            <legend>Responsables</legend>
+            <p className="pequeno suave">Solo aparece el staff disponible a la hora de vencimiento. Sin responsables, la tarea queda «No asignada».</p>
+            {disponibles.map((u) => (
+              <label key={u.id} className="opcion">
+                <input type="checkbox" checked={responsables.includes(u.id)} onChange={() => alternar(u.id)} />
+                <span className="destacado">{u.nombre}</span>
+                <span className="disp">{franja(u.disponibilidad)}</span>
+              </label>
+            ))}
+            {disponibles.length === 0 && <p className="vacio">Nadie del staff está disponible a esa hora.</p>}
+            {noDisponibles > 0 && <p className="pequeno suave">{noDisponibles} {noDisponibles === 1 ? 'persona no está disponible' : 'personas no están disponibles'} a esa hora.</p>}
+          </fieldset>
+
+          <label className="opcion">
+            <input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} />
+            <span>Esta tarea es urgente (abierta a todo el staff)</span>
+          </label>
+
+          <div className="acciones">
+            <button type="submit" className="boton primario">Guardar tarea</button>
+            <a className="boton secundario" href="#/admin">Cancelar</a>
+            {original && (
+              <button type="button" className="boton peligro"
+                onClick={() => { if (window.confirm(`¿Eliminar «${original.titulo}»?`)) { eliminarTarea(original.id); ir('/admin') } }}>
+                Eliminar
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+    </AdminMarco>
+  )
+}

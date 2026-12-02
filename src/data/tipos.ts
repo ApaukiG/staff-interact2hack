@@ -6,8 +6,8 @@ export interface Usuario {
   correo: string
   telefono: string
   perfil: Perfil
-  /** Franja de disponibilidad como texto, p. ej. «Vie 08:00–14:00». */
-  disponibilidad: string
+  /** Franja diaria de disponibilidad durante el evento, en horas (p. ej. 8 a 14). */
+  disponibilidad: { desde: number; hasta: number }
 }
 
 export interface PasoChecklist {

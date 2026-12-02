@@ -1,3 +1,4 @@
+import { franja } from '../data/reglas'
 import { useTareas, usuarioPorId } from '../state/Tareas'
 import { StaffMarco } from './StaffMarco'
 
@@ -12,10 +13,11 @@ export function Cuenta() {
       <dl className="datos">
         <dt>Correo</dt><dd>{u.correo}</dd>
         <dt>Teléfono</dt><dd>{u.telefono}</dd>
-        <dt>Disponibilidad</dt><dd>{u.disponibilidad}</dd>
+        <dt>Disponibilidad</dt><dd>{franja(u.disponibilidad)}</dd>
       </dl>
       <button className="boton secundario" type="button" aria-disabled="true" aria-describedby="nota-clave">Cambiar contraseña</button>
       <p id="nota-clave" className="pequeno suave motivo">Disponible cuando se conecte el inicio de sesión.</p>
+      <a className="boton secundario" href="#/">Cerrar sesión</a>
     </StaffMarco>
   )
 }
