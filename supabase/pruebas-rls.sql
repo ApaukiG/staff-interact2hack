@@ -171,12 +171,18 @@ reset role;
 insert into resultados (prueba, esperado, obtenido) select 'El usuario eliminado queda inactivo y no se borra (R23)', 'false', activo::text
   from public.perfiles where correo = 'intruso@ejemplo.com';
 
--- ───────── Spec 06 · Contraseña temporal
+-- ───────── Spec 06 · Contraseña temporal (marcar guarda la huella de la contraseña actual)
 reset role;
 update public.perfiles set debe_cambiar_clave = true where id in (pg_temp.id_de('staff'), pg_temp.id_de('staff2'));
 select pg_temp.como('staff');
 select pg_temp.intenta('El staff no se quita la marca escribiendo directo (S-06-4)', $q$update public.perfiles set debe_cambiar_clave = false where id = auth.uid()$q$);
-select pg_temp.logra('El staff quita su propia marca con clave_cambiada()', $q$select public.clave_cambiada()$q$);
+insert into resultados (prueba, esperado, obtenido) select 'Con la marca no ve tareas (S-06-4, revisión 2)', '0', count(*)::text from public.tareas;
+insert into resultados (prueba, esperado, obtenido) select 'Con la marca sí ve su propio perfil', '1', count(*)::text from public.perfiles where id = auth.uid();
+insert into resultados (prueba, esperado, obtenido) select 'clave_cambiada() no quita la marca si la contraseña sigue igual', 'false', public.clave_cambiada()::text;
+reset role;
+update auth.users set encrypted_password = 'huella-de-prueba-distinta' where id = pg_temp.id_de('staff');
+select pg_temp.como('staff');
+insert into resultados (prueba, esperado, obtenido) select 'clave_cambiada() quita la marca cuando la contraseña cambió', 'true', public.clave_cambiada()::text;
 reset role;
 insert into resultados (prueba, esperado, obtenido) select 'clave_cambiada() solo quita la marca propia', 'Ana: false · Luis: true',
   'Ana: ' || (select debe_cambiar_clave from public.perfiles where id = pg_temp.id_de('staff'))::text ||

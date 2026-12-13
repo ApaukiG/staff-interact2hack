@@ -58,10 +58,12 @@ Deno.serve(async (req) => {
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
   const { data: sesion } = await servidor.auth.getUser(token)
   if (!sesion?.user) return responder(401, { error: 'Inicia sesión de nuevo.' })
-  const { data: quien } = await servidor.from('perfiles').select('perfil, activo').eq('id', sesion.user.id).maybeSingle()
+  const { data: quien } = await servidor.from('perfiles').select('perfil, activo, debe_cambiar_clave').eq('id', sesion.user.id).maybeSingle()
   if (!quien || quien.perfil !== 'admin' || !quien.activo) {
     return responder(403, { error: 'Solo un administrador puede gestionar usuarios.' })
   }
+  // S-06-4: un administrador con la contraseña temporal no gestiona usuarios hasta cambiarla.
+  if (quien.debe_cambiar_clave) return responder(403, { error: 'Primero cambia tu contraseña temporal.' })
 
   let d: Record<string, unknown>
   try { d = await req.json() } catch { return responder(400, { error: 'Solicitud inválida.' }) }
