@@ -33,6 +33,7 @@ HU-04 dice que el usuario nuevo «recibe sus credenciales por correo». El corre
 - **S-04-3.** El correo no se edita después de crear al usuario: es su usuario para entrar. Si está mal, se elimina y se crea de nuevo.
 - **S-04-4.** Un usuario eliminado no se puede reactivar desde la app (no está en HU-04 a HU-06).
 - **S-04-5.** No se puede eliminar a un usuario que es responsable de una tarea **en ejecución** (R7: esa tarea no se puede modificar). Si solo tiene tareas pendientes o vencidas, se elimina y se le quita de esas tareas: las que se quedan sin responsables pasan a «No asignada» (R4) y aparecen en el tablero para reasignarlas.
+- **S-04-6.** Un miembro del staff con tareas abiertas no puede pasar a administrador: primero se le quita de esas tareas (P-38: los perfiles no se combinan).
 
 Lo que **no** cubre esta spec: envío de credenciales por correo, recuperación y cambio de contraseña (DT-11, spec 05), disponibilidad por día (DT-06), reactivar usuarios y administradores con permisos distintos (A3-08).
 
@@ -71,7 +72,7 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 | Archivo | Cambio | Para qué |
 | --- | --- | --- |
 | `supabase/functions/usuarios/index.ts` | Nuevo | Función de servidor: `crear` (usuario de Auth con contraseña, correo confirmado, perfil en `app_metadata`) y `eliminar` (desactiva, quita de tareas no iniciadas y bloquea en Auth). Comprueba que quien llama es un administrador activo. |
-| `supabase/migrations/2026121400000N_usuarios.sql` | Nuevo | Quita el permiso directo de escribir `activo` (eliminar solo por la función) y agrega la función privada que quita al usuario de sus tareas no iniciadas (S-04-5). |
+| `supabase/migrations/20261213000004_usuarios.sql` | Nuevo | Quita el permiso directo de escribir `activo`; `desactivar_usuario()` (solo la service_role) valida A3-06 y S-04-5, quita al usuario de sus tareas abiertas y lo desactiva; trigger que impide pasar a administrador a alguien del staff con tareas abiertas (S-04-6). |
 | `supabase/pruebas-rls.sql` | Modificado | Pruebas: el staff no cambia perfiles; nadie escribe `activo` directo; el administrador no se desactiva a sí mismo. |
 | `src/data/reglas.ts` | Modificado | `validarUsuario()` (S-04-1, S-04-2) y `puedeEliminarUsuario()` (A3-06, S-04-5). |
 | `src/state/Tareas.tsx` | Modificado | `crearUsuario()`, `editarUsuario()` y `eliminarUsuario()`. |
