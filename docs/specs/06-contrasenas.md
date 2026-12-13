@@ -88,7 +88,7 @@ Componentes del DESIGN.md §7: Botón (§7.1), Campo de formulario (§7.2), Avis
 | V-1 | `npm run build` | Sin errores |
 | V-2 | `npm run lint` | Sin errores |
 | V-3 | Asesor de seguridad de Supabase | Sin alertas nuevas |
-| V-4 | `supabase/pruebas-rls.sql` | Todas las filas «ok» |
+| V-4 | ✅ | Después de la revisión (migración 7 aplicada): **66 de 66 «ok»**, contadas todas. Las de la spec 06: nadie quita la marca escribiendo directo ni la de otro; con la marca no se ven tareas pero sí el propio perfil; `clave_cambiada()` no quita la marca si la contraseña sigue igual y sí cuando cambió; sin sesión no se llama. |
 | V-5 | Pedir el enlace con el correo de un usuario de prueba, abrirlo y crear la contraseña | Llega el correo en español; entra con la nueva |
 | V-6 | Pedir el enlace con un correo que no existe | Mismo mensaje; no llega nada |
 | V-7 | Abrir un enlace ya usado | «El enlace ya no sirve. Pide uno nuevo.» |
@@ -98,7 +98,7 @@ Componentes del DESIGN.md §7: Botón (§7.1), Campo de formulario (§7.2), Avis
 
 ## 7. Resultados
 
-Verificado el 13 de diciembre en la vista previa de Vercel (`spec/06-contrasenas`) contra Supabase real, con el correo configurado (Gmail de Pedro como SMTP). Usuario de prueba: «Lucía Mora (prueba)», creado desde la app y eliminado al terminar (desactivado y bloqueado, R23). La migración `20261213000006_clave_temporal.sql` y la función `usuarios` (versión 5) ya están aplicadas.
+Verificado el 13 de diciembre en la vista previa de Vercel (`spec/06-contrasenas`) contra Supabase real, con el correo configurado (Gmail de Pedro como SMTP). Usuario de prueba: «Lucía Mora (prueba)», creado desde la app y eliminado al terminar (desactivado y bloqueado, R23). Las migraciones `20261213000006_clave_temporal.sql` y `20261213000007_clave_temporal_servidor.sql` y la función `usuarios` (versión 6) ya están aplicadas; el asesor de seguridad no muestra alertas nuevas después de la migración 7.
 
 | # | Resultado | Evidencia |
 | --- | --- | --- |
