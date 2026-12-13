@@ -11,6 +11,7 @@ const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const LARGO_MINIMO_CLAVE = 8
 const LARGO_MAXIMO_NOMBRE = 80
 const LARGO_MAXIMO_TELEFONO = 20
+const PATRON_CORREO = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -29,7 +30,7 @@ function validar(d: Record<string, unknown>): Errores {
   const nombre = texto(d.nombre), telefono = texto(d.telefono)
   if (!nombre) e.nombre = 'Escribe el nombre.'
   else if (nombre.length > LARGO_MAXIMO_NOMBRE) e.nombre = `El nombre puede tener hasta ${LARGO_MAXIMO_NOMBRE} caracteres.`
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(texto(d.correo))) e.correo = 'Escribe un correo válido.'
+  if (!PATRON_CORREO.test(texto(d.correo))) e.correo = 'Escribe un correo válido.'
   if (!telefono) e.telefono = 'Escribe el teléfono.'
   else if (telefono.length > LARGO_MAXIMO_TELEFONO) e.telefono = `El teléfono puede tener hasta ${LARGO_MAXIMO_TELEFONO} caracteres.`
   if (d.perfil !== 'admin' && d.perfil !== 'staff') e.perfil = 'Elige un perfil.'
@@ -77,6 +78,10 @@ Deno.serve(async (req) => {
     if (error || !creado.user) {
       if (error?.code === 'email_exists' || /already been registered/i.test(error?.message ?? '')) {
         return responder(409, { errores: { correo: 'Ya existe un usuario con ese correo' } })
+      }
+      // Supabase rechaza correos que el patrón deja pasar: se muestra en el campo, no como error general.
+      if (error?.code === 'email_address_invalid' || (error?.code === 'validation_failed' && /email/i.test(error.message))) {
+        return responder(400, { errores: { correo: 'Escribe un correo válido.' } })
       }
       if (error?.code === 'weak_password') {
         return responder(400, { errores: { clave: 'Esa contraseña es muy débil. Usa otra más larga.' } })

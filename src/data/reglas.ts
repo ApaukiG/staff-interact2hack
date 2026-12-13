@@ -143,7 +143,10 @@ export const LARGO_MINIMO_CLAVE = 8
 export const LARGO_MAXIMO_NOMBRE = 80
 export const LARGO_MAXIMO_TELEFONO = 20
 
-const correoValido = (c: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.trim())
+// Dominio con partes separadas por un solo punto y sin punto al final («gmail.com.» no vale).
+// Mismo patrón en la función de servidor (supabase/functions/usuarios).
+export const PATRON_CORREO = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
+const correoValido = (c: string) => PATRON_CORREO.test(c.trim())
 
 /**
  * S-04-1, S-04-2, S-04-7 y HU-04. Mismo criterio que la función de servidor `usuarios`, que vuelve a validar.
