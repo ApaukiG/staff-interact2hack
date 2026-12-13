@@ -104,6 +104,8 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 | V-8 | ✅ | [inicio-sesion.jpg](03-supabase/capturas/inicio-sesion.jpg) coincide con el wireframe; además [mis-tareas-ana.jpg](03-supabase/capturas/mis-tareas-ana.jpg) y [detalle-ana.jpg](03-supabase/capturas/detalle-ana.jpg) con datos reales |
 | V-9 | ✅ | `git ls-files` solo muestra `.env.example`, sin valores; ninguna clave secreta en el repo |
 
+**Después de la revisión adversarial** se repitió la verificación en el navegador de Pedro con la migración 3 aplicada. El tablero del administrador carga con datos reales y guardar una tarea funciona con la nueva `guardar_tarea()`. Ana marcó un paso de «Probar el internet del Da Vinci»: se guardó en la base de datos y la tarea pasó a «En ejecución». No hubo errores nuevos en la consola. El modo «solo reasignar» del formulario está cubierto por las pruebas 37 a 40, pero no se vio en el navegador porque no había una tarea vencida en ejecución. «Probar el internet del Da Vinci» lo será después de las 10:00 del 13 de diciembre.
+
 **Error encontrado durante la verificación y corregido:** el deslizador no finalizaba con un gesto rápido, porque al soltar leía un avance viejo. Ahora calcula el avance con la posición final del gesto y finaliza una sola vez.
 
 ### Revisión adversarial
