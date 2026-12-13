@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { PostgrestError } from '@supabase/supabase-js'
-import { limpiarNombreLugar, limpiarObservaciones, validarNombreLugar } from '../data/reglas'
+import { FunctionsFetchError, type PostgrestError } from '@supabase/supabase-js'
+import { limpiarNombreLugar, limpiarObservaciones, validarNombreLugar, type CampoUsuario } from '../data/reglas'
 import type { Lugar, Perfil, Tarea, Usuario } from '../data/tipos'
 import { supabase } from '../lib/supabase'
 import { Ctx, type Contexto, type TareaAGuardar } from './contexto'
@@ -31,6 +31,21 @@ const aTarea = (f: FilaTarea): Tarea => ({
   checklist: [...f.pasos].sort((a, b) => a.orden - b.orden).map((p) => ({ id: p.id, texto: p.texto, hecho: p.hecho })),
   responsables: f.tarea_responsables.map((r) => r.perfil_id),
 })
+
+/** Respuesta de la función de servidor `usuarios` (supabase/functions/usuarios). */
+interface RespuestaUsuarios { errores?: Partial<Record<CampoUsuario, string>>; error?: string }
+
+/** Llama a la función `usuarios` y devuelve su respuesta, también cuando responde con un error (400, 403, 409…). */
+async function llamarUsuarios(cuerpo: Record<string, unknown>): Promise<RespuestaUsuarios> {
+  const { data, error } = await supabase.functions.invoke<RespuestaUsuarios>('usuarios', { body: cuerpo })
+  if (!error) return data ?? {}
+  if (error instanceof FunctionsFetchError) return { error: 'No tienes conexión. Tus cambios no se guardaron.' }
+  try {
+    const r = await (error.context as Response).json() as RespuestaUsuarios
+    if (r.errores || r.error) return r
+  } catch { /* la respuesta no era JSON */ }
+  return { error: 'No se pudo completar. Intenta de nuevo en un momento.' }
+}
 
 /** Mensaje para el usuario a partir de un error de la base de datos. Nunca muestra códigos internos. */
 function mensajeDe(error: PostgrestError | Error | null): string | undefined {
@@ -210,6 +225,33 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       const r = await supabase.from('lugares').update({ nombre: limpiarNombreLugar(nombre) }).eq('id', id)
       await cargar()
       return mensajeDe(r.error)
+    },
+
+    // HU-04, R1, R2: crear la cuenta de Auth exige la service_role, así que lo hace la función de servidor.
+    crearUsuario: async (d) => {
+      const r = await llamarUsuarios({
+        accion: 'crear', nombre: d.nombre.trim(), correo: d.correo.trim(), telefono: d.telefono.trim(),
+        perfil: d.perfil, disponible_desde: d.desde, disponible_hasta: d.hasta, clave: d.clave,
+      })
+      await cargar()
+      return { errores: r.errores, error: r.error }
+    },
+
+    // HU-05, R15: RLS deja al administrador cambiar estos datos; el correo y `activo` no (S-04-3, R23).
+    editarUsuario: async (id, d) => {
+      const { data, error } = await supabase.from('perfiles')
+        .update({ nombre: d.nombre.trim(), telefono: d.telefono.trim(), perfil: d.perfil, disponible_desde: d.desde, disponible_hasta: d.hasta })
+        .eq('id', id).select('id')
+      await cargar()
+      if (!error && (!data || data.length === 0)) return 'No tienes permiso para hacer esto.'
+      return mensajeDe(error)
+    },
+
+    // HU-06, R23, A3-06, S-04-5: la función de servidor desactiva, ordena las tareas y bloquea la cuenta.
+    eliminarUsuario: async (id) => {
+      const r = await llamarUsuarios({ accion: 'eliminar', id })
+      await cargar()
+      return { error: r.error }
     },
   }
 

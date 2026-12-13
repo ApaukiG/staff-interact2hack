@@ -121,7 +121,12 @@
 .escritorio { min-height: 100dvh; }
 .barra-admin { display: flex; align-items: center; gap: var(--espacio-4); padding: var(--espacio-3) var(--espacio-6); border-bottom: var(--borde-fino) var(--color-borde); }
 .barra-admin a { display: inline-flex; align-items: center; min-height: var(--alto-tactil); }
-.barra-admin .marca-app { text-decoration: none; margin-right: auto; }
+.barra-admin .marca-app { text-decoration: none; }
+/* Spec 04: secciones del administrador; la actual, subrayada con el acento. */
+.nav-admin { display: flex; gap: var(--espacio-4); margin-right: auto; }
+.nav-admin a { font: var(--texto-dato); color: var(--color-texto-suave); text-decoration: none; border-bottom: var(--borde-control) transparent; }
+.nav-admin a:hover { color: var(--color-texto); }
+.nav-admin a[aria-current="page"] { color: var(--color-texto); border-bottom-color: var(--color-acento); }
 .escritorio-cuerpo { max-width: var(--ancho-maximo); margin: 0 auto; padding: var(--espacio-5) var(--espacio-6) var(--espacio-8); display: flex; flex-direction: column; gap: var(--espacio-4); }
 @media (max-width: 640px) {
   .barra-admin, .escritorio-cuerpo { padding-left: var(--espacio-4); padding-right: var(--espacio-4); }
@@ -189,3 +194,8 @@ fieldset.campo legend { margin-bottom: var(--espacio-2); }
 .resumen-fijo dt { margin-top: var(--espacio-3); color: var(--color-texto-suave); }
 .resumen-fijo dd { margin: 0; font: var(--texto-base); }
 .resumen-fijo ul { margin: var(--espacio-2) 0 0; padding-left: var(--espacio-5); }
+
+/* Spec 04 · Usuarios: la confirmación de eliminar reemplaza la fila (no window.confirm, DT-08). */
+tr.confirmar td { background: var(--color-superficie); }
+.confirmar .fila-flex { justify-content: space-between; }
+.acciones-fila { flex-wrap: nowrap; }

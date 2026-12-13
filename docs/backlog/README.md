@@ -20,9 +20,9 @@ Historias de usuario por épica del PRD (`docs/prd/PRD.md` §7). Cada historia c
 | HU-01 | Iniciar sesión | E1 | En spec | [03](../specs/03-supabase.md) |
 | HU-02 | Recuperar la contraseña | E1 | Pendiente | — |
 | HU-03 | Cambiar la contraseña | E1 | Pendiente | — |
-| HU-04 | Ver y crear usuarios | E2 | Pendiente | — |
-| HU-05 | Editar un usuario | E2 | Pendiente | — |
-| HU-06 | Eliminar un usuario | E2 | Pendiente | — |
+| HU-04 | Ver y crear usuarios | E2 | En spec | [04](../specs/04-usuarios.md) |
+| HU-05 | Editar un usuario | E2 | En spec | [04](../specs/04-usuarios.md) |
+| HU-06 | Eliminar un usuario | E2 | En spec | [04](../specs/04-usuarios.md) |
 | HU-07 | Crear y asignar una tarea | E3 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
 | HU-08 | Editar o reasignar una tarea | E3 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
 | HU-09 | Eliminar una tarea | E3 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |

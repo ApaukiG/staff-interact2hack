@@ -12,12 +12,12 @@ insert into _c values
   ('staff2', 'correo-de-luis@ejemplo.com');
 
 create temporary table resultados (n serial, prueba text, esperado text, obtenido text) on commit drop;
-grant all on resultados to authenticated, anon;
-grant usage on sequence resultados_n_seq to authenticated, anon;
+grant all on resultados to authenticated, anon, service_role;
+grant usage on sequence resultados_n_seq to authenticated, anon, service_role;
 -- Ids reales leídos antes de cambiar de rol, para probar accesos directos por id.
 create temporary table _t on commit drop as select id, titulo, urgente from public.tareas where not eliminada;
 create temporary table _u on commit drop as select p.id, c.rol from public.perfiles p join _c c on c.correo = p.correo;
-grant select on _t, _u, _c to authenticated, anon;
+grant select on _t, _u, _c to authenticated, anon, service_role;
 
 create function pg_temp.como(rol text) returns void language plpgsql as $$
 begin
@@ -139,6 +139,36 @@ reset role;
 insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
   values (gen_random_uuid(), 'intruso@ejemplo.com', '{"nombre":"Intruso","perfil":"admin"}', '{}');
 insert into resultados (prueba, esperado, obtenido) select 'Pedir «admin» en los datos del registro crea un perfil de staff', 'staff', perfil
+  from public.perfiles where correo = 'intruso@ejemplo.com';
+
+-- ───────── Spec 04 · Gestión de usuarios
+-- crear_perfil usa la disponibilidad de app_metadata si viene en el alta. Ojo: con auth.admin.createUser no viene
+-- (Supabase la agrega después), por eso la función de servidor guarda perfil y disponibilidad aparte.
+insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
+  values (gen_random_uuid(), 'nueva@ejemplo.com', '{"nombre":"Nueva"}', '{"perfil":"staff","disponible_desde":10,"disponible_hasta":20}');
+insert into resultados (prueba, esperado, obtenido) select 'crear_perfil usa la disponibilidad de app_metadata si viene (R15)', '10–20',
+  disponible_desde || '–' || disponible_hasta from public.perfiles where correo = 'nueva@ejemplo.com';
+select pg_temp.como('staff');
+select pg_temp.intenta('El staff no se cambia a administrador (R2)', $q$update public.perfiles set perfil = 'admin' where id = pg_temp.id_de('staff')$q$);
+select pg_temp.intenta('El staff no cambia la disponibilidad de otro', $q$update public.perfiles set disponible_desde = 0 where id = pg_temp.id_de('staff2')$q$);
+select pg_temp.como('admin');
+select pg_temp.logra('El administrador edita la disponibilidad de alguien del staff (HU-05)', $q$update public.perfiles set disponible_desde = 0, disponible_hasta = 24 where id = pg_temp.id_de('staff2')$q$);
+select pg_temp.intenta('El administrador no desactiva directo, sin la función de servidor (R23)', $q$update public.perfiles set activo = false where id = pg_temp.id_de('staff2')$q$);
+select pg_temp.intenta('La app no llama a desactivar_usuario() (solo el servidor)', $q$select public.desactivar_usuario(pg_temp.id_de('staff2'), pg_temp.id_de('admin'))$q$);
+select pg_temp.intenta('Alguien del staff con tareas abiertas no pasa a administrador (P-38)', $q$update public.perfiles set perfil = 'admin' where id = pg_temp.id_de('staff2')$q$);
+select pg_temp.logra('Alguien del staff sin tareas abiertas sí pasa a administrador (R2)', $q$update public.perfiles set perfil = 'admin' where correo = 'nueva@ejemplo.com'$q$);
+insert into resultados (prueba, esperado, obtenido) select 'Su perfil queda como administrador', 'admin', perfil from public.perfiles where correo = 'nueva@ejemplo.com';
+reset role;
+set local role service_role;
+select pg_temp.intenta('El administrador no se elimina a sí mismo (A3-06)', $q$select public.desactivar_usuario(pg_temp.id_de('admin'), pg_temp.id_de('admin'))$q$);
+select pg_temp.intenta('Un miembro del staff no elimina usuarios aunque llegue al servidor (R1)', $q$select public.desactivar_usuario(pg_temp.id_de('staff2'), pg_temp.id_de('staff'))$q$);
+select pg_temp.intenta('No se elimina a quien ejecuta una tarea (S-04-5, R7)', $q$select public.desactivar_usuario(
+  (select r.perfil_id from public.tarea_responsables r join public.tareas t on t.id = r.tarea_id
+   where t.titulo = 'Guiar a los jurados al Salón Azul' limit 1), pg_temp.id_de('admin'))$q$);
+select pg_temp.logra('El administrador elimina a un usuario sin tareas en ejecución (HU-06)', $q$select public.desactivar_usuario(
+  (select id from public.perfiles where correo = 'intruso@ejemplo.com'), pg_temp.id_de('admin'))$q$);
+reset role;
+insert into resultados (prueba, esperado, obtenido) select 'El usuario eliminado queda inactivo y no se borra (R23)', 'false', activo::text
   from public.perfiles where correo = 'intruso@ejemplo.com';
 
 -- ───────── Usuario desactivado

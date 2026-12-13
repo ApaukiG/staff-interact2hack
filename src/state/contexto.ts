@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { CampoUsuario, DatosUsuario } from '../data/reglas'
 import type { Lugar, Tarea, Usuario } from '../data/tipos'
 
 /** Datos de una tarea que envía el formulario del administrador (guardar_tarea en la base de datos). */
@@ -42,6 +43,12 @@ export interface Contexto {
   agregarLugar: (nombre: string) => Promise<{ id?: string; error?: string }>
   /** R31. Devuelve el mensaje de error, si lo hay. */
   renombrarLugar: (id: string, nombre: string) => Promise<string | undefined>
+  /** Spec 04 · HU-04. Errores por campo (correo repetido…) o un error general. */
+  crearUsuario: (datos: DatosUsuario) => Promise<{ errores?: Partial<Record<CampoUsuario, string>>; error?: string }>
+  /** Spec 04 · HU-05. Devuelve el mensaje de error, si lo hay. */
+  editarUsuario: (id: string, datos: DatosUsuario) => Promise<string | undefined>
+  /** Spec 04 · HU-06. Devuelve el mensaje de error, si lo hay. */
+  eliminarUsuario: (id: string) => Promise<{ error?: string }>
 }
 
 export const Ctx = createContext<Contexto | null>(null)

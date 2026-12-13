@@ -4,10 +4,12 @@ import { EstadoCargando } from './components/EstadoCargando'
 import { Cuenta } from './pantallas/Cuenta'
 import { DetalleTarea } from './pantallas/DetalleTarea'
 import { FormTarea } from './pantallas/FormTarea'
+import { FormUsuario } from './pantallas/FormUsuario'
 import { Historial } from './pantallas/Historial'
 import { Inicio } from './pantallas/Inicio'
 import { MisTareas } from './pantallas/MisTareas'
 import { Tablero } from './pantallas/Tablero'
+import { Usuarios } from './pantallas/Usuarios'
 import { useTareas } from './state/contexto'
 import { ir, useRuta } from './state/ruta'
 import { ProveedorTareas } from './state/Tareas'
@@ -67,6 +69,10 @@ function Rutas() {
   if (usuario.perfil === 'admin') {
     if ((m = ruta.match(/^\/admin\/tarea\/(.+)$/))) return <FormTarea key={m[1]} id={m[1]} />
     if (ruta === '/admin/nueva') return <FormTarea key="nueva" />
+    // Spec 04 · Gestión de usuarios
+    if (ruta === '/admin/usuarios') return <Usuarios />
+    if (ruta === '/admin/usuarios/nuevo') return <FormUsuario key="nuevo" />
+    if ((m = ruta.match(/^\/admin\/usuario\/(.+)$/))) return <FormUsuario key={m[1]} id={m[1]} />
     if (ruta === '/admin') return <Tablero />
     return <Redirigir a="/admin" />
   }
