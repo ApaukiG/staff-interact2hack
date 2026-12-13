@@ -1,6 +1,6 @@
 import { Insignia, MarcaTiempo } from '../components/Estado'
 import { Icono } from '../components/Icono'
-import { cuando, estadoDe, GRUPOS, grupoDe, porVencer } from '../data/reglas'
+import { cuando, estadoDe, GRUPOS, grupoDe, nombreLugar, porVencer } from '../data/reglas'
 import { usuarioPorId } from '../data/demo'
 import { useTareas } from '../state/contexto'
 import { AdminMarco } from './AdminMarco'
@@ -8,7 +8,7 @@ import { Aviso } from '../components/Aviso'
 
 /** E5 · Tablero del administrador: todas las tareas (R27), agrupadas por prioridad (R13). */
 export function Tablero() {
-  const { tareas, ahora } = useTareas()
+  const { tareas, lugares, ahora } = useTareas()
   const visibles = tareas.filter((t) => !t.eliminada) // R21
   const porGrupo = GRUPOS.map((g) => ({
     ...g,
@@ -61,7 +61,7 @@ export function Tablero() {
                   <tr key={t.id} className={`f f-${g.id}`}>
                     <td className="hora">{cuando(t.vence, ahora)}</td>
                     <td className="destacado-celda">{t.titulo}</td>
-                    <td>{t.lugar}</td>
+                    <td>{nombreLugar(lugares, t.lugarId)}</td>
                     <td className={nombres ? '' : 'suave'}>
                       {nombres || (t.urgente ? 'Todo el staff' : 'Sin responsables')}
                       {t.completadaPor && <span className="pequeno suave bloque-linea">Completó: {usuarioPorId(t.completadaPor)?.nombre}</span>}
