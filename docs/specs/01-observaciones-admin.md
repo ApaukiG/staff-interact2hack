@@ -1,7 +1,7 @@
 # 01 · Observaciones del organizador al crear la tarea
 
-**Estado:** En revisión
-**Rama:** `spec/01-observaciones-admin` · **PR:** pendiente
+**Estado:** Hecha
+**Rama:** `spec/01-observaciones-admin` · **PR:** #4
 **Historias:** HU-10 (`docs/backlog/E3-tareas.md`)
 
 ## 1. Historia

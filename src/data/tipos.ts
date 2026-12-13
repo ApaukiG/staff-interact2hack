@@ -10,6 +10,12 @@ export interface Usuario {
   disponibilidad: { desde: number; hasta: number }
 }
 
+/** Lugar del evento (P-26). Las tareas guardan su id para que un cambio de nombre se vea en todas (R31). */
+export interface Lugar {
+  id: string
+  nombre: string
+}
+
 export interface PasoChecklist {
   id: string
   texto: string
@@ -19,7 +25,7 @@ export interface PasoChecklist {
 export interface Tarea {
   id: string
   titulo: string
-  lugar: string
+  lugarId: string
   /** Fecha y hora de vencimiento (ISO). */
   vence: string
   responsables: string[]

@@ -1,11 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { tareasDemo, USUARIOS } from '../data/demo'
-import { limpiarObservaciones } from '../data/reglas'
-import type { Tarea } from '../data/tipos'
+import { lugaresDemo, tareasDemo, USUARIOS } from '../data/demo'
+import { limpiarNombreLugar, limpiarObservaciones, validarNombreLugar } from '../data/reglas'
+import type { Lugar, Tarea } from '../data/tipos'
 import { Ctx, type Contexto } from './contexto'
+
+let siguienteLugar = 0
 
 export function ProveedorTareas({ children }: { children: ReactNode }) {
   const [tareas, setTareas] = useState<Tarea[]>(tareasDemo)
+  const [lugares, setLugares] = useState<Lugar[]>(lugaresDemo)
   const [ahora, setAhora] = useState(() => Date.now())
   const [usuarioId, setUsuarioId] = useState(USUARIOS[1].id)
 
@@ -20,6 +23,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
 
   const valor: Contexto = {
     tareas,
+    lugares,
     ahora,
     usuarioId,
     setUsuarioId,
@@ -40,6 +44,20 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     guardarTarea: (tarea) =>
       setTareas((ts) => (ts.some((t) => t.id === tarea.id) ? ts.map((t) => (t.id === tarea.id ? tarea : t)) : [...ts, tarea])),
     eliminarTarea: (tareaId) => actualizar(tareaId, (t) => ({ ...t, eliminada: true })), // R21
+    // R31: las tareas guardan el id del lugar, así que renombrar no toca las tareas.
+    agregarLugar: (nombre) => {
+      const error = validarNombreLugar(nombre, lugares)
+      if (error) return { error }
+      const id = `l-nuevo-${++siguienteLugar}`
+      setLugares((ls) => [...ls, { id, nombre: limpiarNombreLugar(nombre) }])
+      return { id }
+    },
+    renombrarLugar: (id, nombre) => {
+      const error = validarNombreLugar(nombre, lugares, id)
+      if (error) return error
+      setLugares((ls) => ls.map((l) => (l.id === id ? { ...l, nombre: limpiarNombreLugar(nombre) } : l)))
+      return undefined
+    },
   }
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>

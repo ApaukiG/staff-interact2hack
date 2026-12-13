@@ -87,6 +87,7 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - **R28.** Una tarea urgente se cierra cuando el primer miembro del staff la completa.
 - **R29.** Sin conexión, el sistema no permite guardar cambios.
 - **R30.** Al crear o editar una tarea, el administrador puede escribir observaciones para el staff; el campo es opcional.
+- **R31.** El administrador puede agregar lugares y cambiarles el nombre desde el formulario de tarea; el cambio de nombre se ve en todas las tareas de ese lugar.
 
 ## 7. Épicas
 
@@ -145,3 +146,4 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 | R28 | P-21 |
 | R29 | P-39 |
 | R30 | C-02 (presentación del 2 de diciembre, `docs/cliente/demo-2-dic.md`) |
+| R31 | P-26, C-03 (presentación del 2 de diciembre) |

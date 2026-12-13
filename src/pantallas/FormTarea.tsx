@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Aviso } from '../components/Aviso'
 import { Icono } from '../components/Icono'
-import { LUGARES, USUARIOS } from '../data/demo'
-import { disponibleA, estadoDe, franja, limpiarObservaciones } from '../data/reglas'
+import { EditorLugares } from '../components/EditorLugares'
+import { USUARIOS } from '../data/demo'
+import { disponibleA, estadoDe, franja, limpiarObservaciones, lugarValido } from '../data/reglas'
 import type { PasoChecklist, Tarea } from '../data/tipos'
 import { ir } from '../state/ruta'
 import { useTareas } from '../state/contexto'
@@ -19,17 +20,23 @@ const nuevoId = (prefijo: string) => `${prefijo}-${++siguiente}`
 
 /** E3 · Crear, editar y reasignar tareas. */
 export function FormTarea({ id }: { id?: string }) {
-  const { tareas, ahora, guardarTarea, eliminarTarea } = useTareas()
+  const { tareas, lugares, ahora, guardarTarea, eliminarTarea } = useTareas()
   const original = id ? tareas.find((t) => t.id === id) : undefined
 
   const [titulo, setTitulo] = useState(original?.titulo ?? '')
   const [vence, setVence] = useState(original ? aLocal(original.vence) : aLocal(new Date(ahora + 2 * 3_600_000).toISOString()))
-  const [lugar, setLugar] = useState(original?.lugar ?? '')
+  const [lugarId, setLugarId] = useState(original?.lugarId ?? '')
+  const [editandoLugares, setEditandoLugares] = useState(false)
+  const botonLugares = useRef<HTMLButtonElement>(null)
   const [pasos, setPasos] = useState<PasoChecklist[]>(original?.checklist ?? [{ id: nuevoId('p'), texto: '', hecho: false }])
   const [responsables, setResponsables] = useState<string[]>(original?.responsables ?? [])
   const [urgente, setUrgente] = useState(original?.urgente ?? false)
   const [observacionesAdmin, setObservacionesAdmin] = useState(original?.observacionesAdmin ?? '')
   const [errores, setErrores] = useState<Record<string, string>>({})
+  const elegirLugar = (id: string) => {
+    setLugarId(id)
+    setErrores(({ lugar: _resuelto, ...resto }) => resto)
+  }
 
   if (id && !original) {
     return <AdminMarco><Aviso tipo="error">Esa tarea no existe.</Aviso><a className="boton secundario" href="#/admin">Volver al tablero</a></AdminMarco>
@@ -59,7 +66,7 @@ export function FormTarea({ id }: { id?: string }) {
     if (!titulo.trim()) e.titulo = 'Escribe un título para la tarea.'
     if (!vence) e.vence = 'Elige la fecha y hora de vencimiento.'
     else if (new Date(vence).getTime() <= ahora) e.vence = 'La hora de vencimiento ya pasó. Elige una hora futura.'
-    if (!lugar) e.lugar = 'Elige un lugar de la lista.'
+    if (!lugarValido(lugares, lugarId)) e.lugar = 'Elige un lugar de la lista.'
     if (!pasos.some((p) => p.texto.trim())) e.checklist = 'Agrega al menos un paso al checklist.'
     return e
   }
@@ -74,7 +81,7 @@ export function FormTarea({ id }: { id?: string }) {
       id: original?.id ?? nuevoId('t'),
       titulo: titulo.trim(),
       vence: venceIso,
-      lugar,
+      lugarId,
       // Se conserva lo ya marcado: al reasignar una vencida (R25) no se pierde el avance.
       checklist: pasos.filter((p) => p.texto.trim()).map((p) => ({ ...p, texto: p.texto.trim() })),
       responsables: responsables.filter((r) => disponibles.some((d) => d.id === r)),
@@ -112,12 +119,24 @@ export function FormTarea({ id }: { id?: string }) {
           </div>
           <div className={campo('lugar')}>
             <label htmlFor="lugar">Lugar</label>
-            <select id="lugar" value={lugar} onChange={(e) => setLugar(e.target.value)} aria-describedby={errores.lugar ? 'error-lugar' : undefined}>
+            {/* P-26: siempre una lista, nunca texto libre */}
+            <select id="lugar" value={lugarId} onChange={(e) => elegirLugar(e.target.value)} aria-describedby={errores.lugar ? 'error-lugar' : undefined}>
               <option value="">Elige un lugar</option>
-              {LUGARES.map((l) => <option key={l}>{l}</option>)}
+              {lugares.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
             </select>
             {mensaje('lugar')}
           </div>
+          {/* R31, C-03: editar los lugares sin salir del formulario. Va fuera del campo Lugar para no heredar su estado de error. */}
+          {editandoLugares ? (
+            <EditorLugares
+              elegirNuevo={!lugarId}
+              alAgregar={elegirLugar}
+              alCerrar={() => { setEditandoLugares(false); requestAnimationFrame(() => botonLugares.current?.focus()) }} />
+          ) : (
+            <button ref={botonLugares} type="button" className="boton secundario chico boton-lugares" onClick={() => setEditandoLugares(true)}>
+              Editar lugares
+            </button>
+          )}
 
           <fieldset className={campo('checklist')}>
             <legend>Pasos del checklist</legend>
