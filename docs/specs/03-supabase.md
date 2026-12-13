@@ -95,8 +95,8 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 | # | Resultado | Evidencia |
 | --- | --- | --- |
 | V-1 | ✅ | `npm run build` y `npm run lint` sin errores ni advertencias |
-| V-2 | ✅ | Asesor de seguridad: de 9 avisos iniciales quedan 2, intencionales: `marcar_paso()` y `finalizar_tarea()` deben poder llamarse con sesión de staff y validan por dentro quién llama, si la tarea es suya y si faltan pasos. Las demás funciones pasaron al esquema `privado` |
-| V-3 | ✅ | 23/23 pruebas de `supabase/pruebas-rls.sql`: el staff no ve ni toca tareas ajenas, no crea tareas ni lugares, no se cambia de perfil, no marca pasos directo en la tabla ni finaliza con pasos pendientes; el administrador no edita tareas en ejecución ni completadas, no ejecuta tareas, no asigna staff no disponible (R15) ni repite lugares (R31); nadie borra; sin sesión no se ve nada |
+| V-2 | ✅ con nota | Asesor de seguridad: de 9 avisos iniciales quedan 3 intencionales. `marcar_paso()` y `finalizar_tarea()` se llaman con sesión de staff y `guardar_tarea()` con sesión de administrador; las tres validan por dentro quién llama y bloquean la tarea antes de decidir. Las demás funciones están en el esquema `privado`. Queda el aviso de contraseñas filtradas, que depende del plan de Supabase: DT-16 |
+| V-3 | ✅ | 44/44 pruebas de `supabase/pruebas-rls.sql`. El staff no ve ni toca tareas ajenas, ve todas las urgentes (R18), no crea tareas ni lugares, no se cambia de perfil, no marca pasos directo en la tabla, no finaliza con pasos pendientes y no finaliza dos veces la misma tarea (R28). El administrador no marca, mueve ni agrega pasos de una tarea en ejecución, no escribe las observaciones del staff ni quién completó, no edita tareas en ejecución ni completadas, no elimina ni retitula una vencida en ejecución pero sí la reprograma conservando el avance (R25), no asigna staff no disponible (R15), no guarda tareas sin pasos, no repite lugares (R31) y no se desactiva ni se quita el perfil. Quien pide «admin» al registrarse queda como staff; un usuario desactivado no ve nada; nadie borra; sin sesión no se ve nada |
 | V-4 | ✅ | Contraseña incorrecta: «Correo o contraseña incorrectos.»; correcta: el administrador entra al tablero y el staff a «Mis tareas» |
 | V-5 | ✅ | En el navegador de la computadora de Pedro: el administrador creó «Recibir a los mentores en Casa Blanca» y la asignó a Ana; con el tablero abierto, Ana marcó un paso y el tablero pasó la tarea a «En ejecución · Bloqueada» sin recargar; como Ana, se marcó el segundo paso, se escribió una observación y se finalizó; la tarea aparece en su historial. Al recargar, la sesión y los datos siguen; sin sesión, cualquier ruta lleva al inicio de sesión; el staff que escribe `#/admin` vuelve a «Mis tareas» |
 | V-6 | ✅ con nota | El recorrido de las specs 01 y 02 se repitió a mano con la base de datos. Las pruebas automáticas de esas specs usaban datos en memoria y no llegan a Supabase desde el entorno de pruebas: queda como DT-14 |
@@ -106,7 +106,28 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 
 **Error encontrado durante la verificación y corregido:** el deslizador no finalizaba con un gesto rápido, porque al soltar leía un avance viejo. Ahora calcula el avance con la posición final del gesto y finaliza una sola vez.
 
-Revisión adversarial: pendiente.
+### Revisión adversarial
+
+Un agente distinto revisó el diff contra esta spec, el PRD y el DESIGN.md con foco en seguridad. Confirmó que el staff no ve tareas ni perfiles ajenos, que no se pueden falsificar las columnas protegidas y que dos personas no pueden finalizar la misma tarea. Encontró 16 problemas; todos se corrigieron en la migración `20261213000003_endurecer_permisos.sql`, en el frontend o en la documentación:
+
+| # | Severidad | Hallazgo | Cómo se resolvió |
+| --- | --- | --- | --- |
+| 1 | Alta | El administrador podía marcar pasos, moverlos o agregarlos a una tarea en ejecución escribiendo directo en `pasos` por la API, saltándose R6, R7, R16 y R25 | Permisos por columna en `pasos` (el administrador solo escribe `texto` y `orden`) y políticas que exigen una tarea que no ha empezado. Pruebas 20 a 22 |
+| 2 | Media | `crear_perfil` leía el perfil de `user_metadata`, que escribe quien se registra: alguien podía crearse como administrador si se reactivaba el registro | El perfil de administrador solo sale de `app_metadata`, que solo escribe el servidor. Prueba 41 |
+| 3 | Media | En una tarea vencida que ya empezó, el administrador podía cambiar título, lugar, pasos o eliminarla (R7) | `tarea_editable` exige que no haya empezado; la nueva `tarea_reasignable` permite solo vencimiento y responsables; un trigger rechaza los demás cambios. El formulario muestra solo esos dos campos. Pruebas 37 a 40 |
+| 4 | Media | `guardar_tarea` decidía sin bloquear la fila: podía guardar sobre una tarea que el staff acababa de empezar. Además aceptaba tareas sin pasos | Bloquea la tarea con `for update`, revisa que exista y pide al menos un paso. Prueba 27 |
+| 5 | Media | Si la primera carga fallaba, la app mostraba «Tu cuenta no está activa» | Mensaje «No se pudieron cargar los datos» con el botón «Reintentar» |
+| 6 | Media | Un usuario desactivado que todavía podía leer su perfil entraba a pantallas vacías | La app revisa `activo` y muestra el aviso de cuenta inactiva. Pruebas 42 y 43 |
+| 7 | Media | El staff al que le quitaban una tarea no se enteraba hasta recargar | Se vuelve a leer todo al volver a la pestaña y al recuperar la conexión |
+| 8 | Baja | Una carga lenta del usuario anterior podía terminar después de cambiar de sesión | Cada sesión tiene su número y las cargas viejas se descartan; el canal de tiempo real depende del usuario |
+| 9 | Baja | El administrador podía cambiar `creada_en`, `observaciones` o `completada_por` en tareas | Permisos por columna en `tareas` y `creada_en` protegida en el trigger. Pruebas 23 y 24 |
+| 10 | Baja | El administrador podía cambiar el correo de un perfil o desactivarse a sí mismo | Permisos por columna en `perfiles` y trigger `proteger_perfil`. Pruebas 30 a 32 |
+| 11 | Baja | Si finalizar fallaba con una excepción, el deslizador quedaba trabado | `try/finally` en `DeslizaFinalizar` |
+| 12 | Baja | Los errores de permisos por columna llegaban en inglés; al iniciar sesión, cualquier error decía «Correo o contraseña incorrectos» | `mensajeDe` traduce «permission denied»; inicio de sesión distingue demasiados intentos, cuenta sin confirmar y otros errores |
+| 13 | Baja | Realtime no aplica RLS a los delete: un borrado en `tarea_responsables` mostraba a cualquier staff quién estaba asignado | `tarea_responsables` sale de la publicación; sus cambios llegan como cambio en `tareas` |
+| 14 | Baja | R14 en el PRD decía que el staff solo ve lo asignado, pero R18 abre las urgentes a todos | R14 y R25 reescritas en el PRD |
+| 15 | Baja | Faltaban pruebas de R18, R28, los pasos del administrador, el registro con metadatos y el usuario desactivado; la spec afirmaba más de lo probado | 21 pruebas nuevas (44 en total) y V-3 corregido |
+| 16 | Baja | Los scripts del repositorio tenían los correos reales de los usuarios de prueba | Correos de ejemplo definidos una sola vez arriba de cada script; el README explica cómo cambiarlos |
 
 ## 8. Pendientes
 

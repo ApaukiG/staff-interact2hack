@@ -15,6 +15,8 @@ Atajos que se tomaron para llegar al prototipo del Avance 3 (2 de diciembre de 2
 | DT-12 | La app no está publicada. | El cliente solo la ve en la computadora de Pedro. | Despliegue en Vercel con las variables de Supabase. | Baja |
 | DT-14 | Las pruebas automáticas del navegador (scripts de las specs 01 y 02) usaban los datos en memoria; con Supabase, la verificación de la spec 03 se hizo a mano en el navegador de la computadora de Pedro. | Un cambio de interfaz puede romper algo sin que una prueba lo detecte. | Volver a escribir las pruebas contra un proyecto de Supabase de pruebas. | Media |
 | DT-15 | Los datos de demostración tienen fechas fijas alrededor del 14 de diciembre: después de ese día, casi todas las tareas aparecen vencidas. | La demo se ve distinta si se revisa días después. | Volver a cargar `supabase/datos-demo.sql` con fechas nuevas, o crear tareas nuevas desde la app. | Baja |
+| DT-16 | La protección contra contraseñas filtradas de Supabase Auth está apagada (el asesor de seguridad la marca). | Un usuario podría elegir una contraseña que ya apareció en filtraciones. | Activarla en *Authentication → Providers → Email* si el plan de Supabase lo permite; mientras tanto, las contraseñas de prueba son largas y generadas al azar. | Baja |
+| DT-17 | El staff al que le quitan una tarea no recibe el cambio en tiempo real (los responsables no se publican por privacidad); lo ve al volver a la pestaña, al recuperar la conexión o al recargar. | Durante unos segundos puede ver una tarea que ya no es suya; si intenta marcarla, la base de datos lo rechaza. | Un canal privado por usuario (Realtime Broadcast con autorización) que avise de la reasignación. | Baja |
 
 ## Saldadas
 
