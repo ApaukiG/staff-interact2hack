@@ -1,5 +1,6 @@
 import { franja } from '../data/reglas'
-import { useTareas, usuarioPorId } from '../state/Tareas'
+import { usuarioPorId } from '../data/demo'
+import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
 
 /** Cuenta del staff: datos y cambio de contraseña (P-37). En el Avance 3 es solo vista. */

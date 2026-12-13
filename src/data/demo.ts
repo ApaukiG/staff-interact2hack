@@ -18,6 +18,8 @@ export const USUARIOS: Usuario[] = [
   { id: 'u-sofia', nombre: 'Sofía Cevallos', correo: 'scevallos@estud.usfq.edu.ec', telefono: '0995555555', perfil: 'staff', disponibilidad: { desde: 10, hasta: 16 } },
 ]
 
+export const usuarioPorId = (id: string) => USUARIOS.find((u) => u.id === id)
+
 const enMinutos = (min: number) => new Date(Date.now() + min * 60_000).toISOString()
 
 let n = 0
@@ -54,7 +56,7 @@ export function tareasDemo(): Tarea[] {
       id: 't-6', titulo: 'Colocar señalética de baños', lugar: 'Teatro Shakespeare', vence: enMinutos(-90),
       responsables: ['u-apauki'], urgente: false,
       checklist: pasos('Pegar carteles en el pasillo', 'Pegar carteles en las puertas').map((p) => ({ ...p, hecho: true })),
-      completadaPor: 'u-apauki', completadaEn: enMinutos(-110), observaciones: 'Faltó un cartel en el segundo piso.',
+      iniciadaEn: enMinutos(-115), completadaPor: 'u-apauki', completadaEn: enMinutos(-110), observaciones: 'Faltó un cartel en el segundo piso.',
     },
     {
       id: 't-7', titulo: 'Probar el internet del Da Vinci', lugar: 'Da Vinci', vence: enMinutos(300),

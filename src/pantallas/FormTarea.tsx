@@ -5,7 +5,7 @@ import { LUGARES, USUARIOS } from '../data/demo'
 import { disponibleA, estadoDe, franja } from '../data/reglas'
 import type { PasoChecklist, Tarea } from '../data/tipos'
 import { ir } from '../state/ruta'
-import { useTareas } from '../state/Tareas'
+import { useTareas } from '../state/contexto'
 import { AdminMarco } from './AdminMarco'
 
 // datetime-local trabaja con hora local sin zona.
@@ -50,12 +50,14 @@ export function FormTarea({ id }: { id?: string }) {
   // R15: solo el staff disponible a la hora de vencimiento (supuesto del PRD §8).
   const disponibles = venceIso ? staff.filter((u) => disponibleA(u.disponibilidad, venceIso)) : staff
   const noDisponibles = staff.length - disponibles.length
+  // Responsables elegidos que ya no están disponibles con la hora actual: se avisa antes de quitarlos.
+  const quitados = responsables.filter((r) => !disponibles.some((d) => d.id === r)).map((r) => staff.find((u) => u.id === r)?.nombre).filter(Boolean)
 
   const validar = () => {
     const e: Record<string, string> = {}
     if (!titulo.trim()) e.titulo = 'Escribe un título para la tarea.'
     if (!vence) e.vence = 'Elige la fecha y hora de vencimiento.'
-    else if (new Date(vence).getTime() <= Date.now()) e.vence = 'La hora de vencimiento ya pasó. Elige una hora futura.'
+    else if (new Date(vence).getTime() <= ahora) e.vence = 'La hora de vencimiento ya pasó. Elige una hora futura.'
     if (!lugar) e.lugar = 'Elige un lugar de la lista.'
     if (!pasos.some((p) => p.texto.trim())) e.checklist = 'Agrega al menos un paso al checklist.'
     return e
@@ -72,7 +74,8 @@ export function FormTarea({ id }: { id?: string }) {
       titulo: titulo.trim(),
       vence: venceIso,
       lugar,
-      checklist: pasos.filter((p) => p.texto.trim()).map((p) => ({ ...p, texto: p.texto.trim(), hecho: false })),
+      // Se conserva lo ya marcado: al reasignar una vencida (R25) no se pierde el avance.
+      checklist: pasos.filter((p) => p.texto.trim()).map((p) => ({ ...p, texto: p.texto.trim() })),
       responsables: responsables.filter((r) => disponibles.some((d) => d.id === r)),
       urgente,
     }
@@ -145,6 +148,11 @@ export function FormTarea({ id }: { id?: string }) {
               </label>
             ))}
             {disponibles.length === 0 && <p className="vacio">Nadie del staff está disponible a esa hora.</p>}
+            {quitados.length > 0 && (
+              <Aviso tipo="info">
+                {quitados.join(' y ')} no {quitados.length === 1 ? 'está disponible' : 'están disponibles'} a esa hora y {quitados.length === 1 ? 'se quitará' : 'se quitarán'} al guardar.
+              </Aviso>
+            )}
             {noDisponibles > 0 && <p className="pequeno suave">{noDisponibles} {noDisponibles === 1 ? 'persona no está disponible' : 'personas no están disponibles'} a esa hora.</p>}
           </fieldset>
 

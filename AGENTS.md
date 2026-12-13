@@ -53,7 +53,7 @@ docs/
 
 ## 5. Reglas
 
-1. **Lee `DESIGN.md` antes de cualquier tarea visual.** Usa solo sus tokens: ningún color, fuente o tamaño literal fuera de `tokens.css` (D-02).
+1. **Lee `DESIGN.md` antes de cualquier tarea visual.** Usa solo sus tokens: ningún color, fuente o tamaño literal fuera de `tokens.css` (D-01, D-02).
 2. **Cada regla del PRD que implementes se cita en el código** con un comentario corto: `// R11`. Las reglas de negocio van en `src/data/reglas.ts`, no dentro de los componentes.
 3. **Nunca muestres códigos internos al usuario** (R19, P-04, C-02…). Van en comentarios, specs y commits, no en textos de pantalla.
 4. **Textos en español de Ecuador**, en el tono del DESIGN.md. Datos de ejemplo realistas del Interact2Hack: lugares de P-26, nombres reales de tareas. Nada de «Lorem ipsum» ni «Tarea 1».

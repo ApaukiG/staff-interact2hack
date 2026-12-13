@@ -1,6 +1,7 @@
 import { TarjetaSenal, TarjetaTarea } from '../components/Tarjetas'
 import { tareaSenal, visibleParaStaff } from '../data/reglas'
-import { useTareas, usuarioPorId } from '../state/Tareas'
+import { usuarioPorId } from '../data/demo'
+import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
 
 export function MisTareas() {

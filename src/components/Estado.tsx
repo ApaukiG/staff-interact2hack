@@ -1,4 +1,4 @@
-import { ETIQUETA_ESTADO, minutosRestantes, porVencer } from '../data/reglas'
+import { ETIQUETA_ESTADO, minutosRestantes, porVencer, textoFaltan } from '../data/reglas'
 import type { Estado, Tarea } from '../data/tipos'
 import { Icono, type NombreIcono } from './Icono'
 
@@ -23,7 +23,7 @@ export function MarcaTiempo({ tarea, ahora }: { tarea: Tarea; ahora: number }) {
     <>
       {porVencer(tarea, ahora) && (
         <span className="marca m-por-vencer">
-          <Icono nombre="arena" clase="ic ic-chico" />Faltan {minutosRestantes(tarea, ahora)} min
+          <Icono nombre="arena" clase="ic ic-chico" />{textoFaltan(minutosRestantes(tarea, ahora))}
         </span>
       )}
       {tarea.urgente && (

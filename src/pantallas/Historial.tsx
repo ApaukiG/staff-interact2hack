@@ -1,5 +1,5 @@
 import { TarjetaTarea } from '../components/Tarjetas'
-import { useTareas } from '../state/Tareas'
+import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
 
 /** Historial del staff (P-37): las tareas que completó. */

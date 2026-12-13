@@ -8,7 +8,7 @@ export const minutosRestantes = (t: Tarea, ahora: number) =>
 export function estadoDe(t: Tarea, ahora: number): Estado {
   if (t.completadaPor) return 'completada'
   if (new Date(t.vence).getTime() <= ahora) return 'vencida' // R11
-  if (t.checklist.some((p) => p.hecho)) return 'ejecucion' // R6
+  if (t.iniciadaEn) return 'ejecucion' // R6: desde el primer paso marcado, aunque luego se desmarque
   if (t.responsables.length === 0 && !t.urgente) return 'no-asignada' // R4
   return 'pendiente' // R5
 }
@@ -41,6 +41,24 @@ export function tareaSenal(tareas: Tarea[], ahora: number): Tarea | undefined {
 
 export const hora = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false })
+
+const mismoDia = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+
+/**
+ * Hora de vencimiento para mostrar. El evento dura varios días: si no es hoy,
+ * va con el día de la semana («Sáb 09:00») para no confundirla con una de hoy.
+ */
+export function cuando(iso: string, ahora: number) {
+  const d = new Date(iso)
+  if (mismoDia(d, new Date(ahora))) return hora(iso)
+  const dia = d.toLocaleDateString('es-EC', { weekday: 'short' }).replace('.', '')
+  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${hora(iso)}`
+}
+
+/** «Faltan 12 min», «Falta 1 min» o «Falta menos de 1 min». */
+export const textoFaltan = (min: number) =>
+  min < 1 ? 'Falta menos de 1 min' : min === 1 ? 'Falta 1 min' : `Faltan ${min} min`
 
 const dos = (n: number) => String(n).padStart(2, '0')
 export const franja = (f: { desde: number; hasta: number }) =>

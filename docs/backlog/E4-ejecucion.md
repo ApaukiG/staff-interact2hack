@@ -18,6 +18,7 @@ Reglas: R6, R19 · Estado: Prototipo
 
 - **DADO** una tarea pendiente, **CUANDO** la abre y no marca nada, **ENTONCES** sigue «Pendiente».
 - **DADO** una tarea pendiente, **CUANDO** marca el primer paso, **ENTONCES** pasa a «En ejecución».
+- **DADO** una tarea en ejecución, **CUANDO** desmarca todos los pasos, **ENTONCES** sigue «En ejecución»: el estado no vuelve atrás.
 - **DADO** una tarea en ejecución, **CUANDO** intenta volver a su lista, **ENTONCES** no hay navegación hasta terminarla.
 
 ## HU-14 · Finalizar la tarea

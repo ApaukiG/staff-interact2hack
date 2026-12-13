@@ -1,7 +1,7 @@
 import { USUARIOS } from '../data/demo'
 import { Icono } from '../components/Icono'
 import { ir } from '../state/ruta'
-import { useTareas } from '../state/Tareas'
+import { useTareas } from '../state/contexto'
 
 /** Entrada del prototipo. Sin inicio de sesión real todavía: se elige con qué usuario entrar. */
 export function Inicio() {
