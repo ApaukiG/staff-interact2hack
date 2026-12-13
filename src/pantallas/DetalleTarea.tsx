@@ -3,12 +3,16 @@ import { Aviso } from '../components/Aviso'
 import { Contador } from '../components/Contador'
 import { DeslizaFinalizar } from '../components/DeslizaFinalizar'
 import { Insignia, MarcaTiempo } from '../components/Estado'
+import { NotaOrganizador } from '../components/NotaOrganizador'
 import { Icono } from '../components/Icono'
 import { cuando, estadoDe, visibleParaStaff } from '../data/reglas'
 import { ir } from '../state/ruta'
 import { usuarioPorId } from '../data/demo'
 import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
+
+// Si el usuario ya no existe (eliminado, R23), se usa un texto de respaldo.
+const primerNombre = (id: string) => usuarioPorId(id)?.nombre.split(' ')[0] ?? 'quien la finalizó'
 
 /** Ejecución de una tarea en el celular (E4). */
 export function DetalleTarea({ id }: { id: string }) {
@@ -36,10 +40,16 @@ export function DetalleTarea({ id }: { id: string }) {
     return (
       <StaffMarco activa="historial">
         <Aviso tipo="exito">
-          Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre} · {cuando(tarea.completadaEn!, ahora)}.
+          Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre ?? 'quien la finalizó'} · {cuando(tarea.completadaEn!, ahora)}.
         </Aviso>
         <h1 className="titulo-pantalla">{tarea.titulo}</h1>
-        {tarea.observaciones && <p className="suave bloque">Observaciones: {tarea.observaciones}</p>}
+        <NotaOrganizador texto={tarea.observacionesAdmin} />
+        {tarea.observaciones && (
+          <section className="bloque">
+            <h2 className="kicker suave">{tarea.completadaPor === usuarioId ? 'Tus observaciones' : `Observaciones de ${primerNombre(tarea.completadaPor)}`}</h2>
+            <p className="texto-libre">{tarea.observaciones}</p>
+          </section>
+        )}
         <a className="boton secundario" href="#/tareas">Volver a mis tareas</a>
       </StaffMarco>
     )
@@ -62,6 +72,8 @@ export function DetalleTarea({ id }: { id: string }) {
       <p className="dato con-icono"><Icono nombre="lugar" clase="ic ic-chico" />{tarea.lugar} · vence {cuando(tarea.vence, ahora)}</p>
 
       <Contador tarea={tarea} ahora={ahora} />
+
+      <NotaOrganizador texto={tarea.observacionesAdmin} />
 
       <fieldset className="checklist">
         <legend className="kicker">Checklist · {hechos} de {total}</legend>
@@ -89,7 +101,7 @@ export function DetalleTarea({ id }: { id: string }) {
       )}
 
       <div className="campo bloque">
-        <label htmlFor="observaciones">Observaciones (opcional)</label>
+        <label htmlFor="observaciones">Tus observaciones (opcional)</label>
         <textarea id="observaciones" value={observaciones} onChange={(e) => setObservaciones(e.target.value)}
           placeholder="Algo que el organizador deba saber" />
       </div>

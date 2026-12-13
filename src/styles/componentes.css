@@ -61,6 +61,11 @@
 .senal .kicker { color: var(--color-sobre-acento); }
 .senal .titulo { font: var(--texto-titulo); text-transform: uppercase; }
 
+/* 7.16 Observaciones del organizador (R30) */
+.nota-organizador { background: var(--color-superficie); border-left: var(--borde-estado) solid var(--color-borde-control); padding: var(--espacio-3) var(--espacio-4); display: grid; gap: var(--espacio-1); margin-top: var(--espacio-2); }
+/* Respeta los saltos de línea de lo que se escribió en un área de texto. */
+.texto-libre { white-space: pre-line; overflow-wrap: anywhere; }
+
 /* 7.7 Checklist */
 .checklist { border: 0; padding: 0; margin: var(--espacio-3) 0 0; min-width: 0; }
 .checklist legend { margin-bottom: var(--espacio-2); padding: 0; }
