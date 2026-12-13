@@ -91,10 +91,10 @@ Deno.serve(async (req) => {
 
     // Por eso el perfil y la disponibilidad se guardan aquí (R2, R15). Si falla, se borra la cuenta recién
     // creada para no dejar a nadie como staff disponible todo el día (hallazgo 3 de la revisión).
-    const { error: errPerfil } = await servidor.from('perfiles')
+    const { data: guardado, error: errPerfil } = await servidor.from('perfiles')
       .update({ perfil: d.perfil, disponible_desde: Number(d.disponible_desde), disponible_hasta: Number(d.disponible_hasta) })
-      .eq('id', creado.user.id)
-    if (errPerfil) {
+      .eq('id', creado.user.id).select('id')
+    if (errPerfil || !guardado?.length) {
       await servidor.auth.admin.deleteUser(creado.user.id)
       return responder(500, { error: 'No se pudo crear el usuario. Inténtalo de nuevo.' })
     }
