@@ -193,3 +193,27 @@ export function motivoParaNoEliminar(u: Usuario, miId: string | undefined, tarea
 export const HORAS_DESDE = Array.from({ length: 24 }, (_, h) => h)
 export const HORAS_HASTA = Array.from({ length: 24 }, (_, h) => h + 1)
 export const textoHora = (h: number) => `${dos(h)}:00`
+
+// ─── Spec 05 · Mensaje con las credenciales (P-18)
+
+/** P-18: texto que el administrador envía al usuario nuevo. S-05-3: `url` es la dirección de la app en uso. */
+export function mensajeCredenciales(d: { nombre: string; correo: string; clave: string; url: string }): string {
+  const primerNombre = d.nombre.trim().split(/\s+/)[0]
+  return [
+    `Hola, ${primerNombre}. Ya tienes tu cuenta del staff del Interact2Hack.`,
+    `Entra en: ${d.url}`,
+    `Correo: ${d.correo.trim().toLowerCase()}`,
+    `Contraseña temporal: ${d.clave}`,
+    'No compartas tu contraseña con nadie.',
+  ].join('\n')
+}
+
+/**
+ * S-05-2: enlace de WhatsApp al número del usuario con el mensaje escrito. Un celular de Ecuador (09…)
+ * pasa a 593 9…; un número con «+» va sin el «+». Si el número no tiene ninguno de los dos formatos (S-04-8), undefined.
+ */
+export function enlaceWhatsApp(telefono: string, texto: string): string | undefined {
+  const t = telefono.replace(/[\s\-()]/g, '')
+  const numero = /^09\d{8}$/.test(t) ? `593${t.slice(1)}` : /^\+\d{8,15}$/.test(t) ? t.slice(1) : undefined
+  return numero && `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+}

@@ -8,6 +8,7 @@ import { dejarAviso } from '../state/avisos'
 import { useTareas } from '../state/contexto'
 import { ir } from '../state/ruta'
 import { AdminMarco } from './AdminMarco'
+import { MensajeCredenciales, type UsuarioCreado } from './MensajeCredenciales'
 
 /** Spec 04 · HU-04 (crear) y HU-05 (editar). */
 export function FormUsuario({ id }: { id?: string }) {
@@ -41,6 +42,8 @@ function Formulario({ original }: { original?: Usuario }) {
   const [errores, setErrores] = useState<Partial<Record<CampoUsuario, string>>>({})
   const [errorGeneral, setErrorGeneral] = useState('')
   const [guardando, setGuardando] = useState(false)
+  // Spec 05: después de crear, se muestra el mensaje con sus credenciales en lugar de volver a la lista.
+  const [creado, setCreado] = useState<UsuarioCreado>()
 
   const cambiar = <K extends keyof DatosUsuario>(campo: K, valor: DatosUsuario[K]) => {
     setD((x) => ({ ...x, [campo]: valor }))
@@ -67,7 +70,7 @@ function Formulario({ original }: { original?: Usuario }) {
       setGuardando(false)
       if (r.errores && Object.keys(r.errores).length) return setErrores(r.errores)
       if (r.error) return setErrorGeneral(r.error)
-      dejarAviso(`Se creó a ${d.nombre.trim()}. Entrégale su correo y la contraseña temporal en persona.`)
+      return setCreado({ nombre: d.nombre, correo: d.correo, telefono: d.telefono, clave: d.clave ?? '' })
     } else {
       const fallo = await editarUsuario(original.id, d)
       setGuardando(false)
@@ -82,6 +85,8 @@ function Formulario({ original }: { original?: Usuario }) {
     [errores[c] ? `error-${c}` : '', extra ?? ''].filter(Boolean).join(' ') || undefined
   const mensaje = (c: CampoUsuario) =>
     errores[c] && <span id={`error-${c}`} className="mensaje" role="alert">{errores[c]}</span>
+
+  if (creado) return <MensajeCredenciales usuario={creado} />
 
   return (
     <AdminMarco>

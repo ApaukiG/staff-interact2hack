@@ -17,6 +17,7 @@ const TRAZOS: Record<string, string> = {
   info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5h.01',
   vacio: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',
   mas: 'M12 5v14M5 12h14',
+  externo: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 }
 
 export type NombreIcono = keyof typeof TRAZOS
