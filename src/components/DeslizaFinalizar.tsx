@@ -8,12 +8,13 @@ import { Icono } from './Icono'
 export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
   habilitado: boolean
   motivo: string
-  alFinalizar: () => void
+  alFinalizar: () => void | Promise<void>
 }) {
   const pista = useRef<HTMLDivElement>(null)
   const [avance, setAvance] = useState(0) // 0 a 1
   const [recorrido, setRecorrido] = useState(0) // px que puede moverse la perilla
   const arrastrando = useRef(false)
+  const finalizando = useRef(false)
   const temporizador = useRef<number | undefined>(undefined)
 
   // Se mide en los manejadores (no en el render): ancho de la pista menos la perilla.
@@ -24,17 +25,34 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
     return r
   }
 
-  const mover = (e: PointerEvent<HTMLDivElement>) => {
-    if (!arrastrando.current || !pista.current) return
-    const caja = pista.current.getBoundingClientRect()
-    const x = e.clientX - caja.left - caja.height / 2
-    setAvance(Math.min(1, Math.max(0, x / (recorrido || medir()))))
+  // Avance (0 a 1) según la posición del dedo o del mouse.
+  const avanceEn = (clientX: number) => {
+    const el = pista.current
+    if (!el) return 0
+    const caja = el.getBoundingClientRect()
+    const x = clientX - caja.left - caja.height / 2
+    return Math.min(1, Math.max(0, x / (recorrido || medir() || 1)))
   }
 
-  const soltar = () => {
+  // Se finaliza una sola vez aunque lleguen dos eventos seguidos.
+  const terminar = async () => {
+    if (finalizando.current) return
+    finalizando.current = true
+    await alFinalizar()
+    finalizando.current = false
+    setAvance(0)
+  }
+
+  const mover = (e: PointerEvent<HTMLDivElement>) => {
+    if (arrastrando.current) setAvance(avanceEn(e.clientX))
+  }
+
+  // Al soltar se calcula con la posición final del gesto, no con el último render:
+  // un deslizamiento rápido también finaliza.
+  const soltar = (e: PointerEvent<HTMLDivElement>) => {
     if (!arrastrando.current) return
     arrastrando.current = false
-    if (avance > 0.92) alFinalizar()
+    if (avanceEn(e.clientX) > 0.92) { setAvance(1); void terminar() }
     else setAvance(0)
   }
 
@@ -43,7 +61,7 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
     e.preventDefault()
     medir()
     setAvance(1)
-    temporizador.current = window.setTimeout(alFinalizar, 1000)
+    temporizador.current = window.setTimeout(() => void terminar(), 1000)
   }
   const teclaArriba = () => {
     window.clearTimeout(temporizador.current)
@@ -64,7 +82,7 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
         onPointerDown={(e) => { if (habilitado) { medir(); arrastrando.current = true; e.currentTarget.setPointerCapture(e.pointerId) } }}
         onPointerMove={mover}
         onPointerUp={soltar}
-        onPointerCancel={soltar}
+        onPointerCancel={() => { arrastrando.current = false; setAvance(0) }}
         onKeyDown={teclaAbajo}
         onKeyUp={teclaArriba}
         onBlur={teclaArriba}
