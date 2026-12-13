@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { FunctionsFetchError, type PostgrestError } from '@supabase/supabase-js'
 import { limpiarNombreLugar, limpiarObservaciones, validarNombreLugar, type CampoUsuario } from '../data/reglas'
 import type { Lugar, Perfil, Tarea, Usuario } from '../data/tipos'
-import { supabase } from '../lib/supabase'
-import { Ctx, type Contexto, type TareaAGuardar } from './contexto'
+import { llegoPorRecuperacion, supabase } from '../lib/supabase'
+import { Ctx, type Contexto, type ResultadoClave, type TareaAGuardar } from './contexto'
 
 // ─── Filas tal como vienen de la base de datos (supabase/migrations)
 interface FilaPerfil {
   id: string; nombre: string; correo: string; telefono: string; perfil: Perfil
-  disponible_desde: number; disponible_hasta: number; activo: boolean
+  disponible_desde: number; disponible_hasta: number; activo: boolean; debe_cambiar_clave: boolean
 }
 interface FilaTarea {
   id: string; titulo: string; vence: string; lugar_id: string; urgente: boolean
@@ -21,6 +21,7 @@ interface FilaTarea {
 const aUsuario = (f: FilaPerfil): Usuario => ({
   id: f.id, nombre: f.nombre, correo: f.correo, telefono: f.telefono, perfil: f.perfil,
   disponibilidad: { desde: f.disponible_desde, hasta: f.disponible_hasta }, activo: f.activo,
+  debeCambiarClave: f.debe_cambiar_clave,
 })
 
 const aTarea = (f: FilaTarea): Tarea => ({
@@ -47,6 +48,15 @@ async function llamarUsuarios(cuerpo: Record<string, unknown>): Promise<Respuest
   return { error: 'No se pudo completar. Intenta de nuevo en un momento.' }
 }
 
+/** Spec 06: mensaje para el usuario a partir de un error de Supabase Auth al guardar una contraseña. */
+function errorDeClave(error: { code?: string; message?: string; status?: number }): ResultadoClave {
+  if (error.code === 'same_password') return { campo: 'nueva', error: 'La contraseña nueva tiene que ser distinta de la actual.' }
+  if (error.code === 'weak_password') return { campo: 'nueva', error: 'Esa contraseña es muy débil. Usa otra más larga.' }
+  if (error.message?.toLowerCase().includes('fetch')) return { error: 'No tienes conexión. Tu contraseña no cambió.' }
+  if (error.status === 401 || error.code === 'session_not_found') return { error: 'Tu sesión venció. Pide un enlace nuevo o vuelve a entrar.' }
+  return { error: 'No se pudo cambiar la contraseña. Intenta de nuevo en un momento.' }
+}
+
 /** Mensaje para el usuario a partir de un error de la base de datos. Nunca muestra códigos internos. */
 function mensajeDe(error: PostgrestError | Error | null): string | undefined {
   if (!error) return undefined
@@ -60,6 +70,7 @@ function mensajeDe(error: PostgrestError | Error | null): string | undefined {
 }
 
 export function ProveedorTareas({ children }: { children: ReactNode }) {
+  const [recuperando, setRecuperando] = useState(llegoPorRecuperacion) // Spec 06
   const [sesion, setSesion] = useState<Contexto['sesion']>('cargando')
   const [usuarioId, setUsuarioId] = useState<string>()
   const [cargando, setCargando] = useState(true)
@@ -89,7 +100,8 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       cambiarUsuario(data.session?.user.id)
       setSesion(data.session ? 'dentro' : 'fuera')
     })
-    const { data } = supabase.auth.onAuthStateChange((_evento, s) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true) // Spec 06: entró por el enlace del correo.
       cambiarUsuario(s?.user.id)
       setSesion(s ? 'dentro' : 'fuera')
       // Al salir no queda nada de la sesión anterior en pantalla.
@@ -104,7 +116,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     const [t, l, p] = await Promise.all([
       supabase.from('tareas').select('*, pasos(id, orden, texto, hecho), tarea_responsables(perfil_id)').eq('eliminada', false).order('vence'),
       supabase.from('lugares').select('id, nombre').order('creado_en'),
-      supabase.from('perfiles').select('id, nombre, correo, telefono, perfil, disponible_desde, disponible_hasta, activo').order('nombre'),
+      supabase.from('perfiles').select('id, nombre, correo, telefono, perfil, disponible_desde, disponible_hasta, activo, debe_cambiar_clave').order('nombre'),
     ])
     if (gen !== generacion.current) return
     if (!t.error) setTareas((t.data as FilaTarea[]).map(aTarea))
@@ -252,6 +264,43 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       const r = await llamarUsuarios({ accion: 'eliminar', id })
       await cargar()
       return { error: r.error }
+    },
+
+    // ─── Spec 06 · Contraseñas
+    recuperando,
+
+    // HU-02, S-06-2: el mismo resultado exista o no la cuenta; solo se avisa si no hay conexión.
+    pedirRecuperacion: async (correo) => {
+      const { error } = await supabase.auth.resetPasswordForEmail(correo.trim().toLowerCase(), { redirectTo: `${window.location.origin}/` })
+      if (error?.message?.toLowerCase().includes('fetch')) return 'No tienes conexión. Intenta de nuevo.'
+      if (error?.status === 429) return 'Ya pediste varios enlaces. Espera unos minutos y revisa tu correo.'
+      return undefined
+    },
+
+    // Por el enlace del correo o en el primer ingreso (S-06-4): la sesión ya está abierta.
+    guardarClaveNueva: async (nueva) => {
+      const { error } = await supabase.auth.updateUser({ password: nueva })
+      if (error) return errorDeClave(error)
+      await supabase.rpc('clave_cambiada') // S-06-4: quita su propia marca de contraseña temporal.
+      setRecuperando(false)
+      await cargar()
+      return {}
+    },
+
+    // HU-03, S-06-3: se comprueba la actual volviendo a entrar con ella.
+    cambiarClave: async (actual, nueva) => {
+      const correo = usuarioId ? usuarioPorId(usuarioId)?.correo : undefined
+      if (!correo) return { error: 'Tu sesión venció. Vuelve a entrar.' }
+      const { error: errActual } = await supabase.auth.signInWithPassword({ email: correo, password: actual })
+      if (errActual) {
+        if (errActual.message?.toLowerCase().includes('fetch')) return { error: 'No tienes conexión. Tu contraseña no cambió.' }
+        if (errActual.status === 429) return { error: 'Demasiados intentos. Espera un momento y vuelve a intentar.' }
+        return { campo: 'actual', error: 'La contraseña actual no es correcta.' }
+      }
+      const { error } = await supabase.auth.updateUser({ password: nueva })
+      if (error) return errorDeClave(error)
+      await supabase.rpc('clave_cambiada')
+      return {}
     },
   }
 

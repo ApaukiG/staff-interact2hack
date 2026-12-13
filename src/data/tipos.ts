@@ -10,6 +10,8 @@ export interface Usuario {
   disponibilidad: { desde: number; hasta: number }
   /** R23: un usuario eliminado queda inactivo. */
   activo: boolean
+  /** Spec 06, S-06-4: entró con la contraseña temporal y tiene que cambiarla antes de seguir. */
+  debeCambiarClave: boolean
 }
 
 /** Lugar del evento (P-26). Las tareas guardan su id para que un cambio de nombre se vea en todas (R31). */

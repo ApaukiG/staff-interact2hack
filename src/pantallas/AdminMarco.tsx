@@ -17,6 +17,7 @@ export function AdminMarco({ children }: { children: ReactNode }) {
           <a href="#/admin/usuarios" aria-current={enUsuarios ? 'page' : undefined}>Usuarios</a>
         </nav>
         <span className="suave pequeno">{usuario?.nombre} · Administrador</span>
+        <a href="#/cuenta/clave" className="dato" aria-current={ruta === '/cuenta/clave' ? 'page' : undefined}>Cambiar contraseña</a>
         <button type="button" className="enlace dato" onClick={async () => { await cerrarSesion(); ir('/') }}>Salir</button>
       </header>
       <main className="escritorio-cuerpo">{children}</main>

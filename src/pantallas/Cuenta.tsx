@@ -3,7 +3,7 @@ import { ir } from '../state/ruta'
 import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
 
-/** Cuenta del staff: sus datos y cerrar sesión (P-37). Cambiar la contraseña llega en la spec 06. */
+/** Cuenta del staff: sus datos, cambiar la contraseña (spec 06, P-37) y cerrar sesión. */
 export function Cuenta() {
   const { usuario, cerrarSesion } = useTareas()
   if (!usuario) return null
@@ -16,8 +16,7 @@ export function Cuenta() {
         <dt>Teléfono</dt><dd>{usuario.telefono || 'Sin teléfono'}</dd>
         <dt>Disponibilidad</dt><dd>{franja(usuario.disponibilidad)}</dd>
       </dl>
-      <button className="boton secundario" type="button" aria-disabled="true" aria-describedby="nota-clave">Cambiar contraseña</button>
-      <p id="nota-clave" className="pequeno suave motivo">Todavía no está disponible.</p>
+      <a className="boton secundario" href="#/cuenta/clave">Cambiar contraseña</a>
       <button className="boton secundario" type="button" onClick={async () => { await cerrarSesion(); ir('/') }}>Cerrar sesión</button>
     </StaffMarco>
   )
