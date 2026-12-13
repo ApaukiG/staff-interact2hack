@@ -1,6 +1,6 @@
 # 05 · Mensaje con las credenciales para WhatsApp
 
-**Estado:** Borrador
+**Estado:** En curso
 **Rama:** `spec/05-mensaje-credenciales` · **PR:** pendiente
 **Historias:** HU-04, criterio «recibe sus credenciales» (`docs/backlog/E2-usuarios.md`)
 
@@ -86,7 +86,21 @@ No toca la base de datos ni la función `usuarios`: no hace falta el asesor de s
 
 ## 7. Resultados
 
-_Se completa al terminar la implementación._
+Verificado el 13 de diciembre en la vista previa de Vercel (`spec/05-mensaje-credenciales`) contra Supabase real. Usuario de prueba: «Sofía Herrera (prueba)», eliminado al terminar (desactivado y bloqueado, R23).
+
+| # | Resultado | Evidencia |
+| --- | --- | --- |
+| V-1 | ✅ | `npm run build` sin errores |
+| V-2 | ✅ | `npm run lint` sin errores ni avisos |
+| V-3 | ✅ | Al crear a Sofía apareció «Envía sus datos» con el mensaje correcto: [envia-sus-datos.png](05-mensaje-credenciales/capturas/envia-sus-datos.png) |
+| V-4 | ✅ | Pedro pulsó «Copiar mensaje» y pegó el texto: llegó completo y con sus saltos de línea |
+| V-5 | ⚠️ Parcial | No se abrió el enlace para no escribir a un número de prueba. `enlaceWhatsApp()` se probó con `0991234567` → `593991234567`, `099 123 4567` → `593991234567` y `+1 (305) 555-0123` → `13055550123`; con un número inválido no aparece el botón. |
+| V-6 | ⚠️ Parcial | No se probó en el navegador. Por diseño, la contraseña solo vive en el estado de la pantalla (no en la URL, ni en el almacenamiento del navegador, ni en la base de datos), así que al salir se pierde. |
+| V-7 | ✅ | La captura coincide con el wireframe en estructura y textos. Diferencia: no tiene el enlace «‹ Usuarios» de arriba; para salir está «Ir a usuarios», que además deja el aviso en la lista. |
+
+En la vista previa, la dirección del mensaje es la de la rama; en producción será `https://staff-interact2hack.vercel.app` (S-05-3).
+
+Revisión adversarial: pendiente.
 
 ## 8. Pendientes
 

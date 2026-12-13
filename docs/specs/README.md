@@ -13,7 +13,7 @@ Una spec por funcionalidad, en `docs/specs/NN-slug.md`, con su rama `spec/NN-slu
 | [02 · Gestión de lugares](02-lugares.md) | HU-11 | Hecha | #5 |
 | [03 · Base de datos, seguridad e inicio de sesión](03-supabase.md) | HU-01 y persistencia | Hecha | #6 |
 | [04 · Gestión de usuarios](04-usuarios.md) | HU-04, HU-05, HU-06 | Hecha | #8 |
-| [05 · Mensaje con las credenciales para WhatsApp](05-mensaje-credenciales.md) | HU-04 (credenciales) | Borrador | — |
+| [05 · Mensaje con las credenciales para WhatsApp](05-mensaje-credenciales.md) | HU-04 (credenciales) | En curso | — |
 
 ## Plantilla
 
