@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | C-01 | El administrador puede agregar, editar y eliminar usuarios. | Administración de usuarios | Ya está en el PRD (E2, R23), pero falta en el prototipo. |
 | C-02 | Agregar una caja de observaciones en el formulario donde el administrador crea la tarea. | Crear tarea | Nuevo. Se agregó al PRD como R30 y se construyó en la spec 01 (`docs/specs/01-observaciones-admin.md`). |
-| C-03 | Poder editar los lugares, no solo seleccionarlos de la lista. | Crear tarea (campo Lugar) | Cambia lo definido en P-26: los lugares eran una lista fija para elegir. |
+| C-03 | Poder editar los lugares, no solo seleccionarlos de la lista. | Crear tarea (campo Lugar) | Completa P-26: el lugar sigue siendo una lista, pero editable desde el formulario. Se agregó al PRD como R31 y se construyó en la spec 02 (`docs/specs/02-lugares.md`). |
 
 ## Preguntas que siguen abiertas
 

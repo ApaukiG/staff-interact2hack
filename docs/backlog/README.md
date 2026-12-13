@@ -27,7 +27,7 @@ Historias de usuario por épica del PRD (`docs/prd/PRD.md` §7). Cada historia c
 | HU-08 | Editar o reasignar una tarea | E3 | Prototipo | — |
 | HU-09 | Eliminar una tarea | E3 | Prototipo | — |
 | HU-10 | Observaciones del administrador al crear o editar la tarea | E3 | En spec | [01](../specs/01-observaciones-admin.md) |
-| HU-11 | Gestionar los lugares | E3 | Pendiente | — |
+| HU-11 | Gestionar los lugares | E3 | En spec | [02](../specs/02-lugares.md) |
 | HU-12 | Ver mis tareas | E4 | Prototipo | — |
 | HU-13 | Ejecutar el checklist | E4 | Prototipo | — |
 | HU-14 | Finalizar la tarea | E4 | Prototipo | — |

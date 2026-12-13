@@ -173,7 +173,7 @@ Etiqueta arriba, en `--texto-dato` y `--color-texto-suave`. Campo sobre `--color
 
 Variantes del producto:
 
-- **Lugar:** lista desplegable con los lugares que mantiene el administrador; nunca texto libre (P-26).
+- **Lugar:** lista desplegable con los lugares que mantiene el administrador; nunca texto libre (P-26). Debajo, el botón secundario chico «Editar lugares» abre en el mismo sitio el editor «Lugares del evento» (R31, C-03): bloque sobre `--color-superficie` con una fila por lugar (campo con el nombre y botón «Guardar», habilitado solo si el nombre cambió), el campo «Nuevo lugar» con «Agregar» y el botón «Listo». Los errores («Escribe el nombre del lugar.», «Ese lugar ya existe.») van debajo de su campo; el éxito, en un Aviso (§7.10).
 - **Responsables:** lista con casillas que muestra solo al staff disponible en ese horario (R15). Cada persona lleva su nombre y su franja de disponibilidad.
 - **Urgente:** casilla «Esta tarea es urgente (abierta a todo el staff)» (R18).
 - **Pasos del checklist:** lista editable con «Agregar paso».

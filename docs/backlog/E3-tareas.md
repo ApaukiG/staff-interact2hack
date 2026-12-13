@@ -44,7 +44,7 @@ Reglas: R30, C-02 · Estado: En spec · Spec: [01-observaciones-admin](../specs/
 
 **Como** administrador, **quiero** agregar y editar lugares, no solo elegirlos de la lista, **para** usar los espacios reales del evento.
 
-Reglas: PRD §4 («lista de lugares precargada y editable»), P-26, C-03 · Estado: Pendiente
+Reglas: R31, P-26, C-03 · Estado: En spec · Spec: [02-lugares](../specs/02-lugares.md)
 
 - **DADO** la lista precargada de P-26, **CUANDO** el administrador agrega un lugar nuevo, **ENTONCES** aparece en el campo «Lugar» del formulario de tareas.
 - **DADO** un lugar existente, **CUANDO** el administrador cambia su nombre, **ENTONCES** el cambio se ve en todas las tareas de ese lugar.
