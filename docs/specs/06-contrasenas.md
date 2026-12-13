@@ -28,10 +28,10 @@
 
 - **S-06-1.** Para recuperar, llega un **enlace** para crear una contraseña nueva, no una contraseña temporal (P-16 dice «contraseña temporal»). HU-02 ya lo pide así y es lo que hace Supabase Auth; es más seguro porque el enlace caduca.
 - **S-06-2.** Al pedir la recuperación, el mensaje es el mismo exista o no la cuenta: «Si ese correo está registrado, te llegará un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.» (HU-02).
-- **S-06-3.** Para cambiar la contraseña con la sesión iniciada se pide la **contraseña actual**, para que nadie la cambie desde un celular prestado o una computadora que quedó abierta.
-- **S-06-4.** Al crear un usuario desde la app, queda marcado para cambiar su contraseña. Al entrar, antes de ver cualquier otra pantalla, ve «Crea tu contraseña»; cuando la cambia, la marca se quita. El primer administrador, creado en el panel de Supabase, no queda marcado.
+- **S-06-3.** Para cambiar la contraseña con la sesión iniciada se pide la **contraseña actual**, para que nadie la cambie desde un celular prestado o una computadora que quedó abierta. La app la comprueba y además la envía a Supabase, que también la exige en el servidor si está activo «Require current password when changing password» (§8).
+- **S-06-4.** Al crear un usuario desde la app, queda marcado para cambiar su contraseña. Al entrar, antes de ver cualquier otra pantalla, ve «Crea tu contraseña»; cuando la cambia, la marca se quita. Mientras tenga la marca, la base de datos no le deja leer ni modificar datos (solo su propio perfil), y la marca solo se quita si la contraseña de verdad cambió. El primer administrador, creado en el panel de Supabase, no queda marcado; tampoco los usuarios creados antes de esta spec, que eran todos de prueba.
 - **S-06-5.** La contraseña nueva sigue las mismas reglas que la temporal: al menos 8 caracteres (S-04-2) y distinta de la actual.
-- **S-06-6.** Un usuario desactivado (R23) no puede recuperar su contraseña: Supabase no le envía nada porque su cuenta está bloqueada, y la pantalla muestra el mismo mensaje de S-06-2.
+- **S-06-6.** Un usuario desactivado (R23) no puede recuperar su contraseña: su cuenta está bloqueada en Supabase Auth, así que el enlace no le abre sesión, y si llegara a entrar ve «Tu cuenta no está activa» (la app revisa R23 antes que la recuperación). La pantalla de «Recupera tu contraseña» muestra el mismo mensaje de S-06-2. No se probó.
 
 Lo que **no** cubre esta spec: credenciales por correo al crear un usuario (sigue la spec 05), que el administrador restablezca la contraseña de otro (P-16 lo menciona; queda en Pendientes), protección contra contraseñas filtradas (DT-16).
 
@@ -40,7 +40,7 @@ Lo que **no** cubre esta spec: credenciales por correo al crear un usuario (sigu
 - [ ] **DADO** la pantalla «Entrar», **CUANDO** el usuario pulsa «¿Olvidaste tu contraseña?», escribe su correo y pulsa «Enviar enlace», **ENTONCES** ve el mensaje de S-06-2 y le llega un correo en español con el enlace.
 - [ ] **DADO** un correo que no está registrado, **CUANDO** pide el enlace, **ENTONCES** ve el mismo mensaje y no llega nada.
 - [ ] **DADO** el enlace del correo, **CUANDO** lo abre, **ENTONCES** llega a «Crea tu contraseña», escribe la nueva dos veces, guarda y entra a su pantalla de inicio (tablero o «Mis tareas»).
-- [ ] **DADO** un enlace vencido o ya usado, **CUANDO** lo abre, **ENTONCES** ve «El enlace ya no sirve. Pide uno nuevo.» con un enlace a «¿Olvidaste tu contraseña?».
+- [ ] **DADO** un enlace vencido o ya usado, **CUANDO** lo abre, **ENTONCES** ve «El enlace ya no sirve. Pide uno nuevo.» en la pantalla «Recupera tu contraseña», lista para pedir otro, tenga o no la sesión abierta.
 - [ ] **DADO** un usuario con sesión, **CUANDO** abre «Cambiar contraseña», escribe la actual y la nueva dos veces y guarda, **ENTONCES** ve «Tu contraseña cambió.» y la siguiente vez entra con la nueva.
 - [ ] **DADO** una contraseña actual incorrecta, dos contraseñas que no coinciden, una de menos de 8 caracteres o una igual a la actual, **CUANDO** guarda, **ENTONCES** ve el error debajo del campo y no cambia nada.
 - [ ] **DADO** un usuario recién creado desde la app, **CUANDO** entra con la contraseña temporal, **ENTONCES** ve «Crea tu contraseña» y no puede ir a otra pantalla hasta cambiarla (S-06-4).
@@ -53,12 +53,12 @@ Lo que **no** cubre esta spec: credenciales por correo al crear un usuario (sigu
 | --- | --- | --- |
 | Entrar (con el enlace nuevo) | `#/` | [contrasenas.png](06-contrasenas/wireframes/contrasenas.png) |
 | ¿Olvidaste tu contraseña? | `#/recuperar` | El mismo wireframe |
-| Crea tu contraseña (por el enlace del correo o en el primer ingreso) | `#/nueva-clave` | El mismo wireframe |
+| Crea tu contraseña (por el enlace del correo o en el primer ingreso) | Sin ruta propia: aparece en lugar de cualquier pantalla mientras haga falta | El mismo wireframe |
 | Cambiar contraseña (con sesión) | `#/cuenta/clave` | El mismo wireframe |
 
 - **Entrar:** debajo del botón «Entrar», el enlace «¿Olvidaste tu contraseña?».
-- **¿Olvidaste tu contraseña?:** kicker «Staff · Interact2Hack», título «Recupera tu contraseña», campo «Correo de la universidad», botón primario «Enviar enlace» y enlace «Volver a entrar». Al enviar, el mensaje de S-06-2 en un Aviso de información.
-- **Crea tu contraseña:** título «Crea tu contraseña», campos «Contraseña nueva» y «Repite la contraseña nueva», nota «Al menos 8 caracteres.» y botón primario «Guardar contraseña». En el primer ingreso, además: «Por seguridad, cambia la contraseña temporal que te entregaron.» y «Cerrar sesión» como salida.
+- **¿Olvidaste tu contraseña?:** kicker «Staff · Interact2Hack», título «Recupera tu contraseña», campo «Correo de la universidad», botón primario «Enviar enlace» y enlace «Volver a entrar». Al enviar, el mensaje de S-06-2 en un Aviso de información, más «Si no te llega en unos minutos, vuelve a pedirlo.».
+- **Crea tu contraseña:** título «Crea tu contraseña», campos «Contraseña nueva» y «Repite la contraseña nueva», nota «Al menos 8 caracteres.» botón primario «Guardar contraseña» y «Cerrar sesión» como única salida. En el primer ingreso, además: «Por seguridad, cambia la contraseña temporal que te entregaron.».
 - **Cambiar contraseña:** título «Cambiar contraseña», campos «Contraseña actual», «Contraseña nueva» y «Repite la contraseña nueva», botón primario «Guardar contraseña» y «Cancelar». Para el staff va dentro del marco del celular; para el administrador, dentro del marco de escritorio.
 - **Formulario de nuevo usuario (spec 04 y 05):** la nota bajo «Contraseña temporal» pasa a decir «Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. La primera vez que entre tendrá que cambiarla.».
 - **Accesos:** en «Tu perfil» del staff, el botón «Cambiar contraseña» deja de estar deshabilitado. En la barra del administrador, junto a su nombre, el enlace «Cambiar contraseña».
@@ -70,9 +70,10 @@ Componentes del DESIGN.md §7: Botón (§7.1), Campo de formulario (§7.2), Avis
 
 | Archivo | Cambio | Para qué |
 | --- | --- | --- |
-| `supabase/migrations/2026121300000N_clave_temporal.sql` | Nuevo | Columna `perfiles.debe_cambiar_clave` y función `clave_cambiada()`, que solo quita la marca del propio usuario (S-06-4). |
-| `supabase/functions/usuarios/index.ts` | Modificado | Al crear, marca `debe_cambiar_clave = true`. |
-| `supabase/pruebas-rls.sql` | Modificado | Nadie cambia la marca de otro; el staff no se pone ni se quita la marca escribiendo directo en la tabla. |
+| `supabase/migrations/20261213000006_clave_temporal.sql` | Nuevo | Columna `perfiles.debe_cambiar_clave` y función `clave_cambiada()`, que solo quita la marca del propio usuario (S-06-4). |
+| `supabase/migrations/20261213000007_clave_temporal_servidor.sql` | Nuevo | Revisión: con la marca no se ven datos (`es_admin()` y `es_staff()` la exigen en falso); huella de la contraseña temporal en `privado.claves_temporales`; `clave_cambiada()` devuelve si quitó la marca y solo lo hace si la contraseña cambió. |
+| `supabase/functions/usuarios/index.ts` | Modificado | Al crear, marca `debe_cambiar_clave = true`; un administrador con la marca no gestiona usuarios. |
+| `supabase/pruebas-rls.sql` | Modificado | Nadie quita la marca escribiendo directo en la tabla, ni la de otro; con la marca no se ven tareas pero sí el propio perfil; `clave_cambiada()` no quita la marca si la contraseña sigue igual y sí cuando cambió. |
 | `src/data/reglas.ts` | Modificado | `validarClaveNueva()` (S-06-5). |
 | `src/state/Tareas.tsx`, `src/state/contexto.ts` | Modificado | `pedirRecuperacion()`, `cambiarClave()`; el evento de recuperación de Supabase lleva a «Crea tu contraseña». |
 | `src/pantallas/Recuperar.tsx`, `NuevaClave.tsx`, `CambiarClave.tsx` | Nuevo | Las tres pantallas. |
@@ -114,7 +115,22 @@ Verificado el 13 de diciembre en la vista previa de Vercel (`spec/06-contrasenas
 
 No se probó: que el primer ingreso rechace la **misma** contraseña temporal (depende de Supabase, que devuelve `same_password`; la app lo muestra en el campo).
 
-Revisión adversarial: pendiente.
+Revisión adversarial (otro agente, sin ver la construcción): build y lint limpios; las protecciones de la marca en la base de datos son correctas; leer el hash antes de crear el cliente de Supabase evita la carrera con el evento de recuperación; áreas táctiles y tokens correctos. Hallazgos y qué se hizo:
+
+| # | Gravedad | Hallazgo | Qué se hizo |
+| --- | --- | --- | --- |
+| 1 | Media | La contraseña actual solo se comprobaba en la app: desde la consola se podía cambiar sin ella. | La app la envía también a Supabase (`current_password`) y Pedro activa «Require current password when changing password» (§8). |
+| 2 | Media | El cambio obligatorio era solo de pantalla: con la marca se leían datos por la API y `clave_cambiada()` se podía llamar sin cambiar nada. | Migración 7: con la marca no se ven datos, y la marca solo se quita si la contraseña cambió (huella de la temporal). Los usuarios anteriores a la spec eran de prueba: no hace falta marcarlos (S-06-4). |
+| 3 | Media | Si fallaba quitar la marca, el usuario quedaba atascado sin mensaje. | Se revisa el resultado; si falla, avisa y el reintento solo hace ese paso. |
+| 4 | Media | «Sin conexión» se detectaba buscando «fetch»: en iPhone daba «La contraseña actual no es correcta» o decía que el enlace se envió. | `sinConexion()` reconoce los errores de red de Chrome, Safari y Firefox y los 5xx de Supabase; «actual incorrecta» solo con `invalid_credentials`. También en el inicio de sesión. |
+| 5 | Media | El 429 de «Recuperar» revelaba que la cuenta existe. | Con 429 se muestra el mismo mensaje, que ahora suma «Si no te llega en unos minutos, vuelve a pedirlo.». |
+| 6 | Baja | El enlace vencido no avisaba si había sesión. | Se revisa `error_code=` antes que la sesión. |
+| 7 | Baja | `recuperando` podía quedar pegado, sin salida, o perderse al recargar. | Se olvida al cerrar sesión, exige `access_token` en el hash, se recuerda en la pestaña (sessionStorage) y «Cerrar sesión» está en los dos modos. |
+| 8 | Baja | La recuperación se revisaba antes que R23 y S-06-6 no estaba probado. | Ahora va después de R23; S-06-6 reformulado y marcado como no probado. |
+| 9 | Baja | Doble «página actual» en la barra del administrador. | «Tablero» no se marca en «Cambiar contraseña». |
+| 10 | Baja | Foco y textos: errores del servidor sin foco, «Escribe tu correo» sin foco, «Tu perfil» para el admin, ocho espacios como contraseña. | Corregidos; el admin ve «Tu cuenta». |
+| 11 | Baja | `enlaceVencido` exportado sin uso. | Eliminado. |
+| 12 | Baja | La spec no coincidía con el código (ruta, criterio, pruebas, plantilla) y la captura del correo mostraba datos del buzón. | Spec corregida; plantilla en `06-contrasenas/correo-recuperacion.html`; captura recortada. La spec 05 pasó a «Hecha» en esta rama: se menciona en el PR. |
 
 ## 8. Pendientes
 
@@ -122,8 +138,9 @@ Revisión adversarial: pendiente.
 
 1. **Google:** con la verificación en dos pasos activa, crear una «contraseña de aplicación» para Supabase.
 2. **Supabase → Authentication → Emails → SMTP Settings:** activar el SMTP propio con `smtp.gmail.com`, puerto 465, su Gmail como usuario y remitente, la contraseña de aplicación y el nombre «Staff Interact2Hack».
-3. **Supabase → Authentication → Emails → Reset password:** asunto y texto en español (los da la implementación).
+3. **Supabase → Authentication → Emails → Templates → Reset password:** asunto «Crea tu nueva contraseña · Staff Interact2Hack» y el texto de `docs/specs/06-contrasenas/correo-recuperacion.html`.
 4. **Supabase → Authentication → URL Configuration:** Site URL `https://staff-interact2hack.vercel.app` y, en Redirect URLs, la de producción, la de las vistas previas de Vercel y `http://localhost:5173`.
+5. **Supabase → Authentication → Sign In / Providers → Email:** activar «Require current password when changing password» (S-06-3) y comprobar que la recuperación por correo sigue funcionando.
 
 La contraseña de aplicación solo se escribe en Supabase: nunca en el repositorio, en Vercel ni en el chat.
 

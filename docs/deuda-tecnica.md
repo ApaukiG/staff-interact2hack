@@ -25,5 +25,5 @@ Atajos que se tomaron para llegar al prototipo del Avance 3 (2 de diciembre de 2
 | DT-05 | Faltaba la gestión de usuarios que pidió el cliente (C-01). | Spec 04: lista, crear, editar y eliminar usuarios desde la app, con la función de servidor `usuarios`. |
 | DT-11 | No había recuperación ni cambio de contraseña. | Spec 06: «¿Olvidaste tu contraseña?» por correo (Gmail como SMTP) y «Cambiar contraseña» con la actual. |
 | DT-12 | La app no estaba publicada. | Despliegue en Vercel con las variables de Supabase: <https://staff-interact2hack.vercel.app>. |
-| DT-18 | La contraseña temporal quedaba en el historial del navegador por el enlace de WhatsApp y seguía vigente. | Spec 06: la temporal se cambia obligatoriamente al primer ingreso, así que deja de servir. |
+| DT-18 | La contraseña temporal quedaba en el historial del navegador por el enlace de WhatsApp y seguía vigente. | Spec 06: la temporal se cambia obligatoriamente al primer ingreso; hasta entonces la base de datos no deja ver datos, y la marca solo se quita si la contraseña cambió. Los usuarios anteriores a la spec eran de prueba. |
 | DT-13 | La unicidad de los lugares solo se validaba en la interfaz. | Spec 03: índice único sobre el nombre normalizado (sin mayúsculas, tildes ni espacios de más). |
