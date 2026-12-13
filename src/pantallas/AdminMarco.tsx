@@ -1,14 +1,21 @@
 import type { ReactNode } from 'react'
-import { ir } from '../state/ruta'
+import { ir, useRuta } from '../state/ruta'
 import { useTareas } from '../state/contexto'
 
 /** Marco de escritorio del administrador (§6: contenedor de 1200 px). */
 export function AdminMarco({ children }: { children: ReactNode }) {
   const { usuario, cerrarSesion } = useTareas()
+  const ruta = useRuta()
+  // Spec 04: «Usuarios» incluye la lista y el formulario; el resto del administrador es el tablero.
+  const enUsuarios = ruta.startsWith('/admin/usuario')
   return (
     <div className="escritorio">
       <header className="barra-admin">
         <a href="#/admin" className="kicker marca-app">Staff · Interact2Hack</a>
+        <nav className="nav-admin" aria-label="Secciones del administrador">
+          <a href="#/admin" aria-current={enUsuarios ? undefined : 'page'}>Tablero</a>
+          <a href="#/admin/usuarios" aria-current={enUsuarios ? 'page' : undefined}>Usuarios</a>
+        </nav>
         <span className="suave pequeno">{usuario?.nombre} · Administrador</span>
         <button type="button" className="enlace dato" onClick={async () => { await cerrarSesion(); ir('/') }}>Salir</button>
       </header>

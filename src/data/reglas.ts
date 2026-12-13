@@ -1,4 +1,4 @@
-import type { Estado, Lugar, Tarea } from './tipos'
+import type { Estado, Lugar, Perfil, Tarea, Usuario } from './tipos'
 
 /** Minutos que faltan para el vencimiento (negativo si ya venció). */
 export const minutosRestantes = (t: Tarea, ahora: number) =>
@@ -122,3 +122,58 @@ export function grupoDe(t: Tarea, ahora: number): Grupo {
   if (e === 'no-asignada') return 'sin-asignar'
   return 'pendientes'
 }
+
+// ─── Spec 04 · Gestión de usuarios
+
+/** Datos del formulario de usuario. La contraseña temporal solo va al crear. */
+export interface DatosUsuario {
+  nombre: string
+  correo: string
+  telefono: string
+  perfil: Perfil
+  desde: number
+  hasta: number
+  clave?: string
+}
+
+export type CampoUsuario = 'nombre' | 'correo' | 'telefono' | 'perfil' | 'disponibilidad' | 'clave'
+
+/** S-04-2: largo mínimo de la contraseña temporal. */
+export const LARGO_MINIMO_CLAVE = 8
+
+const correoValido = (c: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.trim())
+
+/**
+ * S-04-1, S-04-2 y HU-04. Mismo criterio que la función de servidor `usuarios`, que vuelve a validar.
+ * Al crear, el correo no puede repetirse, ni siquiera con un usuario eliminado (sigue registrado, R23).
+ */
+export function validarUsuario(d: DatosUsuario, usuarios: Usuario[], nuevo: boolean): Partial<Record<CampoUsuario, string>> {
+  const e: Partial<Record<CampoUsuario, string>> = {}
+  if (!d.nombre.trim()) e.nombre = 'Escribe el nombre.'
+  if (nuevo) {
+    if (!correoValido(d.correo)) e.correo = 'Escribe un correo válido.'
+    else if (usuarios.some((u) => u.correo.toLowerCase() === d.correo.trim().toLowerCase())) e.correo = 'Ya existe un usuario con ese correo'
+  }
+  if (!d.telefono.trim()) e.telefono = 'Escribe el teléfono.'
+  if (d.perfil !== 'admin' && d.perfil !== 'staff') e.perfil = 'Elige un perfil.' // R2
+  if (d.hasta <= d.desde) e.disponibilidad = 'La hora final tiene que ser después de la inicial.'
+  if (nuevo && (d.clave ?? '').length < LARGO_MINIMO_CLAVE) e.clave = `La contraseña temporal necesita al menos ${LARGO_MINIMO_CLAVE} caracteres.`
+  return e
+}
+
+/**
+ * Motivo por el que no se puede eliminar a un usuario, o undefined si se puede.
+ * A3-06: nadie se elimina a sí mismo. S-04-5, R7: no se elimina a quien ejecuta una tarea.
+ * La base de datos vuelve a comprobarlo (desactivar_usuario).
+ */
+export function motivoParaNoEliminar(u: Usuario, miId: string | undefined, tareas: Tarea[]): string | undefined {
+  if (u.id === miId) return 'No puedes eliminarte a ti mismo.'
+  const enEjecucion = tareas.find((t) => t.responsables.includes(u.id) && t.iniciadaEn && !t.completadaPor && !t.eliminada)
+  if (enEjecucion) return `${u.nombre} está ejecutando «${enEjecucion.titulo}». Espera a que termine antes de eliminarlo.`
+  return undefined
+}
+
+/** Opciones de hora para la disponibilidad: «Desde» de 00:00 a 23:00 y «Hasta» de 01:00 a 24:00. */
+export const HORAS_DESDE = Array.from({ length: 24 }, (_, h) => h)
+export const HORAS_HASTA = Array.from({ length: 24 }, (_, h) => h + 1)
+export const textoHora = (h: number) => `${dos(h)}:00`
