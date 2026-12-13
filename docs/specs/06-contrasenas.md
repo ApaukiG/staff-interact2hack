@@ -117,7 +117,7 @@ No se probó: que el primer ingreso rechace la **misma** contraseña temporal (d
 
 ### Segunda verificación (13 de diciembre, tarde)
 
-Después de cambiar dos ajustes en Supabase (Authentication → Sign In / Providers → Email): «Minimum password length» de 6 a **8** (igual que `LARGO_MINIMO_CLAVE` en la app) y «Require current password when updating» encendido. Misma vista previa, con `+staff` y un usuario nuevo, «Prueba Spec 06» (`+prueba10`), creado desde la app. Evidencia: capturas de Pedro y registros de Supabase Auth.
+Después de cambiar dos ajustes en Supabase (Authentication → Sign In / Providers → Email): «Minimum password length» de 6 a **8** (igual que `LARGO_MINIMO_CLAVE` en la app) y «Require current password when updating» encendido. Misma vista previa, con `+staff` y un usuario nuevo, «Prueba Spec 06» (`+prueba10`), creado desde la app y eliminado desde la app al terminar (desactivado y bloqueado, R23). Evidencia: capturas de Pedro y registros de Supabase Auth.
 
 | Prueba | Con el ajuste encendido | Con el ajuste apagado |
 | --- | --- | --- |
