@@ -8,12 +8,13 @@ export function AdminMarco({ children }: { children: ReactNode }) {
   const ruta = useRuta()
   // Spec 04: «Usuarios» incluye la lista y el formulario; el resto del administrador es el tablero.
   const enUsuarios = ruta.startsWith('/admin/usuario')
+  const enTablero = !enUsuarios && ruta !== '/cuenta/clave'
   return (
     <div className="escritorio">
       <header className="barra-admin">
         <a href="#/admin" className="kicker marca-app">Staff · Interact2Hack</a>
         <nav className="nav-admin" aria-label="Secciones del administrador">
-          <a href="#/admin" aria-current={enUsuarios ? undefined : 'page'}>Tablero</a>
+          <a href="#/admin" aria-current={enTablero ? 'page' : undefined}>Tablero</a>
           <a href="#/admin/usuarios" aria-current={enUsuarios ? 'page' : undefined}>Usuarios</a>
         </nav>
         <span className="suave pequeno">{usuario?.nombre} · Administrador</span>

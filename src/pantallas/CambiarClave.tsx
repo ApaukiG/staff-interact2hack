@@ -41,7 +41,7 @@ export function CambiarClave() {
 
   const contenido = (
     <>
-      <p className="kicker">Tu perfil</p>
+      <p className="kicker">{admin ? 'Tu cuenta' : 'Tu perfil'}</p>
       <h1 className="titulo-pantalla">Cambiar contraseña</h1>
       {errorGeneral && <Aviso tipo="error">{errorGeneral}</Aviso>}
       <form className="columna bloque" onSubmit={guardar} noValidate>

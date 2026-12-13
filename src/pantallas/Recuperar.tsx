@@ -13,7 +13,7 @@ export function Recuperar({ vencido = false }: { vencido?: boolean }) {
   const enviar = async (e: FormEvent) => {
     e.preventDefault()
     if (enviando) return
-    if (!correo.trim()) return setError('Escribe tu correo.')
+    if (!correo.trim()) { setError('Escribe tu correo.'); return document.getElementById('correo')?.focus() }
     setEnviando(true)
     setError('')
     const fallo = await pedirRecuperacion(correo)
@@ -38,7 +38,7 @@ export function Recuperar({ vencido = false }: { vencido?: boolean }) {
         <button type="submit" className="boton primario" aria-disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar enlace'}</button>
         {/* S-06-2: el mismo mensaje exista o no la cuenta. */}
         {enviado && (
-          <Aviso tipo="info">Si ese correo está registrado, te llegará un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.</Aviso>
+          <Aviso tipo="info">Si ese correo está registrado, te llegará un enlace para crear una contraseña nueva. Revisa también la carpeta de spam. Si no te llega en unos minutos, vuelve a pedirlo.</Aviso>
         )}
         <a className="volver" href="#/">Volver a entrar</a>
       </form>

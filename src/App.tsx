@@ -56,14 +56,13 @@ function Rutas() {
   const { sesion, usuario, cargando, cerrarSesion, recuperando } = useTareas()
 
   if (sesion === 'cargando') return <main className="movil movil-cuerpo"><EstadoCargando /></main>
+  // Spec 06 · HU-02. Un enlace vencido o ya usado vuelve con «error_code=…» en el hash, haya sesión o no.
+  if (ruta.includes('error_code=')) return <Recuperar vencido />
   if (sesion === 'fuera') {
     if (ruta === '/') return <Inicio />
-    // Spec 06 · HU-02. Un enlace vencido o ya usado vuelve con «error_code=…» en el hash.
-    if (ruta === '/recuperar' || ruta.includes('error_code=')) return <Recuperar vencido={ruta.includes('error_code=')} />
+    if (ruta === '/recuperar') return <Recuperar />
     return <Redirigir a="/" />
   }
-  // Spec 06: llegó por el enlace del correo; antes que nada, crea su contraseña nueva.
-  if (recuperando) return <NuevaClave modo="recuperacion" />
   if (!usuario || !usuario.activo) {
     if (cargando) return <main className="movil movil-cuerpo"><EstadoCargando /></main>
     // R23: un usuario desactivado no ve nada.
@@ -75,6 +74,8 @@ function Rutas() {
     )
   }
 
+  // Spec 06: llegó por el enlace del correo; crea su contraseña nueva antes que nada (después de R23).
+  if (recuperando) return <NuevaClave modo="recuperacion" />
   // Spec 06, S-06-4: con la contraseña temporal no se ve ninguna otra pantalla hasta cambiarla.
   if (usuario.debeCambiarClave) return <NuevaClave modo="primer-ingreso" />
   if (ruta === '/cuenta/clave') return <CambiarClave />

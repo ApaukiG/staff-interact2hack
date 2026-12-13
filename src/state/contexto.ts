@@ -54,13 +54,18 @@ export interface Contexto {
   /** Spec 06 · HU-02. Devuelve el mensaje de error de conexión, si lo hay (S-06-2: nunca dice si el correo existe). */
   pedirRecuperacion: (correo: string) => Promise<string | undefined>
   /** Spec 06: contraseña nueva por el enlace del correo o en el primer ingreso (S-06-4). */
-  guardarClaveNueva: (nueva: string) => Promise<ResultadoClave>
+  guardarClaveNueva: (nueva: string, yaCambiada?: boolean) => Promise<ResultadoClave>
   /** Spec 06 · HU-03: con la sesión iniciada, pidiendo la actual (S-06-3). */
   cambiarClave: (actual: string, nueva: string) => Promise<ResultadoClave>
 }
 
 /** Error de un campo de contraseña o error general. Vacío si salió bien. */
-export interface ResultadoClave { campo?: CampoClave; error?: string }
+export interface ResultadoClave {
+  campo?: CampoClave
+  error?: string
+  /** La contraseña ya cambió en Supabase Auth pero falta quitar la marca: el reintento solo hace ese paso. */
+  claveCambiada?: boolean
+}
 
 export const Ctx = createContext<Contexto | null>(null)
 

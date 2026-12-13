@@ -207,6 +207,7 @@ export function validarClaveNueva(d: { actual?: string; nueva: string; repetida:
   const e: Partial<Record<CampoClave, string>> = {}
   if (pideActual && !d.actual) e.actual = 'Escribe tu contraseña actual.' // S-06-3
   if (d.nueva.length < LARGO_MINIMO_CLAVE) e.nueva = `La contraseña nueva necesita al menos ${LARGO_MINIMO_CLAVE} caracteres.`
+  else if (!d.nueva.trim()) e.nueva = 'La contraseña no puede ser solo espacios.'
   else if (pideActual && d.nueva === d.actual) e.nueva = 'La contraseña nueva tiene que ser distinta de la actual.'
   if (!e.nueva && d.repetida !== d.nueva) e.repetida = 'Las contraseñas no coinciden.'
   return e
