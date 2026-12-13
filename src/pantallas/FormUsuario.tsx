@@ -42,7 +42,12 @@ function Formulario({ original }: { original?: Usuario }) {
   const [errorGeneral, setErrorGeneral] = useState('')
   const [guardando, setGuardando] = useState(false)
 
-  const cambiar = <K extends keyof DatosUsuario>(campo: K, valor: DatosUsuario[K]) => setD((x) => ({ ...x, [campo]: valor }))
+  const cambiar = <K extends keyof DatosUsuario>(campo: K, valor: DatosUsuario[K]) => {
+    setD((x) => ({ ...x, [campo]: valor }))
+    // El error de un campo se quita apenas se corrige; el resto se revisa al volver a guardar.
+    const conError: CampoUsuario = campo === 'desde' || campo === 'hasta' ? 'disponibilidad' : campo
+    setErrores((e) => (e[conError] ? { ...e, [conError]: undefined } : e))
+  }
 
   const guardar = async (ev: FormEvent) => {
     ev.preventDefault()

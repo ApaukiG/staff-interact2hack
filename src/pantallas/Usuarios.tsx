@@ -101,7 +101,7 @@ export function Usuarios() {
                     <td>{PERFIL[u.perfil]}</td>
                     <td>{franja(u.disponibilidad)}</td>
                     <td>
-                      <div className="fila-flex">
+                      <div className="fila-flex acciones-fila">
                         <a className="boton secundario chico" href={`#/admin/usuario/${u.id}`} aria-label={`Editar a ${u.nombre}`}>Editar</a>
                         {/* A3-06: la fila propia no tiene «Eliminar». */}
                         {soyYo ? (

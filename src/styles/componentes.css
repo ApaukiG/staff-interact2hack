@@ -198,3 +198,4 @@ fieldset.campo legend { margin-bottom: var(--espacio-2); }
 /* Spec 04 · Usuarios: la confirmación de eliminar reemplaza la fila (no window.confirm, DT-08). */
 tr.confirmar td { background: var(--color-superficie); }
 .confirmar .fila-flex { justify-content: space-between; }
+.acciones-fila { flex-wrap: nowrap; }
