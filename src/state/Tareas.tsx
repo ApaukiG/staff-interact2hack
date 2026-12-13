@@ -37,8 +37,9 @@ function mensajeDe(error: PostgrestError | Error | null): string | undefined {
   if (!error) return undefined
   const e = error as PostgrestError
   if (e.code === '23505') return 'Ese lugar ya existe.'
-  if (e.message?.includes('row-level security')) return 'No tienes permiso para hacer esto.'
-  if (e.code === 'P0001' || e.code === '42501') return e.message // mensajes escritos en español en las funciones de la base de datos
+  // Bloqueos de RLS o de permisos por columna: el mensaje de Postgres viene en inglés y no se muestra.
+  if (e.message?.includes('row-level security') || e.message?.includes('permission denied')) return 'No tienes permiso para hacer esto.'
+  if (e.code === 'P0001') return e.message // mensajes escritos en español en las funciones de la base de datos
   if (error.message?.toLowerCase().includes('fetch')) return 'No tienes conexión. Tus cambios no se guardaron.'
   return 'No se pudo guardar. Intenta de nuevo.'
 }
@@ -47,6 +48,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Contexto['sesion']>('cargando')
   const [usuarioId, setUsuarioId] = useState<string>()
   const [cargando, setCargando] = useState(true)
+  const [errorCarga, setErrorCarga] = useState<string>()
   const [tareas, setTareas] = useState<Tarea[]>([])
   const [lugares, setLugares] = useState<Lugar[]>([])
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
@@ -58,47 +60,69 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     return () => clearInterval(id)
   }, [])
 
+  // Cada usuario con sesión tiene su número: una carga que termina después de cambiar de usuario se descarta.
+  const generacion = useRef(0)
+  const usuarioActual = useRef<string | undefined>(undefined)
+
   // Sesión guardada y cambios de sesión (entrar, salir, token renovado).
   useEffect(() => {
+    const cambiarUsuario = (id: string | undefined) => {
+      if (usuarioActual.current !== id) { usuarioActual.current = id; generacion.current += 1 }
+      setUsuarioId(id)
+    }
     supabase.auth.getSession().then(({ data }) => {
-      setUsuarioId(data.session?.user.id)
+      cambiarUsuario(data.session?.user.id)
       setSesion(data.session ? 'dentro' : 'fuera')
     })
     const { data } = supabase.auth.onAuthStateChange((_evento, s) => {
-      setUsuarioId(s?.user.id)
+      cambiarUsuario(s?.user.id)
       setSesion(s ? 'dentro' : 'fuera')
       // Al salir no queda nada de la sesión anterior en pantalla.
-      if (!s) { setTareas([]); setLugares([]); setUsuarios([]); setCargando(true) }
+      if (!s) { setTareas([]); setLugares([]); setUsuarios([]); setCargando(true); setErrorCarga(undefined) }
     })
     return () => data.subscription.unsubscribe()
   }, [])
 
   // Lee todo lo que el usuario puede ver. RLS decide qué filas llegan (R14, R18, R27).
   const cargar = useCallback(async () => {
+    const gen = generacion.current
     const [t, l, p] = await Promise.all([
       supabase.from('tareas').select('*, pasos(id, orden, texto, hecho), tarea_responsables(perfil_id)').eq('eliminada', false).order('vence'),
       supabase.from('lugares').select('id, nombre').order('creado_en'),
       supabase.from('perfiles').select('id, nombre, correo, telefono, perfil, disponible_desde, disponible_hasta, activo').order('nombre'),
     ])
+    if (gen !== generacion.current) return
     if (!t.error) setTareas((t.data as FilaTarea[]).map(aTarea))
     if (!l.error) setLugares(l.data as Lugar[])
     if (!p.error) setUsuarios((p.data as FilaPerfil[]).map(aUsuario))
+    const error = t.error ?? l.error ?? p.error
+    setErrorCarga(error ? 'No se pudieron cargar los datos. Revisa tu conexión.' : undefined)
     setCargando(false)
   }, [])
 
   // Carga al entrar y se mantiene al día en tiempo real (el tablero ve el avance del staff sin recargar).
   const espera = useRef<number | undefined>(undefined)
   useEffect(() => {
-    if (sesion !== 'dentro') return
+    if (!usuarioId) return
     const recargar = () => { window.clearTimeout(espera.current); espera.current = window.setTimeout(() => void cargar(), 250) }
-    const canal = supabase.channel('cambios')
-    for (const tabla of ['tareas', 'pasos', 'tarea_responsables', 'lugares']) {
+    // tarea_responsables no se publica (sus delete no pasan por RLS): un cambio de responsables
+    // siempre llega como cambio en tareas, y al volver a la pestaña se relee todo por si se perdió algo.
+    const canal = supabase.channel(`cambios-${usuarioId}`)
+    for (const tabla of ['tareas', 'pasos', 'lugares']) {
       canal.on('postgres_changes', { event: '*', schema: 'public', table: tabla }, recargar)
     }
     // Primera carga cuando la suscripción ya escucha: así no se pierde ningún cambio entre medio.
     canal.subscribe((estado) => { if (estado === 'SUBSCRIBED' || estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT') void cargar() })
-    return () => { window.clearTimeout(espera.current); void supabase.removeChannel(canal) }
-  }, [sesion, cargar])
+    const alVolver = () => { if (document.visibilityState === 'visible') recargar() }
+    document.addEventListener('visibilitychange', alVolver)
+    window.addEventListener('online', recargar)
+    return () => {
+      window.clearTimeout(espera.current)
+      document.removeEventListener('visibilitychange', alVolver)
+      window.removeEventListener('online', recargar)
+      void supabase.removeChannel(canal)
+    }
+  }, [usuarioId, cargar])
 
   const usuarioPorId = (id: string) => usuarios.find((u) => u.id === id)
 
@@ -106,6 +130,8 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     sesion,
     usuario: usuarioId ? usuarioPorId(usuarioId) : undefined,
     cargando,
+    errorCarga,
+    reintentar: async () => { await cargar() },
     tareas,
     lugares,
     usuarios,
@@ -116,7 +142,10 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
       if (!error) return undefined
       if (error.message?.toLowerCase().includes('fetch')) return 'No tienes conexión. Intenta de nuevo.'
-      return 'Correo o contraseña incorrectos.'
+      if (error.status === 429) return 'Demasiados intentos. Espera un momento y vuelve a intentar.'
+      if (error.code === 'email_not_confirmed') return 'Tu cuenta todavía no está confirmada. Habla con el organizador del evento.'
+      if (error.status === 400) return 'Correo o contraseña incorrectos.'
+      return 'No se pudo entrar. Intenta de nuevo en un momento.'
     },
     cerrarSesion: async () => { await supabase.auth.signOut() },
 

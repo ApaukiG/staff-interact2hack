@@ -21,6 +21,10 @@ export interface Contexto {
   usuario?: Usuario
   /** Si la primera carga de datos todavía no terminó. */
   cargando: boolean
+  /** Mensaje si la última lectura de datos falló (sin conexión, servidor caído). */
+  errorCarga?: string
+  /** Vuelve a leer los datos. */
+  reintentar: () => Promise<void>
   tareas: Tarea[]
   lugares: Lugar[]
   /** Perfiles que el usuario puede ver (RLS): el administrador, todos; el staff, él y sus compañeros de tarea. */

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Aviso } from './components/Aviso'
 import { EstadoCargando } from './components/EstadoCargando'
 import { Cuenta } from './pantallas/Cuenta'
@@ -19,13 +19,40 @@ function Redirigir({ a }: { a: string }) {
   return null
 }
 
+/** Error al leer los datos, con la opción de volver a intentar. */
+function ErrorCarga({ mensaje }: { mensaje: string }) {
+  const { reintentar } = useTareas()
+  const [ocupado, setOcupado] = useState(false)
+  const intentar = async () => { setOcupado(true); await reintentar(); setOcupado(false) }
+  return (
+    <Aviso tipo="error">
+      <p>{mensaje}</p>
+      <button type="button" className="boton secundario" onClick={() => void intentar()} disabled={ocupado}>
+        {ocupado ? 'Cargando…' : 'Reintentar'}
+      </button>
+    </Aviso>
+  )
+}
+
 function Pantalla() {
+  const { errorCarga, usuario } = useTareas()
+  // Si ya hay datos en pantalla, el error queda arriba sin taparlos; si no, ocupa la pantalla.
+  if (errorCarga && !usuario) return <main className="movil movil-cuerpo"><ErrorCarga mensaje={errorCarga} /></main>
+  return (
+    <>
+      {errorCarga && <div className="aviso-fijo"><ErrorCarga mensaje={errorCarga} /></div>}
+      <Rutas />
+    </>
+  )
+}
+
+function Rutas() {
   const ruta = useRuta()
   const { sesion, usuario, cargando, cerrarSesion } = useTareas()
 
   if (sesion === 'cargando') return <main className="movil movil-cuerpo"><EstadoCargando /></main>
   if (sesion === 'fuera') return ruta === '/' ? <Inicio /> : <Redirigir a="/" />
-  if (!usuario) {
+  if (!usuario || !usuario.activo) {
     if (cargando) return <main className="movil movil-cuerpo"><EstadoCargando /></main>
     // R23: un usuario desactivado no ve nada.
     return (

@@ -13,6 +13,9 @@ export function estadoDe(t: Tarea, ahora: number): Estado {
   return 'pendiente' // R5
 }
 
+/** R7, R25: una tarea vencida que ya empezó solo cambia su vencimiento y sus responsables, y no se elimina. */
+export const soloReasignable = (t: Tarea, ahora: number) => estadoDe(t, ahora) === 'vencida' && !!t.iniciadaEn
+
 /** R12: falta menos de 1 hora y no está completada. */
 export const porVencer = (t: Tarea, ahora: number) => {
   const min = minutosRestantes(t, ahora)

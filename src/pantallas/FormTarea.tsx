@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Aviso } from '../components/Aviso'
 import { Icono } from '../components/Icono'
 import { EditorLugares } from '../components/EditorLugares'
-import { disponibleA, estadoDe, franja, limpiarObservaciones, lugarValido } from '../data/reglas'
+import { disponibleA, estadoDe, franja, limpiarObservaciones, lugarValido, nombreLugar, soloReasignable } from '../data/reglas'
 import type { PasoChecklist, Tarea } from '../data/tipos'
 import { EstadoCargando } from '../components/EstadoCargando'
 import { ir } from '../state/ruta'
@@ -61,6 +61,9 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
       </AdminMarco>
     )
   }
+
+  // R7, R25: vencida que ya empezó → solo vencimiento y responsables; título, lugar, pasos y observaciones quedan como estaban.
+  const soloReasignar = !!original && soloReasignable(original, ahora)
 
   const venceIso = vence ? new Date(vence).toISOString() : ''
   const staff = usuarios.filter((u) => u.perfil === 'staff' && u.activo)
@@ -127,16 +130,33 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
       {errorGeneral && <div role="alert"><Aviso tipo="error">{errorGeneral}</Aviso></div>}
       <form className="formulario" onSubmit={guardar} noValidate>
         <div className="columna">
-          <div className={campo('titulo')}>
-            <label htmlFor="titulo">Título</label>
-            <input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} aria-describedby={errores.titulo ? 'error-titulo' : undefined} />
-            {mensaje('titulo')}
-          </div>
+          {soloReasignar && (
+            <Aviso tipo="info">Esta tarea venció cuando ya estaba en ejecución. Puedes cambiar su vencimiento y sus responsables; el avance del checklist se conserva.</Aviso>
+          )}
+          {!soloReasignar && (
+            <div className={campo('titulo')}>
+              <label htmlFor="titulo">Título</label>
+              <input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} aria-describedby={errores.titulo ? 'error-titulo' : undefined} />
+              {mensaje('titulo')}
+            </div>
+          )}
           <div className={campo('vence')}>
             <label htmlFor="vence">Fecha y hora de vencimiento</label>
             <input id="vence" type="datetime-local" value={vence} onChange={(e) => setVence(e.target.value)} aria-describedby={errores.vence ? 'error-vence' : undefined} />
             {mensaje('vence')}
           </div>
+          {soloReasignar && original ? (
+            <dl className="resumen-fijo">
+              <dt className="kicker">Lugar</dt>
+              <dd>{nombreLugar(lugares, original.lugarId)}</dd>
+              <dt className="kicker">Checklist</dt>
+              <dd>
+                {original.checklist.filter((p) => p.hecho).length} de {original.checklist.length} pasos hechos
+                <ul>{original.checklist.map((p) => <li key={p.id}>{p.hecho ? 'Hecho: ' : 'Pendiente: '}{p.texto}</li>)}</ul>
+              </dd>
+              {original.observacionesAdmin && (<><dt className="kicker">Observaciones para el staff</dt><dd>{original.observacionesAdmin}</dd></>)}
+            </dl>
+          ) : (<>
           <div className={campo('lugar')}>
             <label htmlFor="lugar">Lugar</label>
             {/* P-26: siempre una lista, nunca texto libre */}
@@ -182,6 +202,7 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
             <textarea id="observaciones-admin" value={observacionesAdmin} onChange={(e) => setObservacionesAdmin(e.target.value)}
               placeholder="Indicaciones que no son pasos del checklist" />
           </div>
+          </>)}
         </div>
 
         <div className="columna">
@@ -204,15 +225,17 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
             {noDisponibles > 0 && <p className="pequeno suave">{noDisponibles} {noDisponibles === 1 ? 'persona no está disponible' : 'personas no están disponibles'} a esa hora.</p>}
           </fieldset>
 
-          <label className="opcion">
-            <input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} />
-            <span>Esta tarea es urgente (abierta a todo el staff)</span>
-          </label>
+          {!soloReasignar && (
+            <label className="opcion">
+              <input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} />
+              <span>Esta tarea es urgente (abierta a todo el staff)</span>
+            </label>
+          )}
 
           <div className="acciones">
             <button type="submit" className="boton primario" aria-disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar tarea'}</button>
             <a className="boton secundario" href="#/admin">Cancelar</a>
-            {original && (
+            {original && !soloReasignar && (
               <button type="button" className="boton peligro"
                 onClick={eliminar}>
                 Eliminar

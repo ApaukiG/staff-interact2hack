@@ -38,9 +38,13 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
   const terminar = async () => {
     if (finalizando.current) return
     finalizando.current = true
-    await alFinalizar()
-    finalizando.current = false
-    setAvance(0)
+    try {
+      await alFinalizar()
+    } finally {
+      // Aunque falle (sin conexión, otra persona ya la completó), el deslizador vuelve a quedar usable.
+      finalizando.current = false
+      setAvance(0)
+    }
   }
 
   const mover = (e: PointerEvent<HTMLDivElement>) => {
