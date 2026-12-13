@@ -66,8 +66,8 @@ Deno.serve(async (req) => {
     const errores = validar(d)
     if (Object.keys(errores).length) return responder(400, { errores })
 
-    // R2: el perfil va en app_metadata, que solo escribe el servidor. La disponibilidad va con él para que
-    // el trigger crear_perfil cree el perfil completo en el mismo paso que la cuenta (hallazgo 3, R15).
+    // R2: el perfil va en app_metadata, que solo escribe el servidor. Ojo: Supabase crea la cuenta sin
+    // app_metadata y la agrega después, así que el trigger crear_perfil crea el perfil como staff, todo el día.
     const { data: creado, error } = await servidor.auth.admin.createUser({
       email: String(d.correo).trim().toLowerCase(),
       password: String(d.clave),
@@ -86,6 +86,16 @@ Deno.serve(async (req) => {
       if (error?.code === 'weak_password') {
         return responder(400, { errores: { clave: 'Esa contraseña es muy débil. Usa otra más larga.' } })
       }
+      return responder(500, { error: 'No se pudo crear el usuario. Inténtalo de nuevo.' })
+    }
+
+    // Por eso el perfil y la disponibilidad se guardan aquí (R2, R15). Si falla, se borra la cuenta recién
+    // creada para no dejar a nadie como staff disponible todo el día (hallazgo 3 de la revisión).
+    const { error: errPerfil } = await servidor.from('perfiles')
+      .update({ perfil: d.perfil, disponible_desde: Number(d.disponible_desde), disponible_hasta: Number(d.disponible_hasta) })
+      .eq('id', creado.user.id)
+    if (errPerfil) {
+      await servidor.auth.admin.deleteUser(creado.user.id)
       return responder(500, { error: 'No se pudo crear el usuario. Inténtalo de nuevo.' })
     }
     return responder(201, { id: creado.user.id })

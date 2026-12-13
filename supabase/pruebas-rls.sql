@@ -142,10 +142,11 @@ insert into resultados (prueba, esperado, obtenido) select 'Pedir «admin» en l
   from public.perfiles where correo = 'intruso@ejemplo.com';
 
 -- ───────── Spec 04 · Gestión de usuarios
--- Hallazgo 3 de la revisión: la disponibilidad entra con la cuenta, en el mismo paso.
+-- crear_perfil usa la disponibilidad de app_metadata si viene en el alta. Ojo: con auth.admin.createUser no viene
+-- (Supabase la agrega después), por eso la función de servidor guarda perfil y disponibilidad aparte.
 insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
   values (gen_random_uuid(), 'nueva@ejemplo.com', '{"nombre":"Nueva"}', '{"perfil":"staff","disponible_desde":10,"disponible_hasta":20}');
-insert into resultados (prueba, esperado, obtenido) select 'El perfil nace con la disponibilidad de app_metadata (R15)', '10–20',
+insert into resultados (prueba, esperado, obtenido) select 'crear_perfil usa la disponibilidad de app_metadata si viene (R15)', '10–20',
   disponible_desde || '–' || disponible_hasta from public.perfiles where correo = 'nueva@ejemplo.com';
 select pg_temp.como('staff');
 select pg_temp.intenta('El staff no se cambia a administrador (R2)', $q$update public.perfiles set perfil = 'admin' where id = pg_temp.id_de('staff')$q$);
