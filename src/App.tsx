@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { Aviso } from './components/Aviso'
+import { EstadoCargando } from './components/EstadoCargando'
 import { Cuenta } from './pantallas/Cuenta'
 import { DetalleTarea } from './pantallas/DetalleTarea'
 import { FormTarea } from './pantallas/FormTarea'
@@ -5,23 +8,74 @@ import { Historial } from './pantallas/Historial'
 import { Inicio } from './pantallas/Inicio'
 import { MisTareas } from './pantallas/MisTareas'
 import { Tablero } from './pantallas/Tablero'
-import { useRuta } from './state/ruta'
+import { useTareas } from './state/contexto'
+import { ir, useRuta } from './state/ruta'
 import { ProveedorTareas } from './state/Tareas'
 import './styles/componentes.css'
 
+/** Lleva a la pantalla de inicio del perfil cuando la ruta no le corresponde. */
+function Redirigir({ a }: { a: string }) {
+  useEffect(() => { ir(a) }, [a])
+  return null
+}
+
+/** Error al leer los datos, con la opción de volver a intentar. */
+function ErrorCarga({ mensaje }: { mensaje: string }) {
+  const { reintentar } = useTareas()
+  const [ocupado, setOcupado] = useState(false)
+  const intentar = async () => { setOcupado(true); await reintentar(); setOcupado(false) }
+  return (
+    <Aviso tipo="error">
+      <p>{mensaje}</p>
+      <button type="button" className="boton secundario" onClick={() => void intentar()} disabled={ocupado}>
+        {ocupado ? 'Cargando…' : 'Reintentar'}
+      </button>
+    </Aviso>
+  )
+}
+
 function Pantalla() {
+  const { errorCarga, usuario } = useTareas()
+  // Si ya hay datos en pantalla, el error queda arriba sin taparlos; si no, ocupa la pantalla.
+  if (errorCarga && !usuario) return <main className="movil movil-cuerpo"><ErrorCarga mensaje={errorCarga} /></main>
+  return (
+    <>
+      {errorCarga && <div className="aviso-fijo"><ErrorCarga mensaje={errorCarga} /></div>}
+      <Rutas />
+    </>
+  )
+}
+
+function Rutas() {
   const ruta = useRuta()
-  let m: RegExpMatchArray | null
-  if ((m = ruta.match(/^\/tarea\/(.+)$/))) return <DetalleTarea id={m[1]} />
-  if ((m = ruta.match(/^\/admin\/tarea\/(.+)$/))) return <FormTarea key={m[1]} id={m[1]} />
-  switch (ruta) {
-    case '/tareas': return <MisTareas />
-    case '/historial': return <Historial />
-    case '/cuenta': return <Cuenta />
-    case '/admin': return <Tablero />
-    case '/admin/nueva': return <FormTarea key="nueva" />
-    default: return <Inicio />
+  const { sesion, usuario, cargando, cerrarSesion } = useTareas()
+
+  if (sesion === 'cargando') return <main className="movil movil-cuerpo"><EstadoCargando /></main>
+  if (sesion === 'fuera') return ruta === '/' ? <Inicio /> : <Redirigir a="/" />
+  if (!usuario || !usuario.activo) {
+    if (cargando) return <main className="movil movil-cuerpo"><EstadoCargando /></main>
+    // R23: un usuario desactivado no ve nada.
+    return (
+      <main className="movil movil-cuerpo">
+        <Aviso tipo="error">Tu cuenta no está activa. Habla con el organizador del evento.</Aviso>
+        <button type="button" className="boton secundario" onClick={() => void cerrarSesion()}>Cerrar sesión</button>
+      </main>
+    )
   }
+
+  let m: RegExpMatchArray | null
+  if (usuario.perfil === 'admin') {
+    if ((m = ruta.match(/^\/admin\/tarea\/(.+)$/))) return <FormTarea key={m[1]} id={m[1]} />
+    if (ruta === '/admin/nueva') return <FormTarea key="nueva" />
+    if (ruta === '/admin') return <Tablero />
+    return <Redirigir a="/admin" />
+  }
+
+  if ((m = ruta.match(/^\/tarea\/(.+)$/))) return <DetalleTarea id={m[1]} />
+  if (ruta === '/tareas') return <MisTareas />
+  if (ruta === '/historial') return <Historial />
+  if (ruta === '/cuenta') return <Cuenta />
+  return <Redirigir a="/tareas" />
 }
 
 export default function App() {

@@ -70,7 +70,7 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - **R11.** Una tarea que pasa su fecha y hora de vencimiento sin completarse queda «Vencida».
 - **R12.** Una tarea está «por vencer» cuando falta menos de 1 hora para su vencimiento y no está completada.
 - **R13.** El tablero se ordena: vencidas, por vencer, en ejecución, sin asignar y completadas.
-- **R14.** El staff solo ve las tareas que tiene asignadas.
+- **R14.** El staff solo ve las tareas que tiene asignadas, más las urgentes (R18), que ve todo el staff.
 - **R15.** Al asignar una tarea solo se muestran los miembros del staff disponibles en ese horario.
 - **R16.** Las tareas completadas no se pueden eliminar.
 - **R17.** Dos administradores no pueden editar la misma tarea a la vez; se usa un estado «En edición».
@@ -81,7 +81,7 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - **R22.** Al completar una tarea, el staff puede escribir observaciones; el campo es opcional.
 - **R23.** Eliminar un usuario no lo borra del registro: queda desactivado y su nombre se conserva en las tareas que ejecutó.
 - **R24.** Al completarse una tarea, queda registrado el nombre de quien la completó.
-- **R25.** El administrador puede reasignar una tarea vencida y cambiar su fecha y hora de vencimiento.
+- **R25.** El administrador puede reasignar una tarea vencida y cambiar su fecha y hora de vencimiento. Si ya estaba en ejecución, solo cambian el vencimiento y los responsables, el avance se conserva y no se puede eliminar (R7).
 - **R26.** Mientras una tarea esté «por vencer», se muestra un aviso en la parte superior de la pantalla.
 - **R27.** El administrador ve todas las tareas.
 - **R28.** Una tarea urgente se cierra cuando el primer miembro del staff la completa.

@@ -2,7 +2,7 @@
 
 Historias de usuario por épica del PRD (`docs/prd/PRD.md` §7). Cada historia cita las reglas que cubre y tiene criterios DADO / CUANDO / ENTONCES. Una spec en `docs/specs/` toma una o varias historias.
 
-**Estados:** `Pendiente` (sin construir) · `Prototipo` (funciona con datos de prueba en memoria, sin spec) · `En spec` (tiene spec y rama) · `Hecho` (mergeado, verificado y con datos reales).
+**Estados:** `Pendiente` (sin construir) · `Prototipo` (construida en el Avance 3 sin spec propia) · `Prototipo, con datos reales` (la misma funcionalidad, ya guardada en Supabase por la spec 03) · `En spec` (tiene spec y rama) · `Hecho` (mergeado, verificado y con datos reales).
 
 | Épica | Archivo | Prioridad |
 | --- | --- | --- |
@@ -17,21 +17,21 @@ Historias de usuario por épica del PRD (`docs/prd/PRD.md` §7). Cada historia c
 
 | Historia | Título | Épica | Estado | Spec |
 | --- | --- | --- | --- | --- |
-| HU-01 | Iniciar sesión | E1 | Pendiente | — |
+| HU-01 | Iniciar sesión | E1 | En spec | [03](../specs/03-supabase.md) |
 | HU-02 | Recuperar la contraseña | E1 | Pendiente | — |
 | HU-03 | Cambiar la contraseña | E1 | Pendiente | — |
 | HU-04 | Ver y crear usuarios | E2 | Pendiente | — |
 | HU-05 | Editar un usuario | E2 | Pendiente | — |
 | HU-06 | Eliminar un usuario | E2 | Pendiente | — |
-| HU-07 | Crear y asignar una tarea | E3 | Prototipo | — |
-| HU-08 | Editar o reasignar una tarea | E3 | Prototipo | — |
-| HU-09 | Eliminar una tarea | E3 | Prototipo | — |
+| HU-07 | Crear y asignar una tarea | E3 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
+| HU-08 | Editar o reasignar una tarea | E3 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
+| HU-09 | Eliminar una tarea | E3 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
 | HU-10 | Observaciones del administrador al crear o editar la tarea | E3 | En spec | [01](../specs/01-observaciones-admin.md) |
 | HU-11 | Gestionar los lugares | E3 | En spec | [02](../specs/02-lugares.md) |
-| HU-12 | Ver mis tareas | E4 | Prototipo | — |
-| HU-13 | Ejecutar el checklist | E4 | Prototipo | — |
-| HU-14 | Finalizar la tarea | E4 | Prototipo | — |
-| HU-15 | Completar una tarea urgente | E4 | Prototipo | — |
-| HU-16 | Ver el tablero por prioridad | E5 | Prototipo | — |
+| HU-12 | Ver mis tareas | E4 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
+| HU-13 | Ejecutar el checklist | E4 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
+| HU-14 | Finalizar la tarea | E4 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
+| HU-15 | Completar una tarea urgente | E4 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
+| HU-16 | Ver el tablero por prioridad | E5 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
 | HU-17 | Bloqueo «En edición» entre administradores | E5 | Pendiente | — |
-| HU-18 | Ver mi historial | E6 | Prototipo | — |
+| HU-18 | Ver mi historial | E6 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |

@@ -2,9 +2,9 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Aviso } from '../components/Aviso'
 import { Icono } from '../components/Icono'
 import { EditorLugares } from '../components/EditorLugares'
-import { USUARIOS } from '../data/demo'
-import { disponibleA, estadoDe, franja, limpiarObservaciones, lugarValido } from '../data/reglas'
+import { disponibleA, estadoDe, franja, limpiarObservaciones, lugarValido, nombreLugar, soloReasignable } from '../data/reglas'
 import type { PasoChecklist, Tarea } from '../data/tipos'
+import { EstadoCargando } from '../components/EstadoCargando'
 import { ir } from '../state/ruta'
 import { useTareas } from '../state/contexto'
 import { AdminMarco } from './AdminMarco'
@@ -15,24 +15,33 @@ const aLocal = (iso: string) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
 
-let siguiente = 100
-const nuevoId = (prefijo: string) => `${prefijo}-${++siguiente}`
+// Los pasos nuevos llevan «nuevo-» para que la base de datos les asigne su id.
+let siguiente = 0
+const nuevoPaso = (): PasoChecklist => ({ id: `nuevo-${++siguiente}`, texto: '', hecho: false })
 
-/** E3 · Crear, editar y reasignar tareas. */
+/** E3 · Crear, editar y reasignar tareas. Espera a que lleguen los datos antes de armar el formulario. */
 export function FormTarea({ id }: { id?: string }) {
-  const { tareas, lugares, ahora, guardarTarea, eliminarTarea } = useTareas()
-  const original = id ? tareas.find((t) => t.id === id) : undefined
+  const { tareas, cargando } = useTareas()
+  if (cargando) return <AdminMarco><EstadoCargando /></AdminMarco>
+  return <Formulario original={id ? tareas.find((t) => t.id === id) : undefined} buscado={id} />
+}
+
+function Formulario({ original, buscado }: { original?: Tarea; buscado?: string }) {
+  const { lugares, usuarios, ahora, guardarTarea, eliminarTarea } = useTareas()
+  const id = buscado
 
   const [titulo, setTitulo] = useState(original?.titulo ?? '')
   const [vence, setVence] = useState(original ? aLocal(original.vence) : aLocal(new Date(ahora + 2 * 3_600_000).toISOString()))
   const [lugarId, setLugarId] = useState(original?.lugarId ?? '')
   const [editandoLugares, setEditandoLugares] = useState(false)
   const botonLugares = useRef<HTMLButtonElement>(null)
-  const [pasos, setPasos] = useState<PasoChecklist[]>(original?.checklist ?? [{ id: nuevoId('p'), texto: '', hecho: false }])
+  const [pasos, setPasos] = useState<PasoChecklist[]>(original?.checklist ?? [nuevoPaso()])
   const [responsables, setResponsables] = useState<string[]>(original?.responsables ?? [])
   const [urgente, setUrgente] = useState(original?.urgente ?? false)
   const [observacionesAdmin, setObservacionesAdmin] = useState(original?.observacionesAdmin ?? '')
   const [errores, setErrores] = useState<Record<string, string>>({})
+  const [guardando, setGuardando] = useState(false)
+  const [errorGeneral, setErrorGeneral] = useState('')
   const elegirLugar = (id: string) => {
     setLugarId(id)
     setErrores(({ lugar: _resuelto, ...resto }) => resto)
@@ -53,8 +62,11 @@ export function FormTarea({ id }: { id?: string }) {
     )
   }
 
+  // R7, R25: vencida que ya empezó → solo vencimiento y responsables; título, lugar, pasos y observaciones quedan como estaban.
+  const soloReasignar = !!original && soloReasignable(original, ahora)
+
   const venceIso = vence ? new Date(vence).toISOString() : ''
-  const staff = USUARIOS.filter((u) => u.perfil === 'staff')
+  const staff = usuarios.filter((u) => u.perfil === 'staff' && u.activo)
   // R15: solo el staff disponible a la hora de vencimiento (supuesto del PRD §8).
   const disponibles = venceIso ? staff.filter((u) => disponibleA(u.disponibilidad, venceIso)) : staff
   const noDisponibles = staff.length - disponibles.length
@@ -71,24 +83,34 @@ export function FormTarea({ id }: { id?: string }) {
     return e
   }
 
-  const guardar = (ev: FormEvent) => {
+  const guardar = async (ev: FormEvent) => {
     ev.preventDefault()
+    if (guardando) return
     const e = validar()
     setErrores(e)
+    setErrorGeneral('')
     if (Object.keys(e).length) return
-    const tarea: Tarea = {
-      ...(original ?? {}),
-      id: original?.id ?? nuevoId('t'),
+    setGuardando(true)
+    const fallo = await guardarTarea({
+      id: original?.id,
       titulo: titulo.trim(),
       vence: venceIso,
       lugarId,
-      // Se conserva lo ya marcado: al reasignar una vencida (R25) no se pierde el avance.
-      checklist: pasos.filter((p) => p.texto.trim()).map((p) => ({ ...p, texto: p.texto.trim() })),
+      // Los pasos existentes conservan lo ya marcado: al reasignar una vencida (R25) no se pierde el avance.
+      pasos: pasos.filter((p) => p.texto.trim()).map((p) => ({ id: p.id, texto: p.texto.trim() })),
       responsables: responsables.filter((r) => disponibles.some((d) => d.id === r)),
       urgente,
       observacionesAdmin: limpiarObservaciones(observacionesAdmin), // R30: opcional
-    }
-    guardarTarea(tarea)
+    })
+    setGuardando(false)
+    if (fallo) return setErrorGeneral(fallo)
+    ir('/admin')
+  }
+
+  const eliminar = async () => {
+    if (!original || !window.confirm(`¿Eliminar «${original.titulo}»?`)) return
+    const fallo = await eliminarTarea(original.id)
+    if (fallo) return setErrorGeneral(fallo)
     ir('/admin')
   }
 
@@ -105,18 +127,36 @@ export function FormTarea({ id }: { id?: string }) {
       <p className="kicker">{original ? (estado === 'vencida' ? 'Reasignar tarea vencida' : 'Editar tarea') : 'Nueva tarea'}</p>
       <h1 className="titulo-pantalla">{original ? original.titulo : 'Crear tarea'}</h1>
 
+      {errorGeneral && <div role="alert"><Aviso tipo="error">{errorGeneral}</Aviso></div>}
       <form className="formulario" onSubmit={guardar} noValidate>
         <div className="columna">
-          <div className={campo('titulo')}>
-            <label htmlFor="titulo">Título</label>
-            <input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} aria-describedby={errores.titulo ? 'error-titulo' : undefined} />
-            {mensaje('titulo')}
-          </div>
+          {soloReasignar && (
+            <Aviso tipo="info">Esta tarea venció cuando ya estaba en ejecución. Puedes cambiar su vencimiento y sus responsables; el avance del checklist se conserva.</Aviso>
+          )}
+          {!soloReasignar && (
+            <div className={campo('titulo')}>
+              <label htmlFor="titulo">Título</label>
+              <input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} aria-describedby={errores.titulo ? 'error-titulo' : undefined} />
+              {mensaje('titulo')}
+            </div>
+          )}
           <div className={campo('vence')}>
             <label htmlFor="vence">Fecha y hora de vencimiento</label>
             <input id="vence" type="datetime-local" value={vence} onChange={(e) => setVence(e.target.value)} aria-describedby={errores.vence ? 'error-vence' : undefined} />
             {mensaje('vence')}
           </div>
+          {soloReasignar && original ? (
+            <dl className="resumen-fijo">
+              <dt className="kicker">Lugar</dt>
+              <dd>{nombreLugar(lugares, original.lugarId)}</dd>
+              <dt className="kicker">Checklist</dt>
+              <dd>
+                {original.checklist.filter((p) => p.hecho).length} de {original.checklist.length} pasos hechos
+                <ul>{original.checklist.map((p) => <li key={p.id}>{p.hecho ? 'Hecho: ' : 'Pendiente: '}{p.texto}</li>)}</ul>
+              </dd>
+              {original.observacionesAdmin && (<><dt className="kicker">Observaciones para el staff</dt><dd>{original.observacionesAdmin}</dd></>)}
+            </dl>
+          ) : (<>
           <div className={campo('lugar')}>
             <label htmlFor="lugar">Lugar</label>
             {/* P-26: siempre una lista, nunca texto libre */}
@@ -150,7 +190,7 @@ export function FormTarea({ id }: { id?: string }) {
                 )}
               </div>
             ))}
-            <button type="button" className="boton secundario chico" onClick={() => setPasos((ps) => [...ps, { id: nuevoId('p'), texto: '', hecho: false }])}>
+            <button type="button" className="boton secundario chico" onClick={() => setPasos((ps) => [...ps, nuevoPaso()])}>
               <Icono nombre="mas" clase="ic ic-chico" />Agregar paso
             </button>
             {mensaje('checklist')}
@@ -162,6 +202,7 @@ export function FormTarea({ id }: { id?: string }) {
             <textarea id="observaciones-admin" value={observacionesAdmin} onChange={(e) => setObservacionesAdmin(e.target.value)}
               placeholder="Indicaciones que no son pasos del checklist" />
           </div>
+          </>)}
         </div>
 
         <div className="columna">
@@ -184,17 +225,19 @@ export function FormTarea({ id }: { id?: string }) {
             {noDisponibles > 0 && <p className="pequeno suave">{noDisponibles} {noDisponibles === 1 ? 'persona no está disponible' : 'personas no están disponibles'} a esa hora.</p>}
           </fieldset>
 
-          <label className="opcion">
-            <input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} />
-            <span>Esta tarea es urgente (abierta a todo el staff)</span>
-          </label>
+          {!soloReasignar && (
+            <label className="opcion">
+              <input type="checkbox" checked={urgente} onChange={(e) => setUrgente(e.target.checked)} />
+              <span>Esta tarea es urgente (abierta a todo el staff)</span>
+            </label>
+          )}
 
           <div className="acciones">
-            <button type="submit" className="boton primario">Guardar tarea</button>
+            <button type="submit" className="boton primario" aria-disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar tarea'}</button>
             <a className="boton secundario" href="#/admin">Cancelar</a>
-            {original && (
+            {original && !soloReasignar && (
               <button type="button" className="boton peligro"
-                onClick={() => { if (window.confirm(`¿Eliminar «${original.titulo}»?`)) { eliminarTarea(original.id); ir('/admin') } }}>
+                onClick={eliminar}>
                 Eliminar
               </button>
             )}

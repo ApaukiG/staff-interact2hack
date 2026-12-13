@@ -10,7 +10,8 @@ export function StaffMarco({ activa, ocultarNav = false, children }: {
   ocultarNav?: boolean
   children: ReactNode
 }) {
-  const { tareas, ahora, usuarioId } = useTareas()
+  const { tareas, ahora, usuario } = useTareas()
+  const usuarioId = usuario?.id ?? ''
   const urgente = tareas
     .filter((t) => visibleParaStaff(t, usuarioId) && porVencer(t, ahora))
     .sort((a, b) => a.vence.localeCompare(b.vence))[0]

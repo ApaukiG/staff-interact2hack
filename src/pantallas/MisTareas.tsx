@@ -1,16 +1,18 @@
 import { TarjetaSenal, TarjetaTarea } from '../components/Tarjetas'
 import { tareaSenal, visibleParaStaff } from '../data/reglas'
-import { usuarioPorId } from '../data/demo'
 import { useTareas } from '../state/contexto'
+import { EstadoCargando } from '../components/EstadoCargando'
 import { StaffMarco } from './StaffMarco'
 
 export function MisTareas() {
-  const { tareas, ahora, usuarioId } = useTareas()
+  const { tareas, ahora, usuario, cargando } = useTareas()
+  const usuarioId = usuario?.id ?? ''
   const mias = tareas.filter((t) => visibleParaStaff(t, usuarioId) && !t.completadaPor)
   const senal = tareaSenal(mias, ahora)
   const resto = mias.filter((t) => t !== senal).sort((a, b) => a.vence.localeCompare(b.vence))
-  const nombre = usuarioPorId(usuarioId)?.nombre.split(' ')[0]
+  const nombre = usuario?.nombre.split(' ')[0]
 
+  if (cargando) return <StaffMarco activa="tareas"><EstadoCargando /></StaffMarco>
   return (
     <StaffMarco activa="tareas">
       <p className="kicker">Hola, {nombre}</p>

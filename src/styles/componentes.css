@@ -176,3 +176,16 @@ fieldset.campo legend { margin-bottom: var(--espacio-2); }
 .editor-lugares { display: flex; flex-direction: column; gap: var(--espacio-3); background: var(--color-superficie); border-left: var(--borde-estado) solid var(--color-borde-control); padding: var(--espacio-4); margin-top: var(--espacio-2); }
 .editor-lugares .boton.chico { align-self: flex-start; }
 .editor-lugares .fila-paso .boton.chico { align-self: stretch; }
+
+/* Botón con aspecto de enlace (Salir) */
+.enlace { background: none; border: 0; padding: 0; color: var(--color-acento); text-decoration: underline; cursor: pointer; font: inherit; }
+.barra-admin .enlace { display: inline-flex; align-items: center; min-height: var(--alto-tactil); font: var(--texto-dato); }
+
+/* 7.15 Estado «Cargando» */
+.esqueleto { height: calc(var(--alto-tactil) * 2); background: var(--color-superficie); }
+
+/* Formulario en modo reasignar (R25): lo que no se puede cambiar se muestra como texto */
+.resumen-fijo { display: grid; gap: var(--espacio-1); margin: 0; }
+.resumen-fijo dt { margin-top: var(--espacio-3); color: var(--color-texto-suave); }
+.resumen-fijo dd { margin: 0; font: var(--texto-base); }
+.resumen-fijo ul { margin: var(--espacio-2) 0 0; padding-left: var(--espacio-5); }

@@ -1,29 +1,44 @@
-import { USUARIOS } from '../data/demo'
-import { Icono } from '../components/Icono'
-import { ir } from '../state/ruta'
+import { useState, type FormEvent } from 'react'
+import { Aviso } from '../components/Aviso'
 import { useTareas } from '../state/contexto'
 
-/** Entrada del prototipo. Sin inicio de sesión real todavía: se elige con qué usuario entrar. */
+/** HU-01 · Inicio de sesión con el correo de la universidad (R1: sin registro público). */
 export function Inicio() {
-  const { setUsuarioId } = useTareas()
-  const entrar = (id: string, perfil: string) => {
-    setUsuarioId(id)
-    ir(perfil === 'admin' ? '/admin' : '/tareas')
+  const { iniciarSesion } = useTareas()
+  const [correo, setCorreo] = useState('')
+  const [clave, setClave] = useState('')
+  const [error, setError] = useState('')
+  const [entrando, setEntrando] = useState(false)
+
+  const entrar = async (e: FormEvent) => {
+    e.preventDefault()
+    if (entrando) return
+    if (!correo.trim() || !clave) return setError('Escribe tu correo y tu contraseña.')
+    setEntrando(true)
+    setError('')
+    const fallo = await iniciarSesion(correo, clave)
+    setEntrando(false)
+    if (fallo) setError(fallo)
+    // Si entra, la app cambia sola a la pantalla de su perfil.
   }
+
   return (
     <main className="movil movil-cuerpo">
       <p className="kicker">Staff · Interact2Hack</p>
       <h1 className="titulo-pantalla">Entrar</h1>
-      <p className="suave">Prototipo del Avance 3 · modo demo. El inicio de sesión con correo y contraseña llega con la base de datos.</p>
-      <div className="lista bloque">
-        {USUARIOS.map((u) => (
-          <button key={u.id} type="button" className="tarjeta entrada" onClick={() => entrar(u.id, u.perfil)}>
-            <span className="kicker suave">{u.perfil === 'admin' ? 'Administrador · computadora' : 'Staff · celular'}</span>
-            <span className="destacado">{u.nombre}</span>
-            <Icono nombre="chevron" clase="ic chevron" />
-          </button>
-        ))}
-      </div>
+      <form className="columna bloque" onSubmit={entrar} noValidate>
+        {error && <div role="alert"><Aviso tipo="error">{error}</Aviso></div>}
+        <div className="campo">
+          <label htmlFor="correo">Correo de la universidad</label>
+          <input id="correo" type="email" autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} />
+        </div>
+        <div className="campo">
+          <label htmlFor="clave">Contraseña</label>
+          <input id="clave" type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} />
+        </div>
+        <button type="submit" className="boton primario" aria-disabled={entrando}>{entrando ? 'Entrando…' : 'Entrar'}</button>
+        <p className="pequeno suave">Tu cuenta la crea el organizador del evento.</p>
+      </form>
     </main>
   )
 }

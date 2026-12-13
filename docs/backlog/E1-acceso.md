@@ -4,7 +4,7 @@
 
 **Como** miembro del staff o administrador, **quiero** entrar con mi correo de la universidad y mi contraseña, **para** ver solo lo que me corresponde.
 
-Reglas: R1, R2, R3 · Estado: Pendiente
+Reglas: R1, R2, R3 · Estado: En spec · Spec: [03-supabase](../specs/03-supabase.md)
 
 - **DADO** un usuario creado por el administrador, **CUANDO** escribe su correo y su contraseña correctos, **ENTONCES** entra al tablero si es administrador o a «Mis tareas» si es staff.
 - **DADO** un correo o una contraseña incorrectos, **CUANDO** intenta entrar, **ENTONCES** ve «Correo o contraseña incorrectos» y sigue en la pantalla de inicio.
