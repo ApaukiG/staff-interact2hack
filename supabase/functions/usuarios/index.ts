@@ -96,7 +96,8 @@ Deno.serve(async (req) => {
     // Por eso el perfil y la disponibilidad se guardan aquí (R2, R15). Si falla, se borra la cuenta recién
     // creada para no dejar a nadie como staff disponible todo el día (hallazgo 3 de la revisión).
     const { data: guardado, error: errPerfil } = await servidor.from('perfiles')
-      .update({ perfil: d.perfil, disponible_desde: Number(d.disponible_desde), disponible_hasta: Number(d.disponible_hasta) })
+      // S-06-4 (spec 06): quien entra con la contraseña temporal tiene que cambiarla antes de seguir.
+      .update({ perfil: d.perfil, disponible_desde: Number(d.disponible_desde), disponible_hasta: Number(d.disponible_hasta), debe_cambiar_clave: true })
       .eq('id', creado.user.id).select('id')
     if (errPerfil || !guardado?.length) {
       await servidor.auth.admin.deleteUser(creado.user.id)

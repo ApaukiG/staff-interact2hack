@@ -171,6 +171,23 @@ reset role;
 insert into resultados (prueba, esperado, obtenido) select 'El usuario eliminado queda inactivo y no se borra (R23)', 'false', activo::text
   from public.perfiles where correo = 'intruso@ejemplo.com';
 
+-- ───────── Spec 06 · Contraseña temporal
+reset role;
+update public.perfiles set debe_cambiar_clave = true where id in (pg_temp.id_de('staff'), pg_temp.id_de('staff2'));
+select pg_temp.como('staff');
+select pg_temp.intenta('El staff no se quita la marca escribiendo directo (S-06-4)', $q$update public.perfiles set debe_cambiar_clave = false where id = auth.uid()$q$);
+select pg_temp.logra('El staff quita su propia marca con clave_cambiada()', $q$select public.clave_cambiada()$q$);
+reset role;
+insert into resultados (prueba, esperado, obtenido) select 'clave_cambiada() solo quita la marca propia', 'Ana: false · Luis: true',
+  'Ana: ' || (select debe_cambiar_clave from public.perfiles where id = pg_temp.id_de('staff'))::text ||
+  ' · Luis: ' || (select debe_cambiar_clave from public.perfiles where id = pg_temp.id_de('staff2'))::text;
+select pg_temp.como('admin');
+select pg_temp.intenta('El administrador no cambia la marca de otro directo (S-06-4)', $q$update public.perfiles set debe_cambiar_clave = false where id = pg_temp.id_de('staff2')$q$);
+reset role;
+set local role anon;
+select pg_temp.intenta('Sin sesión no se llama a clave_cambiada()', $q$select public.clave_cambiada()$q$);
+reset role;
+
 -- ───────── Usuario desactivado
 update public.perfiles set activo = false where id = pg_temp.id_de('staff2');
 select pg_temp.como('staff2');
