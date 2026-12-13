@@ -65,9 +65,12 @@
 .checklist { border: 0; padding: 0; margin: var(--espacio-3) 0 0; min-width: 0; }
 .checklist legend { margin-bottom: var(--espacio-2); padding: 0; }
 .paso { display: flex; align-items: center; gap: var(--espacio-3); min-height: var(--alto-tactil); padding: var(--espacio-2) 0; border-bottom: var(--borde-fino) var(--color-borde); cursor: pointer; }
-.paso input { appearance: none; width: var(--casilla); height: var(--casilla); margin: 0; border: var(--borde-control) var(--color-borde-control); border-radius: var(--radio); flex: none; cursor: pointer; transition: background-color var(--duracion-estado) var(--curva); }
-.paso input:checked { background: var(--color-texto) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%230B0612' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 75% no-repeat; border-color: var(--color-texto); }
-.paso input:checked + span { color: var(--color-texto-suave); }
+.casilla { position: relative; display: grid; place-items: center; flex: none; }
+.casilla input { appearance: none; width: var(--casilla); height: var(--casilla); margin: 0; border: var(--borde-control) var(--color-borde-control); border-radius: var(--radio); cursor: pointer; transition: background-color var(--duracion-estado) var(--curva); }
+.casilla input:checked { background: var(--color-texto); border-color: var(--color-texto); }
+.casilla .marca-check { position: absolute; width: 75%; height: 75%; color: var(--color-sobre-acento); opacity: 0; pointer-events: none; }
+.casilla input:checked + .marca-check { opacity: 1; }
+.paso:has(input:checked) .texto-paso { color: var(--color-texto-suave); }
 
 /* 7.8 Contador */
 .cuenta { font: var(--texto-cifra); }
@@ -112,6 +115,7 @@
 /* Layout de escritorio (§6) */
 .escritorio { min-height: 100dvh; }
 .barra-admin { display: flex; align-items: center; gap: var(--espacio-4); padding: var(--espacio-3) var(--espacio-6); border-bottom: var(--borde-fino) var(--color-borde); }
+.barra-admin a { display: inline-flex; align-items: center; min-height: var(--alto-tactil); }
 .barra-admin .marca-app { text-decoration: none; margin-right: auto; }
 .escritorio-cuerpo { max-width: var(--ancho-maximo); margin: 0 auto; padding: var(--espacio-5) var(--espacio-6) var(--espacio-8); display: flex; flex-direction: column; gap: var(--espacio-4); }
 @media (max-width: 640px) {
