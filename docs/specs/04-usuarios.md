@@ -35,6 +35,7 @@ HU-04 dice que el usuario nuevo «recibe sus credenciales por correo». El corre
 - **S-04-5.** No se puede eliminar a un usuario que es responsable de una tarea **en ejecución** (R7: esa tarea no se puede modificar). Si solo tiene tareas pendientes o vencidas, se elimina y se le quita de esas tareas: las que se quedan sin responsables pasan a «No asignada» (R4) y aparecen en el tablero para reasignarlas.
 - **S-04-6.** Un miembro del staff con tareas abiertas no puede pasar a administrador: primero se le quita de esas tareas (P-38: los perfiles no se combinan).
 - **S-04-7.** El nombre tiene hasta 80 caracteres y el teléfono hasta 20 (revisión adversarial, hallazgo 7).
+- **S-04-8.** El teléfono es un celular de Ecuador (09 y 8 dígitos más) o un número con «+» y el código de país (8 a 15 dígitos), por si llega staff de otro país. Se ignoran espacios, guiones y paréntesis. Lo propuso Pedro al probar (13 de diciembre); queda como pregunta al cliente.
 
 Lo que **no** cubre esta spec: envío de credenciales por correo, recuperación y cambio de contraseña (DT-11, spec 05), disponibilidad por día (DT-06), reactivar usuarios y administradores con permisos distintos (A3-08).
 
@@ -142,5 +143,6 @@ Revisión adversarial (otro agente, sin ver la construcción): `npm run build` y
 
 - V-10: llamar a la función `usuarios` con la sesión de alguien del staff y comprobar el 403. El código y la base de datos lo impiden (prueba 52), pero no se probó de punta a punta.
 - **Pregunta al cliente:** ¿las credenciales tienen que llegar por correo? Hacerlo exige un servicio de correo propio (con dominio) en Supabase Auth. Mientras tanto, contraseña temporal entregada en persona (decisión del 13 de diciembre).
+- **Pregunta al cliente:** confirmar S-04-8 (formato del teléfono).
 - **Pregunta al cliente:** confirmar S-04-5 (qué pasa con las tareas de un usuario eliminado) y S-04-3 (el correo no se edita).
 - Cambio de contraseña del propio usuario y recuperación: spec 05 (DT-11). Es importante porque el usuario queda con la contraseña temporal.

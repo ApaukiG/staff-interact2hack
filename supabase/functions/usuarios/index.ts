@@ -7,11 +7,12 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 const URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
-// Mismos valores que src/data/reglas.ts (S-04-2, S-04-7). Si cambias uno, cambia el otro.
+// Mismos valores que src/data/reglas.ts (S-04-2, S-04-7, S-04-8). Si cambias uno, cambia el otro.
 const LARGO_MINIMO_CLAVE = 8
 const LARGO_MAXIMO_NOMBRE = 80
 const LARGO_MAXIMO_TELEFONO = 20
 const PATRON_CORREO = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
+const PATRON_TELEFONO = /^(09\d{8}|\+\d{8,15})$/
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -22,7 +23,7 @@ const cors = {
 const responder = (estado: number, cuerpo: Record<string, unknown>) =>
   new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, 'Content-Type': 'application/json' } })
 
-// Mismo criterio que validarUsuario() en src/data/reglas.ts (S-04-1, S-04-2, S-04-7): la interfaz no es la única defensa.
+// Mismo criterio que validarUsuario() en src/data/reglas.ts (S-04-1, S-04-2, S-04-7, S-04-8): la interfaz no es la única defensa.
 type Errores = Partial<Record<'nombre' | 'correo' | 'telefono' | 'perfil' | 'disponibilidad' | 'clave', string>>
 function validar(d: Record<string, unknown>): Errores {
   const e: Errores = {}
@@ -33,6 +34,9 @@ function validar(d: Record<string, unknown>): Errores {
   if (!PATRON_CORREO.test(texto(d.correo))) e.correo = 'Escribe un correo válido.'
   if (!telefono) e.telefono = 'Escribe el teléfono.'
   else if (telefono.length > LARGO_MAXIMO_TELEFONO) e.telefono = `El teléfono puede tener hasta ${LARGO_MAXIMO_TELEFONO} caracteres.`
+  else if (!PATRON_TELEFONO.test(telefono.replace(/[\s\-()]/g, ''))) {
+    e.telefono = 'Escribe un celular que empiece con 09 (10 dígitos) o un número con + y el código de país.'
+  }
   if (d.perfil !== 'admin' && d.perfil !== 'staff') e.perfil = 'Elige un perfil.'
   const desde = Number(d.disponible_desde), hasta = Number(d.disponible_hasta)
   if (!Number.isInteger(desde) || !Number.isInteger(hasta) || desde < 0 || hasta > 24 || hasta <= desde) {

@@ -143,13 +143,21 @@ export const LARGO_MINIMO_CLAVE = 8
 export const LARGO_MAXIMO_NOMBRE = 80
 export const LARGO_MAXIMO_TELEFONO = 20
 
+/**
+ * S-04-8: celular de Ecuador (09 y 8 dígitos más) o número con «+» y código de país (8 a 15 dígitos),
+ * para staff que venga de otro país. Espacios, guiones y paréntesis se ignoran. Mismo patrón en la función de servidor.
+ */
+export const PATRON_TELEFONO = /^(09\d{8}|\+\d{8,15})$/
+export const telefonoValido = (t: string) => PATRON_TELEFONO.test(t.replace(/[\s\-()]/g, ''))
+export const ERROR_TELEFONO = 'Escribe un celular que empiece con 09 (10 dígitos) o un número con + y el código de país.'
+
 // Dominio con partes separadas por un solo punto y sin punto al final («gmail.com.» no vale).
 // Mismo patrón en la función de servidor (supabase/functions/usuarios).
 export const PATRON_CORREO = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/
 const correoValido = (c: string) => PATRON_CORREO.test(c.trim())
 
 /**
- * S-04-1, S-04-2, S-04-7 y HU-04. Mismo criterio que la función de servidor `usuarios`, que vuelve a validar.
+ * S-04-1, S-04-2, S-04-7, S-04-8 y HU-04. Mismo criterio que la función de servidor `usuarios`, que vuelve a validar.
  * Al crear, el correo no puede repetirse, ni siquiera con un usuario eliminado (sigue registrado, R23).
  */
 export function validarUsuario(d: DatosUsuario, usuarios: Usuario[], nuevo: boolean): Partial<Record<CampoUsuario, string>> {
@@ -162,6 +170,7 @@ export function validarUsuario(d: DatosUsuario, usuarios: Usuario[], nuevo: bool
   }
   if (!d.telefono.trim()) e.telefono = 'Escribe el teléfono.'
   else if (d.telefono.trim().length > LARGO_MAXIMO_TELEFONO) e.telefono = `El teléfono puede tener hasta ${LARGO_MAXIMO_TELEFONO} caracteres.`
+  else if (!telefonoValido(d.telefono)) e.telefono = ERROR_TELEFONO
   if (d.perfil !== 'admin' && d.perfil !== 'staff') e.perfil = 'Elige un perfil.' // R2
   if (d.hasta <= d.desde) e.disponibilidad = 'La hora final tiene que ser después de la inicial.'
   if (nuevo && (d.clave ?? '').length < LARGO_MINIMO_CLAVE) e.clave = `La contraseña temporal necesita al menos ${LARGO_MINIMO_CLAVE} caracteres.`
