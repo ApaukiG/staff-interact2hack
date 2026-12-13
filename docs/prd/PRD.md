@@ -92,7 +92,7 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 ## 7. Épicas
 
 - **E1 · Acceso y cuentas (Must).** Inicio de sesión, recuperación de contraseña por correo y cambio de contraseña desde el perfil.
-- **E2 · Administración de usuarios (Must).** Ver, crear, editar y eliminar usuarios con perfil y disponibilidad, y enviar credenciales por correo.
+- **E2 · Administración de usuarios (Must).** Ver, crear, editar y eliminar usuarios con perfil y disponibilidad, y entregarles sus credenciales: por ahora con un mensaje listo para WhatsApp (P-18, spec 05); por correo cuando exista un servicio de correo propio (spec 06).
 - **E3 · Gestión de tareas (Must).** Crear, editar y reasignar tareas con lugar, checklist, vencimiento, responsables y observaciones para el staff; marcar como urgentes.
 - **E4 · Ejecución de tareas en el celular (Must).** Ver tareas asignadas y su estado, ver el detalle completo, ejecutar el checklist, escribir observaciones opcionales, ver el contador y finalizar con doble confirmación.
 - **E5 · Tablero del administrador (Must).** Vista única del estado de todas las tareas, ordenada por prioridad, con avisos de vencimiento.
@@ -108,7 +108,10 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - [SUPUESTO] Dentro de cada grupo del tablero, la tarea que vence primero va arriba. Pregunta: ¿qué orden prefiere dentro de cada grupo?
 - [SUPUESTO] Las tareas urgentes y el contador de tiempo (Should) no entran en el avance funcional del 2 de diciembre. Pregunta: si no entra todo, ¿qué prefiere ver primero?
 - Punto abierto: cuántos administradores habrá y cómo se reparten el trabajo. Pregunta: ¿alguno tendrá permisos distintos?
-- Punto abierto: autoeliminación de administradores. Pregunta: ¿un administrador puede eliminarse a sí mismo, o el sistema lo impide?
+- [SUPUESTO] Un administrador no puede eliminarse a sí mismo; así siempre queda alguien que administre (A3-06, construido en la spec 04). Pregunta: ¿está bien que el sistema lo impida?
+- [SUPUESTO] Las credenciales se entregan con una contraseña temporal que escribe el administrador (P-07) y un mensaje listo para WhatsApp (P-18, spec 05). El envío por correo espera a un servicio de correo propio, que también necesita la recuperación de contraseña (spec 06). Pregunta: ¿le sirve WhatsApp mientras tanto?
+- [SUPUESTO] Al eliminar a un usuario se le quita de sus tareas que no han empezado (pasan a «No asignada» si se quedan sin nadie), y no se puede eliminar a quien está ejecutando una tarea (spec 04, S-04-5). Pregunta: ¿está bien así?
+- [SUPUESTO] El teléfono es un celular de Ecuador (09…) o un número con «+» y código de país (spec 04, S-04-8). Pregunta: ¿está bien ese formato?
 - Punto abierto: reabrir tareas completadas. Pregunta: si una tarea se marcó como completada por error, ¿alguien puede reabrirla? ¿Quién?
 - Punto abierto: registro de presencia del staff durante el evento. Pregunta: ¿hace falta registrar quién llegó cada día, o basta con la disponibilidad?
 

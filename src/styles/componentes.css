@@ -200,5 +200,5 @@ tr.confirmar td { background: var(--color-superficie); }
 .confirmar .fila-flex { justify-content: space-between; }
 .acciones-fila { flex-wrap: nowrap; }
 
-/* Spec 05 · Mensaje con las credenciales: el bloque de §7.16, con texto en tamaño base. */
-.mensaje-credenciales .texto-libre { font: var(--texto-base); }
+/* Spec 05 · Mensaje con las credenciales (bloque de §7.16): conserva cada espacio para que la contraseña se vea tal cual. */
+.mensaje-credenciales .texto-libre { white-space: pre-wrap; }

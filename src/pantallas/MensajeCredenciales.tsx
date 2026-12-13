@@ -22,7 +22,15 @@ export function MensajeCredenciales({ usuario }: { usuario: UsuarioCreado }) {
   // La pantalla cambia sin cambiar de ruta: el foco va al título para que se anuncie.
   useEffect(() => { titulo.current?.focus() }, [])
 
+  // S-05-1: si el administrador recarga o cierra la pestaña, el navegador le pregunta antes de perder la contraseña.
+  useEffect(() => {
+    const avisar = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', avisar)
+    return () => window.removeEventListener('beforeunload', avisar)
+  }, [])
+
   const copiar = async () => {
+    setCopia(undefined) // Para que un segundo «Copiar» se vuelva a anunciar.
     try {
       await navigator.clipboard.writeText(texto)
       setCopia('ok')
@@ -56,6 +64,7 @@ export function MensajeCredenciales({ usuario }: { usuario: UsuarioCreado }) {
         )}
         <button type="button" className="boton secundario" onClick={irAUsuarios}>Ir a usuarios</button>
       </div>
+      {!whatsapp && <p className="pequeno suave">El teléfono no tiene un formato que WhatsApp reconozca: copia el mensaje y envíalo tú.</p>}
       <div aria-live="polite">
         {copia === 'ok' && <p className="pequeno">Mensaje copiado.</p>}
         {copia === 'error' && <p className="pequeno">No se pudo copiar. Selecciona el mensaje y cópialo a mano.</p>}

@@ -1,6 +1,6 @@
 # 05 · Mensaje con las credenciales para WhatsApp
 
-**Estado:** En curso
+**Estado:** En revisión
 **Rama:** `spec/05-mensaje-credenciales` · **PR:** pendiente
 **Historias:** HU-04, criterio «recibe sus credenciales» (`docs/backlog/E2-usuarios.md`)
 
@@ -25,6 +25,9 @@ Entre enviar las credenciales por correo ahora (configurar un servicio de correo
 - **S-05-1.** El mensaje se muestra una sola vez, justo después de crear el usuario. La contraseña no se guarda en ningún lado de la app: si el administrador sale de la pantalla, ya no puede volver a verla.
 - **S-05-2.** «Abrir en WhatsApp» abre el chat con el número del usuario (`https://wa.me/<número>?text=<mensaje>`). Un celular de Ecuador (09…) se convierte a formato internacional (593 9…); un número con «+» se usa tal cual, sin el «+».
 - **S-05-3.** La dirección del mensaje es la de la app que está usando el administrador (en producción, `https://staff-interact2hack.vercel.app`).
+- **S-05-4.** La contraseña temporal no puede empezar ni terminar con `*`, `_`, `~` o `` ` ``: WhatsApp los toma como formato (negrita, cursiva…), los borra y el usuario no podría entrar. Error: «La contraseña no puede empezar ni terminar con *, _, ~ o `, porque WhatsApp le cambia el formato.». Solo lo valida el formulario: es un problema de cómo se ve el mensaje, no de seguridad.
+- **S-05-5.** Un número «+593 0…» se envía a WhatsApp sin el 0 de marcación nacional.
+- **S-05-6. Riesgo aceptado (decisión de Pedro, 13 de diciembre).** El enlace «Abrir en WhatsApp» lleva el mensaje completo, con la contraseña, en la dirección; por eso queda en el historial del navegador. Mientras no exista el cambio de contraseña (spec 06) es un riesgo en computadoras compartidas. Anotado como DT-18.
 
 Lo que **no** cubre esta spec: envío por correo y recuperación o cambio de contraseña (spec 06, DT-11), volver a enviar las credenciales de un usuario ya creado.
 
@@ -48,16 +51,18 @@ Lo que **no** cubre esta spec: envío por correo y recuperación o cambio de con
 - **Mensaje:** bloque de solo lectura con el texto, respetando saltos de línea:
 
   > Hola, Camila. Ya tienes tu cuenta del staff del Interact2Hack.
-  > Entra en: https://staff-interact2hack.vercel.app
+  > Ingresa a: https://staff-interact2hack.vercel.app
   > Correo: candrade@estud.usfq.edu.ec
   > Contraseña temporal: Sol-Cotacachi-24
   > No compartas tu contraseña con nadie.
 
   El saludo usa el primer nombre. La contraseña se ve completa en pantalla (el administrador acaba de escribirla).
+- **Formulario de nuevo usuario:** la nota bajo «Contraseña temporal» dice «Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. Podrá entrar con ella desde el primer momento.».
 - **Acciones:** «Copiar mensaje» (primario), «Abrir en WhatsApp» (secundario, enlace que abre otra pestaña, con el texto «se abre en otra pestaña» para lectores de pantalla) e «Ir a usuarios» (secundario).
-- **Nota:** «La contraseña no se guarda en la app: cuando salgas de esta pantalla ya no podrás verla.»
+- **Nota:** «La contraseña no se guarda en la app: cuando salgas de esta pantalla ya no podrás verla.» Si el navegador va a recargar o cerrar la pestaña, pregunta antes.
+- **Sin WhatsApp:** si el teléfono no tiene un formato que WhatsApp reconozca, en lugar del botón sale «El teléfono no tiene un formato que WhatsApp reconozca: copia el mensaje y envíalo tú.».
 
-Componentes del DESIGN.md §7: Botón (§7.1), Aviso (§7.10) y el bloque de solo lectura de «Observaciones del organizador» (§7.11) como base del mensaje. Tokens nuevos: ninguno.
+Componentes del DESIGN.md §7: Botón (§7.1), Aviso (§7.10) y el bloque de solo lectura de «Observaciones del organizador» (§7.16) como base del mensaje. Tokens nuevos: ninguno.
 
 ## 5. Archivos
 
@@ -68,7 +73,8 @@ Componentes del DESIGN.md §7: Botón (§7.1), Aviso (§7.10) y el bloque de sol
 | `src/pantallas/MensajeCredenciales.tsx` | Nuevo | La pantalla «Envía sus datos». |
 | `src/styles/componentes.css` | Modificado | Estilo del bloque del mensaje, con tokens. |
 | `docs/specs/05-mensaje-credenciales/` | Nuevo | Wireframe y capturas. |
-| `docs/prd/PRD.md`, `docs/backlog/`, specs 03 y 04, `src/pantallas/Cuenta.tsx` | Modificado | La recuperación de contraseña pasa a ser la spec 06; E2 dice cómo se entregan las credenciales. |
+| `docs/prd/PRD.md`, `docs/backlog/`, specs 03 y 04, `src/pantallas/Cuenta.tsx` | Modificado | La recuperación de contraseña pasa a ser la spec 06; E2, §8 del PRD y HU-04 dicen cómo se entregan las credenciales. |
+| `docs/deuda-tecnica.md` | Modificado | DT-18: la contraseña en el enlace de WhatsApp (S-05-6). |
 
 ## 6. Verificación
 
@@ -100,7 +106,24 @@ Verificado el 13 de diciembre en la vista previa de Vercel (`spec/05-mensaje-cre
 
 En la vista previa, la dirección del mensaje es la de la rama; en producción será `https://staff-interact2hack.vercel.app` (S-05-3).
 
-Revisión adversarial: pendiente.
+Revisión adversarial (otro agente, sin ver la construcción): build y lint limpios; la contraseña no queda en la URL de la app ni en el almacenamiento del navegador; el enlace va con `encodeURIComponent` y `rel="noopener noreferrer"`; foco y región viva correctos. Hallazgos y qué se hizo:
+
+| # | Gravedad | Hallazgo | Qué se hizo |
+| --- | --- | --- | --- |
+| 1 | Media | El PRD y el backlog seguían con «credenciales por correo». | Actualizados E2 y §8 del PRD (con los supuestos de la spec 04) y el criterio de HU-04. |
+| 2 | Media | La nota del formulario decía «Entrégasela en persona». | Nuevo texto que menciona WhatsApp, también en la spec (§4). |
+| 3 | Media | La contraseña queda en el historial del navegador por el enlace de WhatsApp. | Pedro decide dejarlo así: riesgo aceptado S-05-6 y DT-18, hasta la spec 06. |
+| 4 | Baja | La spec citaba §7.11 en lugar de §7.16. | Corregido. |
+| 5 | Baja | Una contraseña como `*Sol2024*` se vería en negrita en WhatsApp. | S-05-4: el formulario no acepta contraseñas que empiecen o terminen con `* _ ~ ``. |
+| 6 | Baja | El bloque juntaba espacios seguidos de la contraseña. | `white-space: pre-wrap` en el mensaje. |
+| 7 | Baja | Regla CSS que no cambiaba nada. | Reemplazada por la del punto 6. |
+| 8 | Baja | `enlaceWhatsApp` copiaba el patrón del teléfono. | Reutiliza `limpiarTelefono()` y `PATRON_TELEFONO`. |
+| 9 | Baja | «+593 0991234567» daba un enlace inválido. | S-05-5: se quita el 0. |
+| 10 | Baja | Si faltaba el botón de WhatsApp no se decía por qué. | Nota en su lugar. |
+| 11 | Baja | Copiar dos veces no se volvía a anunciar. | Se reinicia el estado antes de copiar. |
+| 12 | Baja | Al recargar se perdía la contraseña sin aviso. | El navegador pregunta antes de recargar o cerrar. |
+| 13 | Baja | La spec 04 se marcó «Hecha» en esta rama. | Se menciona en el PR. |
+| 14 | Sugerencia | «Entra en:» suena peninsular. | Ahora «Ingresa a:» (decisión de Pedro). |
 
 ## 8. Pendientes
 

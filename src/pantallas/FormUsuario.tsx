@@ -165,12 +165,12 @@ function Formulario({ original }: { original?: Usuario }) {
           </div>
 
           {nuevo && (
-            // Decisión del 13 de diciembre: contraseña temporal entregada en persona, sin correo.
+            // Decisión del 13 de diciembre: contraseña temporal, sin correo. Spec 05: después se envía por WhatsApp o en persona.
             <div className={campo('clave')}>
               <label htmlFor="clave">Contraseña temporal</label>
               <input id="clave" type="text" autoComplete="new-password" spellCheck={false} value={d.clave}
                 onChange={(e) => cambiar('clave', e.target.value)} aria-invalid={!!errores.clave} aria-describedby={describe('clave', 'nota-clave')} />
-              <span id="nota-clave" className="pequeno suave">Entrégasela en persona. Podrá entrar con ella desde el primer momento.</span>
+              <span id="nota-clave" className="pequeno suave">Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. Podrá entrar con ella desde el primer momento.</span>
               {mensaje('clave')}
             </div>
           )}
