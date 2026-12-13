@@ -1,6 +1,6 @@
 # 04 · Gestión de usuarios
 
-**Estado:** Borrador
+**Estado:** En curso
 **Rama:** `spec/04-usuarios` · **PR:** pendiente
 **Historias:** HU-04, HU-05 y HU-06 (`docs/backlog/E2-usuarios.md`)
 
