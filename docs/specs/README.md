@@ -11,6 +11,7 @@ Una spec por funcionalidad, en `docs/specs/NN-slug.md`, con su rama `spec/NN-slu
 | --- | --- | --- | --- |
 | [01 · Observaciones del organizador](01-observaciones-admin.md) | HU-10 | Hecha | #4 |
 | [02 · Gestión de lugares](02-lugares.md) | HU-11 | Hecha | #5 |
+| [03 · Base de datos, seguridad e inicio de sesión](03-supabase.md) | HU-01 y persistencia | En revisión | — |
 
 ## Plantilla
 

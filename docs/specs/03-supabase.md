@@ -1,6 +1,6 @@
 # 03 · Base de datos, seguridad e inicio de sesión
 
-**Estado:** En curso
+**Estado:** En revisión
 **Rama:** `spec/03-supabase` · **PR:** pendiente
 **Historias:** HU-01 (`docs/backlog/E1-acceso.md`) y la persistencia de HU-07 a HU-09, HU-11 a HU-16 y HU-18
 
@@ -28,17 +28,17 @@ Lo que **no** cubre esta spec: gestión de usuarios desde la app (spec 04), recu
 
 ## 3. Criterios de aceptación
 
-- [ ] **DADO** un usuario creado por el administrador, **CUANDO** escribe su correo y contraseña correctos, **ENTONCES** entra al tablero si es administrador o a «Mis tareas» si es staff.
-- [ ] **DADO** un correo o una contraseña incorrectos, **CUANDO** intenta entrar, **ENTONCES** ve «Correo o contraseña incorrectos.» y sigue en la pantalla de inicio.
-- [ ] **DADO** que no hay registro público, **CUANDO** alguien abre la app, **ENTONCES** no hay opción para crear una cuenta.
-- [ ] **DADO** un usuario con la sesión iniciada, **CUANDO** recarga la página, **ENTONCES** sigue dentro y ve sus datos.
-- [ ] **DADO** una tarea creada por el administrador, **CUANDO** el staff asignado abre la app en otro dispositivo, **ENTONCES** la ve, y al marcar pasos el tablero del administrador se actualiza solo.
-- [ ] **DADO** un miembro del staff, **CUANDO** intenta leer o modificar por la API una tarea que no es suya ni urgente, **ENTONCES** la base de datos se lo impide.
-- [ ] **DADO** un miembro del staff, **CUANDO** intenta crear tareas, lugares o cambiar perfiles por la API, **ENTONCES** la base de datos se lo impide.
-- [ ] **DADO** una tarea en ejecución o completada, **CUANDO** el administrador intenta modificarla por la API, **ENTONCES** la base de datos se lo impide (R7, R16).
-- [ ] **DADO** pasos sin marcar, **CUANDO** el staff llama a `finalizar_tarea()`, **ENTONCES** la base de datos la rechaza (R8).
-- [ ] **DADO** un usuario con sesión, **CUANDO** pulsa «Salir» o «Cerrar sesión», **ENTONCES** vuelve a la pantalla de inicio y ya no ve datos.
-- [ ] Todo lo que funcionaba con datos de prueba (specs 01 y 02, tablero, ejecución, historial) sigue funcionando con datos guardados.
+- [x] **DADO** un usuario creado por el administrador, **CUANDO** escribe su correo y contraseña correctos, **ENTONCES** entra al tablero si es administrador o a «Mis tareas» si es staff.
+- [x] **DADO** un correo o una contraseña incorrectos, **CUANDO** intenta entrar, **ENTONCES** ve «Correo o contraseña incorrectos.» y sigue en la pantalla de inicio.
+- [x] **DADO** que no hay registro público, **CUANDO** alguien abre la app, **ENTONCES** no hay opción para crear una cuenta.
+- [x] **DADO** un usuario con la sesión iniciada, **CUANDO** recarga la página, **ENTONCES** sigue dentro y ve sus datos.
+- [x] **DADO** una tarea creada por el administrador, **CUANDO** el staff asignado abre la app en otro dispositivo, **ENTONCES** la ve, y al marcar pasos el tablero del administrador se actualiza solo.
+- [x] **DADO** un miembro del staff, **CUANDO** intenta leer o modificar por la API una tarea que no es suya ni urgente, **ENTONCES** la base de datos se lo impide.
+- [x] **DADO** un miembro del staff, **CUANDO** intenta crear tareas, lugares o cambiar perfiles por la API, **ENTONCES** la base de datos se lo impide.
+- [x] **DADO** una tarea en ejecución o completada, **CUANDO** el administrador intenta modificarla por la API, **ENTONCES** la base de datos se lo impide (R7, R16).
+- [x] **DADO** pasos sin marcar, **CUANDO** el staff llama a `finalizar_tarea()`, **ENTONCES** la base de datos la rechaza (R8).
+- [x] **DADO** un usuario con sesión, **CUANDO** pulsa «Salir» o «Cerrar sesión», **ENTONCES** vuelve a la pantalla de inicio y ya no ve datos.
+- [x] Todo lo que funcionaba con datos de prueba (specs 01 y 02, tablero, ejecución, historial) sigue funcionando con datos guardados.
 
 ## 4. Pantallas
 
@@ -58,15 +58,22 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 
 | Archivo | Cambio | Para qué |
 | --- | --- | --- |
-| `supabase/migrations/*.sql` | Nuevo | Esquema, RLS, funciones y datos iniciales de lugares |
+| `supabase/migrations/20261212000001_esquema_inicial.sql` | Nuevo | Tablas, RLS, triggers, funciones y lugares de P-26 |
+| `supabase/migrations/20261212000002_funciones_privadas.sql` | Nuevo | Funciones de apoyo al esquema `privado` (asesor de seguridad) |
+| `supabase/datos-demo.sql` | Nuevo | Tareas de ejemplo del Interact2Hack (se carga una vez) |
+| `supabase/pruebas-rls.sql` | Nuevo | 23 pruebas de seguridad que se deshacen al terminar |
 | `src/lib/supabase.ts` | Nuevo | Cliente de Supabase con la URL y la clave pública desde variables de entorno |
 | `src/state/Tareas.tsx`, `src/state/contexto.ts` | Modificado | Sesión, carga de datos, acciones contra la base de datos y actualización en tiempo real |
 | `src/pantallas/Inicio.tsx` | Modificado | Formulario de inicio de sesión |
+| `src/pantallas/FormTarea.tsx`, `DetalleTarea.tsx`, `MisTareas.tsx`, `Historial.tsx`, `Tablero.tsx`, `StaffMarco.tsx`, `src/components/EditorLugares.tsx` | Modificado | Acciones asíncronas con errores de la base de datos en español; estado «Cargando» |
+| `src/components/EstadoCargando.tsx` | Nuevo | Estado «Cargando» del DESIGN.md §7.15 |
+| `src/components/DeslizaFinalizar.tsx` | Modificado | Finaliza también con un gesto rápido y una sola vez |
+| `src/data/reglas.ts` | Modificado | `disponibleA()` usa la hora de Ecuador, igual que la base de datos |
 | `src/App.tsx` | Modificado | Rutas según la sesión y el perfil |
 | `src/data/tipos.ts` | Modificado | Tipos alineados con las tablas |
 | `src/data/demo.ts` | Eliminado | Ya no hay datos de prueba en memoria; los datos iniciales viven en la base de datos |
 | `src/pantallas/*Marco.tsx`, `Cuenta.tsx` | Modificado | «Salir» y «Cerrar sesión» cierran la sesión real |
-| `.env.example`, `.gitignore`, `README.md` | Nuevo / Modificado | Variables necesarias sin valores; cómo configurar Supabase |
+| `.env.example`, `README.md`, `AGENTS.md` | Nuevo / Modificado | Variables sin valores; cómo configurar Supabase; stack y verificación actualizados |
 | `docs/backlog/E1-acceso.md`, `docs/backlog/README.md`, `docs/deuda-tecnica.md`, `docs/specs/README.md` | Modificado | Estados de historias y deudas saldadas |
 
 ## 6. Verificación
@@ -87,7 +94,17 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 
 | # | Resultado | Evidencia |
 | --- | --- | --- |
-| — | — | — |
+| V-1 | ✅ | `npm run build` y `npm run lint` sin errores ni advertencias |
+| V-2 | ✅ | Asesor de seguridad: de 9 avisos iniciales quedan 2, intencionales: `marcar_paso()` y `finalizar_tarea()` deben poder llamarse con sesión de staff y validan por dentro quién llama, si la tarea es suya y si faltan pasos. Las demás funciones pasaron al esquema `privado` |
+| V-3 | ✅ | 23/23 pruebas de `supabase/pruebas-rls.sql`: el staff no ve ni toca tareas ajenas, no crea tareas ni lugares, no se cambia de perfil, no marca pasos directo en la tabla ni finaliza con pasos pendientes; el administrador no edita tareas en ejecución ni completadas, no ejecuta tareas, no asigna staff no disponible (R15) ni repite lugares (R31); nadie borra; sin sesión no se ve nada |
+| V-4 | ✅ | Contraseña incorrecta: «Correo o contraseña incorrectos.»; correcta: el administrador entra al tablero y el staff a «Mis tareas» |
+| V-5 | ✅ | En el navegador de la computadora de Pedro: el administrador creó «Recibir a los mentores en Casa Blanca» y la asignó a Ana; con el tablero abierto, Ana marcó un paso y el tablero pasó la tarea a «En ejecución · Bloqueada» sin recargar; como Ana, se marcó el segundo paso, se escribió una observación y se finalizó; la tarea aparece en su historial. Al recargar, la sesión y los datos siguen; sin sesión, cualquier ruta lleva al inicio de sesión; el staff que escribe `#/admin` vuelve a «Mis tareas» |
+| V-6 | ✅ con nota | El recorrido de las specs 01 y 02 se repitió a mano con la base de datos. Las pruebas automáticas de esas specs usaban datos en memoria y no llegan a Supabase desde el entorno de pruebas: queda como DT-14 |
+| V-7 | ✅ | D-01, D-02 y D-16 por búsqueda en el código; en el navegador: sin controles de menos de 48 px, sin textos de menos de 13 px, sin desplazamiento horizontal a 375 px |
+| V-8 | ✅ | [inicio-sesion.jpg](03-supabase/capturas/inicio-sesion.jpg) coincide con el wireframe; además [mis-tareas-ana.jpg](03-supabase/capturas/mis-tareas-ana.jpg) y [detalle-ana.jpg](03-supabase/capturas/detalle-ana.jpg) con datos reales |
+| V-9 | ✅ | `git ls-files` solo muestra `.env.example`, sin valores; ninguna clave secreta en el repo |
+
+**Error encontrado durante la verificación y corregido:** el deslizador no finalizaba con un gesto rápido, porque al soltar leía un avance viejo. Ahora calcula el avance con la posición final del gesto y finaliza una sola vez.
 
 Revisión adversarial: pendiente.
 

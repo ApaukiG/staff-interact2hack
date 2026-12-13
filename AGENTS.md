@@ -31,7 +31,9 @@ Cuando el PRD y lo que dijo el cliente en una presentación posterior no coincid
 - **Estilos:** CSS plano con variables. `src/styles/tokens.css` (tokens del DESIGN.md §5), `base.css` y `componentes.css`.
 - **Fuentes locales** en `public/fonts/` (Big Shoulders Display y Sora). Nunca desde Google Fonts.
 - **Enrutador propio** con el hash de la URL (`src/state/ruta.ts`): `#/`, `#/tareas`, `#/tarea/:id`, `#/admin`…
-- **Datos:** hoy en memoria (`src/data/demo.ts` + `src/state/Tareas.tsx`). Siguiente etapa: Supabase (Auth + base de datos con RLS).
+- **Datos:** Supabase. Cliente en `src/lib/supabase.ts` (solo la clave pública, desde `.env.local`); estado, sesión y tiempo real en `src/state/Tareas.tsx`.
+- **Base de datos:** migraciones en `supabase/migrations/` (se aplican en orden y nunca se editan una vez aplicadas: los cambios van en una migración nueva). Las reglas del PRD que protegen datos viven ahí: RLS, triggers y las funciones `marcar_paso()`, `finalizar_tarea()` y `guardar_tarea()`. Las funciones de apoyo van en el esquema `privado`, que la API no expone.
+- **Pruebas de seguridad:** `supabase/pruebas-rls.sql` (se ejecuta dentro de una transacción que se deshace). Toda regla nueva de permisos suma su prueba ahí.
 
 ## 4. Estructura
 
@@ -39,9 +41,14 @@ Cuando el PRD y lo que dijo el cliente en una presentación posterior no coincid
 src/
 ├── components/   piezas reutilizables del DESIGN.md §7 (Insignia, Tarjeta, Checklist…)
 ├── pantallas/    una pantalla por archivo; *Marco.tsx = layout de celular o escritorio
-├── data/         tipos.ts, reglas.ts (reglas del PRD como funciones puras), demo.ts
-├── state/        estado global (Tareas.tsx) y enrutador (ruta.ts)
+├── data/         tipos.ts y reglas.ts (reglas del PRD como funciones puras)
+├── lib/          cliente de Supabase
+├── state/        estado global, sesión y tiempo real (Tareas.tsx, contexto.ts) y enrutador (ruta.ts)
 └── styles/       tokens.css, base.css, componentes.css
+supabase/
+├── migrations/   esquema, RLS y funciones
+├── datos-demo.sql
+└── pruebas-rls.sql
 docs/
 ├── prd/          PRD y su revisión
 ├── backlog/      historias por épica, con DADO / CUANDO / ENTONCES
@@ -66,7 +73,7 @@ docs/
 1. Tomar la siguiente historia del backlog y escribir su spec en `docs/specs/NN-slug.md` (plantilla en `docs/specs/README.md`).
 2. Crear la rama `spec/NN-slug` desde `main`.
 3. Implementar solo lo que dice la spec, con un commit por paso.
-4. Verificar: `npm run build` sin errores, `npm run lint` sin errores, y capturas de cada pantalla comparadas con sus wireframes en `docs/specs/NN-slug/capturas/`.
+4. Verificar: `npm run build` sin errores, `npm run lint` sin errores, el asesor de seguridad de Supabase sin alertas nuevas, `supabase/pruebas-rls.sql` correcto si la spec toca permisos, y capturas de cada pantalla comparadas con sus wireframes en `docs/specs/NN-slug/capturas/`.
 5. Revisión adversarial: un agente distinto revisa el diff contra la spec, el PRD y el DESIGN.md, y sus hallazgos se resuelven o se anotan.
 6. Abrir el pull request. **Pedro revisa y hace el merge**; el agente nunca mergea a `main`.
 
