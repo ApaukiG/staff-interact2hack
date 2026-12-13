@@ -138,23 +138,27 @@ export interface DatosUsuario {
 
 export type CampoUsuario = 'nombre' | 'correo' | 'telefono' | 'perfil' | 'disponibilidad' | 'clave'
 
-/** S-04-2: largo mínimo de la contraseña temporal. */
+/** S-04-2 y S-04-7. Mismos valores en la función de servidor (supabase/functions/usuarios): si cambias uno, cambia el otro. */
 export const LARGO_MINIMO_CLAVE = 8
+export const LARGO_MAXIMO_NOMBRE = 80
+export const LARGO_MAXIMO_TELEFONO = 20
 
 const correoValido = (c: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.trim())
 
 /**
- * S-04-1, S-04-2 y HU-04. Mismo criterio que la función de servidor `usuarios`, que vuelve a validar.
+ * S-04-1, S-04-2, S-04-7 y HU-04. Mismo criterio que la función de servidor `usuarios`, que vuelve a validar.
  * Al crear, el correo no puede repetirse, ni siquiera con un usuario eliminado (sigue registrado, R23).
  */
 export function validarUsuario(d: DatosUsuario, usuarios: Usuario[], nuevo: boolean): Partial<Record<CampoUsuario, string>> {
   const e: Partial<Record<CampoUsuario, string>> = {}
   if (!d.nombre.trim()) e.nombre = 'Escribe el nombre.'
+  else if (d.nombre.trim().length > LARGO_MAXIMO_NOMBRE) e.nombre = `El nombre puede tener hasta ${LARGO_MAXIMO_NOMBRE} caracteres.`
   if (nuevo) {
     if (!correoValido(d.correo)) e.correo = 'Escribe un correo válido.'
     else if (usuarios.some((u) => u.correo.toLowerCase() === d.correo.trim().toLowerCase())) e.correo = 'Ya existe un usuario con ese correo'
   }
   if (!d.telefono.trim()) e.telefono = 'Escribe el teléfono.'
+  else if (d.telefono.trim().length > LARGO_MAXIMO_TELEFONO) e.telefono = `El teléfono puede tener hasta ${LARGO_MAXIMO_TELEFONO} caracteres.`
   if (d.perfil !== 'admin' && d.perfil !== 'staff') e.perfil = 'Elige un perfil.' // R2
   if (d.hasta <= d.desde) e.disponibilidad = 'La hora final tiene que ser después de la inicial.'
   if (nuevo && (d.clave ?? '').length < LARGO_MINIMO_CLAVE) e.clave = `La contraseña temporal necesita al menos ${LARGO_MINIMO_CLAVE} caracteres.`
@@ -169,7 +173,7 @@ export function validarUsuario(d: DatosUsuario, usuarios: Usuario[], nuevo: bool
 export function motivoParaNoEliminar(u: Usuario, miId: string | undefined, tareas: Tarea[]): string | undefined {
   if (u.id === miId) return 'No puedes eliminarte a ti mismo.'
   const enEjecucion = tareas.find((t) => t.responsables.includes(u.id) && t.iniciadaEn && !t.completadaPor && !t.eliminada)
-  if (enEjecucion) return `${u.nombre} está ejecutando «${enEjecucion.titulo}». Espera a que termine antes de eliminarlo.`
+  if (enEjecucion) return `${u.nombre} está ejecutando «${enEjecucion.titulo}». Espera a que termine antes de eliminar su usuario.`
   return undefined
 }
 

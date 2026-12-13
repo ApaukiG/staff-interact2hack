@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Aviso } from '../components/Aviso'
 import { EstadoCargando } from '../components/EstadoCargando'
 import { Icono } from '../components/Icono'
@@ -17,6 +17,9 @@ export function Usuarios() {
   const [confirmando, setConfirmando] = useState<string>()
   const [eliminando, setEliminando] = useState(false)
   const [errorFila, setErrorFila] = useState<string>()
+  // El foco va al aviso de éxito: al eliminar, la fila con el foco desaparece y no debe caer al inicio de la página.
+  const zonaExito = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (exito) zonaExito.current?.focus() }, [exito])
 
   const activos = usuarios.filter((u) => u.activo)
 
@@ -30,7 +33,7 @@ export function Usuarios() {
   const eliminar = async (u: Usuario) => {
     if (eliminando) return
     setEliminando(true)
-    const fallo = await eliminarUsuario(u.id)
+    const { error: fallo } = await eliminarUsuario(u.id)
     setEliminando(false)
     if (fallo) return setErrorFila(fallo)
     setConfirmando(undefined)
@@ -48,7 +51,8 @@ export function Usuarios() {
         <a className="boton primario" href="#/admin/usuarios/nuevo"><Icono nombre="mas" />Nuevo usuario</a>
       </div>
 
-      <div aria-live="polite">{exito && <Aviso tipo="exito">{exito}</Aviso>}</div>
+      {/* El Aviso ya tiene role="status"; este contenedor solo recibe el foco. */}
+      <div ref={zonaExito} tabIndex={-1}>{exito && <Aviso tipo="exito">{exito}</Aviso>}</div>
       {errorCarga && (
         <div className="fila-flex">
           <Aviso tipo="error">{errorCarga}</Aviso>
@@ -56,9 +60,9 @@ export function Usuarios() {
         </div>
       )}
 
-      {activos.length === 0 ? (
+      {activos.length === 0 && !errorCarga ? (
         <p className="vacio">Todavía no hay usuarios. Crea el primero con «Nuevo usuario».</p>
-      ) : (
+      ) : activos.length > 0 && (
         <div className="tabla-scroll">
           <table>
             <caption>Usuarios del evento</caption>

@@ -5,7 +5,6 @@ Atajos que se tomaron para llegar al prototipo del Avance 3 (2 de diciembre de 2
 | # | Atajo | Riesgo | Cómo se salda | Prioridad |
 | --- | --- | --- | --- | --- |
 | DT-04 | El prototipo del Avance 3 se construyó directo en `main`, sin specs, ramas `spec/NN-slug` ni pull requests. | No hay trazabilidad de qué se pidió, qué se verificó y quién lo revisó. | Specs retroactivas de lo construido en `docs/specs/` y, desde ahora, una rama y un PR por spec (AGENTS.md §6). | Alta |
-| DT-05 | Falta la gestión de usuarios que pidió el cliente el 2 de diciembre (C-01). C-02 se resolvió en la spec 01 y C-03 en la spec 02. | El cliente no ve su pedido en la presentación final. | Spec de gestión de usuarios (HU-04 a HU-06). | Alta |
 | DT-06 | La disponibilidad del staff es solo un rango de horas por día, igual para todo el evento. | No representa a quien solo puede el sábado. | Disponibilidad por día y franja, cuando el cliente responda A3-03. | Media |
 | DT-07 | No está el bloqueo «En edición» entre administradores (R17). | Dos administradores pueden pisar la misma tarea. | Marca de edición en la base de datos con caducidad. | Media |
 | DT-08 | «Eliminar tarea» usa la ventana de confirmación del navegador (`window.confirm`). | No sigue el DESIGN.md y no se ve igual en todos los celulares. | Diálogo propio con los tokens del sistema. | Media |
@@ -24,5 +23,6 @@ Atajos que se tomaron para llegar al prototipo del Avance 3 (2 de diciembre de 2
 | DT-01 | Los datos vivían en memoria y se perdían al recargar. | Spec 03: base de datos en Supabase (`supabase/migrations/`). |
 | DT-02 | No había inicio de sesión. | Spec 03: Supabase Auth con correo y contraseña; sin registro público (R1). |
 | DT-03 | Los permisos solo se controlaban en la interfaz. | Spec 03: RLS en todas las tablas y funciones que validan las reglas; 23 pruebas en `supabase/pruebas-rls.sql`. |
+| DT-05 | Faltaba la gestión de usuarios que pidió el cliente (C-01). | Spec 04: lista, crear, editar y eliminar usuarios desde la app, con la función de servidor `usuarios`. |
 | DT-12 | La app no estaba publicada. | Despliegue en Vercel con las variables de Supabase: <https://staff-interact2hack.vercel.app>. |
 | DT-13 | La unicidad de los lugares solo se validaba en la interfaz. | Spec 03: índice único sobre el nombre normalizado (sin mayúsculas, tildes ni espacios de más). |

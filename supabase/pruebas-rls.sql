@@ -142,6 +142,11 @@ insert into resultados (prueba, esperado, obtenido) select 'Pedir «admin» en l
   from public.perfiles where correo = 'intruso@ejemplo.com';
 
 -- ───────── Spec 04 · Gestión de usuarios
+-- Hallazgo 3 de la revisión: la disponibilidad entra con la cuenta, en el mismo paso.
+insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
+  values (gen_random_uuid(), 'nueva@ejemplo.com', '{"nombre":"Nueva"}', '{"perfil":"staff","disponible_desde":10,"disponible_hasta":20}');
+insert into resultados (prueba, esperado, obtenido) select 'El perfil nace con la disponibilidad de app_metadata (R15)', '10–20',
+  disponible_desde || '–' || disponible_hasta from public.perfiles where correo = 'nueva@ejemplo.com';
 select pg_temp.como('staff');
 select pg_temp.intenta('El staff no se cambia a administrador (R2)', $q$update public.perfiles set perfil = 'admin' where id = pg_temp.id_de('staff')$q$);
 select pg_temp.intenta('El staff no cambia la disponibilidad de otro', $q$update public.perfiles set disponible_desde = 0 where id = pg_temp.id_de('staff2')$q$);
@@ -150,6 +155,8 @@ select pg_temp.logra('El administrador edita la disponibilidad de alguien del st
 select pg_temp.intenta('El administrador no desactiva directo, sin la función de servidor (R23)', $q$update public.perfiles set activo = false where id = pg_temp.id_de('staff2')$q$);
 select pg_temp.intenta('La app no llama a desactivar_usuario() (solo el servidor)', $q$select public.desactivar_usuario(pg_temp.id_de('staff2'), pg_temp.id_de('admin'))$q$);
 select pg_temp.intenta('Alguien del staff con tareas abiertas no pasa a administrador (P-38)', $q$update public.perfiles set perfil = 'admin' where id = pg_temp.id_de('staff2')$q$);
+select pg_temp.logra('Alguien del staff sin tareas abiertas sí pasa a administrador (R2)', $q$update public.perfiles set perfil = 'admin' where correo = 'nueva@ejemplo.com'$q$);
+insert into resultados (prueba, esperado, obtenido) select 'Su perfil queda como administrador', 'admin', perfil from public.perfiles where correo = 'nueva@ejemplo.com';
 reset role;
 set local role service_role;
 select pg_temp.intenta('El administrador no se elimina a sí mismo (A3-06)', $q$select public.desactivar_usuario(pg_temp.id_de('admin'), pg_temp.id_de('admin'))$q$);

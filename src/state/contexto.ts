@@ -48,7 +48,7 @@ export interface Contexto {
   /** Spec 04 · HU-05. Devuelve el mensaje de error, si lo hay. */
   editarUsuario: (id: string, datos: DatosUsuario) => Promise<string | undefined>
   /** Spec 04 · HU-06. Devuelve el mensaje de error, si lo hay. */
-  eliminarUsuario: (id: string) => Promise<string | undefined>
+  eliminarUsuario: (id: string) => Promise<{ error?: string }>
 }
 
 export const Ctx = createContext<Contexto | null>(null)

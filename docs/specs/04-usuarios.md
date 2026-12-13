@@ -34,6 +34,7 @@ HU-04 dice que el usuario nuevo «recibe sus credenciales por correo». El corre
 - **S-04-4.** Un usuario eliminado no se puede reactivar desde la app (no está en HU-04 a HU-06).
 - **S-04-5.** No se puede eliminar a un usuario que es responsable de una tarea **en ejecución** (R7: esa tarea no se puede modificar). Si solo tiene tareas pendientes o vencidas, se elimina y se le quita de esas tareas: las que se quedan sin responsables pasan a «No asignada» (R4) y aparecen en el tablero para reasignarlas.
 - **S-04-6.** Un miembro del staff con tareas abiertas no puede pasar a administrador: primero se le quita de esas tareas (P-38: los perfiles no se combinan).
+- **S-04-7.** El nombre tiene hasta 80 caracteres y el teléfono hasta 20 (revisión adversarial, hallazgo 7).
 
 Lo que **no** cubre esta spec: envío de credenciales por correo, recuperación y cambio de contraseña (DT-11, spec 05), disponibilidad por día (DT-06), reactivar usuarios y administradores con permisos distintos (A3-08).
 
@@ -73,9 +74,11 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 | --- | --- | --- |
 | `supabase/functions/usuarios/index.ts` | Nuevo | Función de servidor: `crear` (usuario de Auth con contraseña, correo confirmado, perfil en `app_metadata`) y `eliminar` (desactiva, quita de tareas no iniciadas y bloquea en Auth). Comprueba que quien llama es un administrador activo. |
 | `supabase/migrations/20261213000004_usuarios.sql` | Nuevo | Quita el permiso directo de escribir `activo`; `desactivar_usuario()` (solo la service_role) valida A3-06 y S-04-5, quita al usuario de sus tareas abiertas y lo desactiva; trigger que impide pasar a administrador a alguien del staff con tareas abiertas (S-04-6). |
+| `supabase/migrations/20261213000005_usuarios_revision.sql` | Nuevo | Revisión adversarial: el perfil nace con su disponibilidad en el mismo paso que la cuenta; `desactivar_usuario()` bloquea las tareas y la fila del administrador para evitar carreras. |
 | `supabase/pruebas-rls.sql` | Modificado | Pruebas: el staff no cambia perfiles; nadie escribe `activo` directo; el administrador no se desactiva a sí mismo. |
-| `src/data/reglas.ts` | Modificado | `validarUsuario()` (S-04-1, S-04-2) y `puedeEliminarUsuario()` (A3-06, S-04-5). |
+| `src/data/reglas.ts` | Modificado | `validarUsuario()` (S-04-1, S-04-2) y `motivoParaNoEliminar()` (A3-06, S-04-5). |
 | `src/state/Tareas.tsx` | Modificado | `crearUsuario()`, `editarUsuario()` y `eliminarUsuario()`. |
+| `src/state/avisos.ts` | Nuevo | Mensaje de éxito que el formulario deja para la lista. |
 | `src/pantallas/Usuarios.tsx` | Nuevo | Lista de usuarios. |
 | `src/pantallas/FormUsuario.tsx` | Nuevo | Crear y editar usuario. |
 | `src/pantallas/AdminMarco.tsx` | Modificado | Enlaces «Tablero» y «Usuarios». |
@@ -119,10 +122,23 @@ Verificado el 13 de diciembre en la vista previa de Vercel (`spec/04-usuarios`) 
 
 Correcciones durante la verificación: los botones «Editar» y «Eliminar» quedaban uno encima del otro en la tabla, y el error de un campo seguía visible después de corregirlo. Ambos se corrigieron en esta rama.
 
-Revisión adversarial: pendiente.
+Revisión adversarial (otro agente, sin ver la construcción): `npm run build` y `npm run lint` correctos, sin códigos internos en pantalla, sin literales fuera de los tokens y la `service_role` nunca sale al cliente. Hallazgos y qué se hizo:
+
+| # | Gravedad | Hallazgo | Qué se hizo |
+| --- | --- | --- | --- |
+| 1 | Media | Si alguien marca su primer paso justo mientras lo eliminan, podía quedar quitado de una tarea ya en ejecución (R7). | Migración 5: `desactivar_usuario()` bloquea sus tareas abiertas antes de revisarlas y solo le quita de las que no han empezado. |
+| 2 | Media | Si fallaba el bloqueo en Auth, la pantalla decía «Se eliminó» y no se podía reintentar. | La función bloquea primero y desactiva después; si la desactivación se rechaza, desbloquea. Un usuario ya eliminado no se toca. |
+| 3 | Media | El alta guardaba la disponibilidad en un segundo paso: si fallaba, quedaba disponible todo el día (R15). | La disponibilidad va en `app_metadata` y `crear_perfil` la usa al crear el perfil, en el mismo paso. Prueba nueva en `pruebas-rls.sql`. |
+| 4 | Media | Faltaban el README (cómo publicar la función), DT-05 y el backlog. | Actualizados. |
+| 5 | Baja | Dos administradores podían eliminarse entre sí al mismo tiempo. | Migración 5: también se bloquea la fila de quien elimina; Postgres aborta uno de los dos. |
+| 6 | Baja | `app_metadata.perfil` no se actualiza al editar el perfil. | Documentado en la migración 5: la fuente de verdad es `perfiles.perfil`; nada lee `app_metadata` después del alta. |
+| 7 | Baja | Validación repetida entre `reglas.ts` y la función, sin límite de largo. | Constantes con el mismo valor en los dos lados y nota para mantenerlas iguales; límites de nombre y teléfono (S-04-7). |
+| 8 | Baja | El foco se perdía al eliminar, el éxito podía anunciarse dos veces y el estado vacío salía junto al error. | El foco va al aviso de éxito; un solo anuncio; el estado vacío solo sale sin error. |
+| 9 | Baja | V-10 pendiente y faltaba la prueba positiva de cambio de perfil. | Prueba positiva agregada. V-10 sigue pendiente (§8). |
 
 ## 8. Pendientes
 
+- V-10: llamar a la función `usuarios` con la sesión de alguien del staff y comprobar el 403. El código y la base de datos lo impiden (prueba 49), pero no se probó de punta a punta.
 - **Pregunta al cliente:** ¿las credenciales tienen que llegar por correo? Hacerlo exige un servicio de correo propio (con dominio) en Supabase Auth. Mientras tanto, contraseña temporal entregada en persona (decisión del 13 de diciembre).
 - **Pregunta al cliente:** confirmar S-04-5 (qué pasa con las tareas de un usuario eliminado) y S-04-3 (el correo no se edita).
 - Cambio de contraseña del propio usuario y recuperación: spec 05 (DT-11). Es importante porque el usuario queda con la contraseña temporal.

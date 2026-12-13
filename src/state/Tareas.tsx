@@ -33,7 +33,7 @@ const aTarea = (f: FilaTarea): Tarea => ({
 })
 
 /** Respuesta de la función de servidor `usuarios` (supabase/functions/usuarios). */
-interface RespuestaUsuarios { errores?: Partial<Record<CampoUsuario, string>>; error?: string; aviso?: string }
+interface RespuestaUsuarios { errores?: Partial<Record<CampoUsuario, string>>; error?: string }
 
 /** Llama a la función `usuarios` y devuelve su respuesta, también cuando responde con un error (400, 403, 409…). */
 async function llamarUsuarios(cuerpo: Record<string, unknown>): Promise<RespuestaUsuarios> {
@@ -251,7 +251,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     eliminarUsuario: async (id) => {
       const r = await llamarUsuarios({ accion: 'eliminar', id })
       await cargar()
-      return r.error
+      return { error: r.error }
     },
   }
 

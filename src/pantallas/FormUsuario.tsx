@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Aviso } from '../components/Aviso'
 import { EstadoCargando } from '../components/EstadoCargando'
 import { Icono } from '../components/Icono'
-import { HORAS_DESDE, HORAS_HASTA, textoHora, validarUsuario, type CampoUsuario, type DatosUsuario } from '../data/reglas'
+import { HORAS_DESDE, HORAS_HASTA, LARGO_MAXIMO_NOMBRE, LARGO_MAXIMO_TELEFONO, textoHora, validarUsuario, type CampoUsuario, type DatosUsuario } from '../data/reglas'
 import type { Perfil, Usuario } from '../data/tipos'
 import { dejarAviso } from '../state/avisos'
 import { useTareas } from '../state/contexto'
@@ -94,7 +94,7 @@ function Formulario({ original }: { original?: Usuario }) {
         <div className="columna">
           <div className={campo('nombre')}>
             <label htmlFor="nombre">Nombre</label>
-            <input id="nombre" autoComplete="off" value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)}
+            <input id="nombre" autoComplete="off" maxLength={LARGO_MAXIMO_NOMBRE} value={d.nombre} onChange={(e) => cambiar('nombre', e.target.value)}
               aria-invalid={!!errores.nombre} aria-describedby={describe('nombre')} />
             {mensaje('nombre')}
           </div>
@@ -116,7 +116,7 @@ function Formulario({ original }: { original?: Usuario }) {
 
           <div className={campo('telefono')}>
             <label htmlFor="telefono">Teléfono</label>
-            <input id="telefono" type="tel" autoComplete="off" inputMode="tel" value={d.telefono}
+            <input id="telefono" type="tel" autoComplete="off" inputMode="tel" maxLength={LARGO_MAXIMO_TELEFONO} value={d.telefono}
               onChange={(e) => cambiar('telefono', e.target.value)} aria-invalid={!!errores.telefono} aria-describedby={describe('telefono')} />
             {mensaje('telefono')}
           </div>
