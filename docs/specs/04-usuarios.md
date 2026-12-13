@@ -1,6 +1,6 @@
 # 04 · Gestión de usuarios
 
-**Estado:** En curso
+**Estado:** En revisión
 **Rama:** `spec/04-usuarios` · **PR:** pendiente
 **Historias:** HU-04, HU-05 y HU-06 (`docs/backlog/E2-usuarios.md`)
 
@@ -111,16 +111,18 @@ Verificado el 13 de diciembre en la vista previa de Vercel (`spec/04-usuarios`) 
 | V-1 | ✅ | `npm run build` sin errores |
 | V-2 | ✅ | `npm run lint` sin errores ni avisos |
 | V-3 | ✅ | Asesor de seguridad: sin alertas nuevas. Siguen las conocidas de la spec 03 (las tres funciones que la app llama a propósito y DT-16). |
-| V-4 | ✅ | `supabase/pruebas-rls.sql`: 55 de 55 «ok» (44 de la spec 03 y 11 nuevas) |
+| V-4 | ✅ | `supabase/pruebas-rls.sql`: 58 de 58 «ok» (44 de la spec 03 y 14 nuevas), después de aplicar las correcciones de la revisión |
 | V-5 | ✅ | Mateo se creó desde la app y entró con su contraseña temporal a «Mis tareas»: [nuevo-usuario-entra.jpg](04-usuarios/capturas/nuevo-usuario-entra.jpg). Desde una ventana de incógnito no se puede, porque Vercel protege las vistas previas: se probó cerrando la sesión del administrador. |
 | V-6 | ✅ | Campos vacíos y contraseña vacía: [formulario-errores.jpg](04-usuarios/capturas/formulario-errores.jpg). Correo repetido: [formulario-correo-repetido.jpg](04-usuarios/capturas/formulario-correo-repetido.jpg). No se creó nada. |
-| V-7 | ⚠️ Parcial | En la app se cambió la disponibilidad de Camila (sin tareas) y la lista la mostró: [editar-usuario.jpg](04-usuarios/capturas/editar-usuario.jpg). Con alguien con tareas se probó en la base de datos (prueba 44); que sus tareas no cambian sale del diseño: la disponibilidad solo se valida al asignar (`validar_responsable`). |
-| V-8 | ⚠️ Parcial | En la base de datos, Camila y Mateo quedaron `activo = false` y bloqueados en Auth. No se probó en el navegador volver a entrar con ellos. Ninguno había completado tareas; que el nombre se conserva lo cubre que el perfil no se borra (prueba 52). |
-| V-9 | ✅ | Ana (ejecutando una tarea): [eliminar-en-ejecucion.jpg](04-usuarios/capturas/eliminar-en-ejecucion.jpg). La fila propia no tiene «Eliminar» ([usuarios-lista.jpg](04-usuarios/capturas/usuarios-lista.jpg)) y la base de datos rechaza eliminarse a uno mismo (prueba 48). |
-| V-10 | ⏳ Pendiente | No se llamó a la función con la sesión de un miembro del staff. La base de datos rechaza que alguien del staff elimine usuarios aunque llegue al servidor (prueba 49), y la función revisa el perfil antes de hacer nada. |
+| V-7 | ⚠️ Parcial | En la app se cambió la disponibilidad de Camila (sin tareas) y la lista la mostró: [editar-usuario.jpg](04-usuarios/capturas/editar-usuario.jpg). Con alguien con tareas se probó en la base de datos (prueba 45); que sus tareas no cambian sale del diseño: la disponibilidad solo se valida al asignar (`validar_responsable`). |
+| V-8 | ⚠️ Parcial | En la base de datos, Camila y Mateo quedaron `activo = false` y bloqueados en Auth. No se probó en el navegador volver a entrar con ellos. Ninguno había completado tareas; que el nombre se conserva lo cubre que el perfil no se borra (prueba 55). |
+| V-9 | ✅ | Ana (ejecutando una tarea): [eliminar-en-ejecucion.jpg](04-usuarios/capturas/eliminar-en-ejecucion.jpg). La fila propia no tiene «Eliminar» ([usuarios-lista.jpg](04-usuarios/capturas/usuarios-lista.jpg)) y la base de datos rechaza eliminarse a uno mismo (prueba 51). |
+| V-10 | ⏳ Pendiente | No se llamó a la función con la sesión de un miembro del staff. La base de datos rechaza que alguien del staff elimine usuarios aunque llegue al servidor (prueba 52), y la función revisa el perfil antes de hacer nada. |
 | V-11 | ✅ | Lista, confirmación ([eliminar-confirmacion.jpg](04-usuarios/capturas/eliminar-confirmacion.jpg)) y formularios coinciden con los wireframes en estructura, textos y estados. |
 
 Correcciones durante la verificación: los botones «Editar» y «Eliminar» quedaban uno encima del otro en la tabla, y el error de un campo seguía visible después de corregirlo. Ambos se corrigieron en esta rama.
+
+La migración 5 se aplicó y la función `usuarios` se volvió a publicar el 13 de diciembre; el asesor de seguridad sigue sin alertas nuevas.
 
 Revisión adversarial (otro agente, sin ver la construcción): `npm run build` y `npm run lint` correctos, sin códigos internos en pantalla, sin literales fuera de los tokens y la `service_role` nunca sale al cliente. Hallazgos y qué se hizo:
 
@@ -138,7 +140,7 @@ Revisión adversarial (otro agente, sin ver la construcción): `npm run build` y
 
 ## 8. Pendientes
 
-- V-10: llamar a la función `usuarios` con la sesión de alguien del staff y comprobar el 403. El código y la base de datos lo impiden (prueba 49), pero no se probó de punta a punta.
+- V-10: llamar a la función `usuarios` con la sesión de alguien del staff y comprobar el 403. El código y la base de datos lo impiden (prueba 52), pero no se probó de punta a punta.
 - **Pregunta al cliente:** ¿las credenciales tienen que llegar por correo? Hacerlo exige un servicio de correo propio (con dominio) en Supabase Auth. Mientras tanto, contraseña temporal entregada en persona (decisión del 13 de diciembre).
 - **Pregunta al cliente:** confirmar S-04-5 (qué pasa con las tareas de un usuario eliminado) y S-04-3 (el correo no se edita).
 - Cambio de contraseña del propio usuario y recuperación: spec 05 (DT-11). Es importante porque el usuario queda con la contraseña temporal.
