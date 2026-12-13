@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Aviso } from '../components/Aviso'
 import { Icono } from '../components/Icono'
 import { LUGARES, USUARIOS } from '../data/demo'
-import { disponibleA, estadoDe, franja } from '../data/reglas'
+import { disponibleA, estadoDe, franja, limpiarObservaciones } from '../data/reglas'
 import type { PasoChecklist, Tarea } from '../data/tipos'
 import { ir } from '../state/ruta'
 import { useTareas } from '../state/contexto'
@@ -79,7 +79,7 @@ export function FormTarea({ id }: { id?: string }) {
       checklist: pasos.filter((p) => p.texto.trim()).map((p) => ({ ...p, texto: p.texto.trim() })),
       responsables: responsables.filter((r) => disponibles.some((d) => d.id === r)),
       urgente,
-      observacionesAdmin: observacionesAdmin.trim() || undefined, // R30: opcional
+      observacionesAdmin: limpiarObservaciones(observacionesAdmin), // R30: opcional
     }
     guardarTarea(tarea)
     ir('/admin')

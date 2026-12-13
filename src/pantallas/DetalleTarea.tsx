@@ -11,6 +11,9 @@ import { usuarioPorId } from '../data/demo'
 import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
 
+// Si el usuario ya no existe (eliminado, R23), se usa un texto de respaldo.
+const primerNombre = (id: string) => usuarioPorId(id)?.nombre.split(' ')[0] ?? 'quien la finalizó'
+
 /** Ejecución de una tarea en el celular (E4). */
 export function DetalleTarea({ id }: { id: string }) {
   const { tareas, ahora, usuarioId, marcarPaso, finalizar } = useTareas()
@@ -37,14 +40,14 @@ export function DetalleTarea({ id }: { id: string }) {
     return (
       <StaffMarco activa="historial">
         <Aviso tipo="exito">
-          Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre} · {cuando(tarea.completadaEn!, ahora)}.
+          Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre ?? 'quien la finalizó'} · {cuando(tarea.completadaEn!, ahora)}.
         </Aviso>
         <h1 className="titulo-pantalla">{tarea.titulo}</h1>
         <NotaOrganizador texto={tarea.observacionesAdmin} />
         {tarea.observaciones && (
           <section className="bloque">
-            <h2 className="kicker suave">{tarea.completadaPor === usuarioId ? 'Tus observaciones' : `Observaciones de ${usuarioPorId(tarea.completadaPor)?.nombre.split(' ')[0]}`}</h2>
-            <p>{tarea.observaciones}</p>
+            <h2 className="kicker suave">{tarea.completadaPor === usuarioId ? 'Tus observaciones' : `Observaciones de ${primerNombre(tarea.completadaPor)}`}</h2>
+            <p className="texto-libre">{tarea.observaciones}</p>
           </section>
         )}
         <a className="boton secundario" href="#/tareas">Volver a mis tareas</a>
@@ -98,7 +101,7 @@ export function DetalleTarea({ id }: { id: string }) {
       )}
 
       <div className="campo bloque">
-        <label htmlFor="observaciones">Observaciones (opcional)</label>
+        <label htmlFor="observaciones">Tus observaciones (opcional)</label>
         <textarea id="observaciones" value={observaciones} onChange={(e) => setObservaciones(e.target.value)}
           placeholder="Algo que el organizador deba saber" />
       </div>

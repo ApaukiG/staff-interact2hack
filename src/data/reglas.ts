@@ -56,6 +56,9 @@ export function cuando(iso: string, ahora: number) {
   return `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${hora(iso)}`
 }
 
+/** R22, R30: las observaciones son opcionales; vacías o solo con espacios no se guardan. */
+export const limpiarObservaciones = (texto?: string) => texto?.trim() || undefined
+
 /** «Faltan 12 min», «Falta 1 min» o «Falta menos de 1 min». */
 export const textoFaltan = (min: number) =>
   min < 1 ? 'Falta menos de 1 min' : min === 1 ? 'Falta 1 min' : `Faltan ${min} min`

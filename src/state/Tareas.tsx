@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { tareasDemo, USUARIOS } from '../data/demo'
+import { limpiarObservaciones } from '../data/reglas'
 import type { Tarea } from '../data/tipos'
 import { Ctx, type Contexto } from './contexto'
 
@@ -33,7 +34,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     finalizar: (tareaId, observaciones) =>
       actualizar(tareaId, (t) =>
         t.checklist.every((p) => p.hecho) // R8
-          ? { ...t, completadaPor: usuarioId, completadaEn: new Date().toISOString(), observaciones: observaciones.trim() || undefined } // R22, R24
+          ? { ...t, completadaPor: usuarioId, completadaEn: new Date().toISOString(), observaciones: limpiarObservaciones(observaciones) } // R22, R24
           : t,
       ),
     guardarTarea: (tarea) =>
