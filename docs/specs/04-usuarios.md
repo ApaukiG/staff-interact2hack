@@ -101,7 +101,25 @@ Componentes del DESIGN.md §7 que usa: Botón (§7.1), Campo de formulario (§7.
 
 ## 7. Resultados
 
-_Se completa al terminar la implementación._
+Verificado el 13 de diciembre en la vista previa de Vercel (`spec/04-usuarios`) contra el proyecto de Supabase real, con la sesión del administrador de prueba. Los usuarios de prueba «Camila Andrade (prueba)» y «Mateo Cevallos (prueba)» quedaron eliminados: desactivados y bloqueados, no borrados (R23).
+
+| # | Resultado | Evidencia |
+| --- | --- | --- |
+| V-1 | ✅ | `npm run build` sin errores |
+| V-2 | ✅ | `npm run lint` sin errores ni avisos |
+| V-3 | ✅ | Asesor de seguridad: sin alertas nuevas. Siguen las conocidas de la spec 03 (las tres funciones que la app llama a propósito y DT-16). |
+| V-4 | ✅ | `supabase/pruebas-rls.sql`: 55 de 55 «ok» (44 de la spec 03 y 11 nuevas) |
+| V-5 | ✅ | Mateo se creó desde la app y entró con su contraseña temporal a «Mis tareas»: [nuevo-usuario-entra.jpg](04-usuarios/capturas/nuevo-usuario-entra.jpg). Desde una ventana de incógnito no se puede, porque Vercel protege las vistas previas: se probó cerrando la sesión del administrador. |
+| V-6 | ✅ | Campos vacíos y contraseña vacía: [formulario-errores.jpg](04-usuarios/capturas/formulario-errores.jpg). Correo repetido: [formulario-correo-repetido.jpg](04-usuarios/capturas/formulario-correo-repetido.jpg). No se creó nada. |
+| V-7 | ⚠️ Parcial | En la app se cambió la disponibilidad de Camila (sin tareas) y la lista la mostró: [editar-usuario.jpg](04-usuarios/capturas/editar-usuario.jpg). Con alguien con tareas se probó en la base de datos (prueba 44); que sus tareas no cambian sale del diseño: la disponibilidad solo se valida al asignar (`validar_responsable`). |
+| V-8 | ⚠️ Parcial | En la base de datos, Camila y Mateo quedaron `activo = false` y bloqueados en Auth. No se probó en el navegador volver a entrar con ellos. Ninguno había completado tareas; que el nombre se conserva lo cubre que el perfil no se borra (prueba 52). |
+| V-9 | ✅ | Ana (ejecutando una tarea): [eliminar-en-ejecucion.jpg](04-usuarios/capturas/eliminar-en-ejecucion.jpg). La fila propia no tiene «Eliminar» ([usuarios-lista.jpg](04-usuarios/capturas/usuarios-lista.jpg)) y la base de datos rechaza eliminarse a uno mismo (prueba 48). |
+| V-10 | ⏳ Pendiente | No se llamó a la función con la sesión de un miembro del staff. La base de datos rechaza que alguien del staff elimine usuarios aunque llegue al servidor (prueba 49), y la función revisa el perfil antes de hacer nada. |
+| V-11 | ✅ | Lista, confirmación ([eliminar-confirmacion.jpg](04-usuarios/capturas/eliminar-confirmacion.jpg)) y formularios coinciden con los wireframes en estructura, textos y estados. |
+
+Correcciones durante la verificación: los botones «Editar» y «Eliminar» quedaban uno encima del otro en la tabla, y el error de un campo seguía visible después de corregirlo. Ambos se corrigieron en esta rama.
+
+Revisión adversarial: pendiente.
 
 ## 8. Pendientes
 
