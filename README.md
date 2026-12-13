@@ -8,7 +8,7 @@ Proyecto final de Desarrollo Web 2 (USFQ) · **Integrante:** Pedro Apauki Guandi
 
 Versión conectada a **Supabase**: inicio de sesión real, datos guardados en la base de datos, permisos con RLS y actualización en tiempo real (el tablero ve el avance del staff sin recargar). Lo pendiente está en [`docs/deuda-tecnica.md`](docs/deuda-tecnica.md) y lo que pidió el cliente, con cómo se resolvió, en [`docs/cliente/demo-2-dic.md`](docs/cliente/demo-2-dic.md).
 
-**URL de acceso:** pendiente del despliegue.
+**URL de acceso:** <https://staff-interact2hack.vercel.app>
 
 ## Cómo correrlo
 
@@ -23,6 +23,14 @@ Requisitos: Node.js 22 o superior y un proyecto de Supabase.
    - opcional: carga `supabase/datos-demo.sql` para tener tareas de ejemplo, después de poner arriba los correos de tus usuarios de staff;
    - opcional: ejecuta `supabase/pruebas-rls.sql` (también con tus correos arriba). Revisa permisos dentro de una transacción que se deshace y cada fila debe salir «ok».
 4. `npm run dev` y abre `http://localhost:5173`.
+
+### Despliegue
+
+La app está publicada en **Vercel**, conectada a este repositorio: cada merge a `main` publica producción y cada pull request genera una vista previa.
+
+- En *Settings → Environment Variables* del proyecto van `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con el tipo **Config** (Vercel no deja guardar como *Secret* las variables con prefijo `VITE_`, porque se envían al navegador). Nunca la `service_role`.
+- Las variables se leen al construir: después de cambiarlas hay que volver a publicar.
+- No hace falta `vercel.json`: el enrutador usa el hash de la URL (`#/tareas`), así que no hay rutas que reescribir.
 
 Las credenciales de los usuarios de prueba (un administrador y un miembro del staff) se entregan por D2L; **no** están en este repositorio.
 
