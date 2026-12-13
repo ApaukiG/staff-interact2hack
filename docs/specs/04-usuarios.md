@@ -121,7 +121,9 @@ Verificado el 13 de diciembre en la vista previa de Vercel (`spec/04-usuarios`) 
 | V-10 | ⏳ Pendiente | No se llamó a la función con la sesión de un miembro del staff. La base de datos rechaza que alguien del staff elimine usuarios aunque llegue al servidor (prueba 52), y la función revisa el perfil antes de hacer nada. |
 | V-11 | ✅ | Lista, confirmación ([eliminar-confirmacion.jpg](04-usuarios/capturas/eliminar-confirmacion.jpg)) y formularios coinciden con los wireframes en estructura, textos y estados. |
 
-Correcciones durante la verificación: los botones «Editar» y «Eliminar» quedaban uno encima del otro en la tabla, y el error de un campo seguía visible después de corregirlo. Ambos se corrigieron en esta rama.
+Prueba final después de las correcciones (13 de diciembre, función `usuarios` versión 4): «Daniela Ruiz (prueba)» se creó como **administradora con 10:00–20:00** y quedó así en la base de datos; Daniela y «Vlentina Proaño» se eliminaron con el nuevo orden (bloquear y después desactivar) y quedaron bloqueadas y desactivadas, no borradas. El teléfono «654135642» ahora muestra su error (S-04-8).
+
+Correcciones durante la verificación: los botones «Editar» y «Eliminar» quedaban uno encima del otro en la tabla, y el error de un campo seguía visible después de corregirlo. Ambos se corrigieron en esta rama. Después, al probar: un correo con punto al final («…@gmail.com.») pasaba la validación y Supabase lo rechazaba con un error general (ahora se marca en el campo); y el teléfono aceptaba cualquier cosa (S-04-8).
 
 La migración 5 se aplicó y la función `usuarios` se volvió a publicar el 13 de diciembre; el asesor de seguridad sigue sin alertas nuevas.
 
