@@ -28,8 +28,8 @@ Al construirlos salieron decisiones que tomó Pedro y que hay que confirmar con 
 
 | # | Pregunta | Lo que se construyó mientras tanto | Dónde |
 | --- | --- | --- | --- |
-| S-01 | ¿Le sirve recibir las credenciales por WhatsApp hasta que exista el envío por correo? (P-18 dice «en correo… también se podría enviar por WhatsApp») | El administrador escribe una contraseña temporal y la app arma un mensaje listo para WhatsApp. El correo llega con la recuperación de contraseña (spec 06). | Specs 04 y 05 |
-| S-02 | Al eliminar a un usuario, ¿qué pasa con sus tareas? | Se le quita de las tareas que no han empezado (si se quedan sin nadie, pasan a «No asignada»). No se puede eliminar a quien está ejecutando una tarea. | Spec 04, S-04-5 |
-| S-03 | ¿El correo de un usuario se puede cambiar después de crearlo? | No: es su usuario para entrar. Si está mal, se elimina y se crea de nuevo. | Spec 04, S-04-3 |
-| S-04 | ¿Qué formato de teléfono se acepta? | Celular de Ecuador (09 y 8 dígitos más) o número con «+» y código de país, por si llega staff de otro país. | Spec 04, S-04-8 |
-| S-05 | ¿Está bien que un administrador no pueda eliminarse a sí mismo? (es A3-06) | El sistema lo impide. | Spec 04 |
+| SG-01 | ¿Le sirve recibir las credenciales por WhatsApp hasta que exista el envío por correo? (P-18 dice «en correo… también se podría enviar por WhatsApp») | El administrador escribe una contraseña temporal y la app arma un mensaje listo para WhatsApp. El correo llega con la recuperación de contraseña (spec 06). | Specs 04 y 05 |
+| SG-02 | Al eliminar a un usuario, ¿qué pasa con sus tareas? | Se le quita de las tareas que no han empezado (si se quedan sin nadie, pasan a «No asignada»). No se puede eliminar a quien está ejecutando una tarea. | Spec 04, S-04-5 |
+| SG-03 | ¿El correo de un usuario se puede cambiar después de crearlo? | No: es su usuario para entrar. Si está mal, se elimina y se crea de nuevo. | Spec 04, S-04-3 |
+| SG-04 | ¿Qué formato de teléfono se acepta? | Celular de Ecuador (09 y 8 dígitos más) o número con «+» y código de país, por si llega staff de otro país. | Spec 04, S-04-8 |
+| SG-05 | ¿Está bien que un administrador no pueda eliminarse a sí mismo? (es A3-06) | El sistema lo impide. | Spec 04 |
