@@ -1,4 +1,4 @@
-import { estadoDe, hora, minutosRestantes } from '../data/reglas'
+import { cuando, estadoDe, minutosRestantes, textoFaltan } from '../data/reglas'
 import type { Tarea } from '../data/tipos'
 import { Insignia, MarcaTiempo } from './Estado'
 import { Icono } from './Icono'
@@ -9,7 +9,7 @@ export function TarjetaTarea({ tarea, ahora }: { tarea: Tarea; ahora: number }) 
     <a className="tarjeta" href={`#/tarea/${tarea.id}`}>
       <div className="arriba">
         <Insignia estado={estadoDe(tarea, ahora)} />
-        <span className="hora">{hora(tarea.vence)}</span>
+        <span className="hora">{cuando(tarea.vence, ahora)}</span>
       </div>
       <h3>{tarea.titulo}</h3>
       <div className="abajo">
@@ -28,8 +28,8 @@ export function TarjetaSenal({ tarea, ahora }: { tarea: Tarea; ahora: number }) 
   const hechos = tarea.checklist.filter((p) => p.hecho).length
   const kicker =
     estado === 'ejecucion' ? 'Ahora · en ejecución'
-      : estado === 'vencida' ? 'Vencida · era a las ' + hora(tarea.vence)
-        : min < 60 ? `Ahora · faltan ${min} min` : `Siguiente · vence ${hora(tarea.vence)}`
+      : estado === 'vencida' ? `Vencida · venció ${cuando(tarea.vence, ahora)}`
+        : min < 60 ? `Ahora · ${textoFaltan(min).toLowerCase()}` : `Siguiente · vence ${cuando(tarea.vence, ahora)}`
   return (
     <a className="senal" href={`#/tarea/${tarea.id}`}>
       <p className="kicker">{kicker}</p>

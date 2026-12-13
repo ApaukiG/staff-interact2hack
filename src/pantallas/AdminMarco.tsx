@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { useTareas, usuarioPorId } from '../state/Tareas'
+import { usuarioPorId } from '../data/demo'
+import { useTareas } from '../state/contexto'
 
 /** Marco de escritorio del administrador (§6: contenedor de 1200 px). */
 export function AdminMarco({ children }: { children: ReactNode }) {

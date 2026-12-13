@@ -12,19 +12,23 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
 }) {
   const pista = useRef<HTMLDivElement>(null)
   const [avance, setAvance] = useState(0) // 0 a 1
+  const [recorrido, setRecorrido] = useState(0) // px que puede moverse la perilla
   const arrastrando = useRef(false)
   const temporizador = useRef<number | undefined>(undefined)
 
-  const recorrido = () => {
+  // Se mide en los manejadores (no en el render): ancho de la pista menos la perilla.
+  const medir = () => {
     const el = pista.current
-    return el ? el.clientWidth - el.clientHeight : 1
+    const r = el ? el.clientWidth - el.clientHeight : 0
+    setRecorrido(r)
+    return r
   }
 
   const mover = (e: PointerEvent<HTMLDivElement>) => {
     if (!arrastrando.current || !pista.current) return
     const caja = pista.current.getBoundingClientRect()
     const x = e.clientX - caja.left - caja.height / 2
-    setAvance(Math.min(1, Math.max(0, x / recorrido())))
+    setAvance(Math.min(1, Math.max(0, x / (recorrido || medir()))))
   }
 
   const soltar = () => {
@@ -37,6 +41,7 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
   const teclaAbajo = (e: KeyboardEvent) => {
     if (!habilitado || (e.key !== 'Enter' && e.key !== ' ') || temporizador.current) return
     e.preventDefault()
+    medir()
     setAvance(1)
     temporizador.current = window.setTimeout(alFinalizar, 1000)
   }
@@ -56,7 +61,7 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
         aria-disabled={!habilitado}
         aria-describedby={habilitado ? undefined : 'motivo-finalizar'}
         aria-label="Finalizar tarea"
-        onPointerDown={(e) => { if (habilitado) { arrastrando.current = true; e.currentTarget.setPointerCapture(e.pointerId) } }}
+        onPointerDown={(e) => { if (habilitado) { medir(); arrastrando.current = true; e.currentTarget.setPointerCapture(e.pointerId) } }}
         onPointerMove={mover}
         onPointerUp={soltar}
         onPointerCancel={soltar}
@@ -64,7 +69,7 @@ export function DeslizaFinalizar({ habilitado, motivo, alFinalizar }: {
         onKeyUp={teclaArriba}
         onBlur={teclaArriba}
       >
-        <span className="perilla" style={{ transform: `translateX(${avance * recorrido()}px)` }}>
+        <span className="perilla" style={{ transform: `translateX(${avance * recorrido}px)` }}>
           <Icono nombre="chevron" />
         </span>
         <span>{habilitado ? 'Desliza para finalizar' : 'Finalizar tarea'}</span>

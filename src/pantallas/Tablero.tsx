@@ -1,7 +1,8 @@
 import { Insignia, MarcaTiempo } from '../components/Estado'
 import { Icono } from '../components/Icono'
-import { estadoDe, GRUPOS, grupoDe, hora, porVencer } from '../data/reglas'
-import { useTareas, usuarioPorId } from '../state/Tareas'
+import { cuando, estadoDe, GRUPOS, grupoDe, porVencer } from '../data/reglas'
+import { usuarioPorId } from '../data/demo'
+import { useTareas } from '../state/contexto'
 import { AdminMarco } from './AdminMarco'
 import { Aviso } from '../components/Aviso'
 
@@ -17,7 +18,7 @@ export function Tablero() {
 
   return (
     <AdminMarco>
-      {proxima && <Aviso tipo="por-vencer">«{proxima.titulo}» vence a las {hora(proxima.vence)}.</Aviso>}
+      {proxima && <Aviso tipo="por-vencer">«{proxima.titulo}» vence a las {cuando(proxima.vence, ahora)}.</Aviso>}
       <div className="encabezado">
         <div>
           <p className="kicker">Interact2Hack · en vivo</p>
@@ -58,7 +59,7 @@ export function Tablero() {
                 const nombres = t.responsables.map((r) => usuarioPorId(r)?.nombre.split(' ')[0]).join(', ')
                 return (
                   <tr key={t.id} className={`f f-${g.id}`}>
-                    <td className="hora">{hora(t.vence)}</td>
+                    <td className="hora">{cuando(t.vence, ahora)}</td>
                     <td className="destacado-celda">{t.titulo}</td>
                     <td>{t.lugar}</td>
                     <td className={nombres ? '' : 'suave'}>

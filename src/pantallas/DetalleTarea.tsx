@@ -4,9 +4,10 @@ import { Contador } from '../components/Contador'
 import { DeslizaFinalizar } from '../components/DeslizaFinalizar'
 import { Insignia, MarcaTiempo } from '../components/Estado'
 import { Icono } from '../components/Icono'
-import { estadoDe, hora, visibleParaStaff } from '../data/reglas'
+import { cuando, estadoDe, visibleParaStaff } from '../data/reglas'
 import { ir } from '../state/ruta'
-import { useTareas, usuarioPorId } from '../state/Tareas'
+import { usuarioPorId } from '../data/demo'
+import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
 
 /** Ejecución de una tarea en el celular (E4). */
@@ -35,7 +36,7 @@ export function DetalleTarea({ id }: { id: string }) {
     return (
       <StaffMarco activa="historial">
         <Aviso tipo="exito">
-          Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre} a las {hora(tarea.completadaEn!)}.
+          Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre} · {cuando(tarea.completadaEn!, ahora)}.
         </Aviso>
         <h1 className="titulo-pantalla">{tarea.titulo}</h1>
         {tarea.observaciones && <p className="suave bloque">Observaciones: {tarea.observaciones}</p>}
@@ -58,7 +59,7 @@ export function DetalleTarea({ id }: { id: string }) {
         <MarcaTiempo tarea={tarea} ahora={ahora} />
       </div>
       <h1 className="titulo-pantalla">{tarea.titulo}</h1>
-      <p className="dato con-icono"><Icono nombre="lugar" clase="ic ic-chico" />{tarea.lugar} · vence {hora(tarea.vence)}</p>
+      <p className="dato con-icono"><Icono nombre="lugar" clase="ic ic-chico" />{tarea.lugar} · vence {cuando(tarea.vence, ahora)}</p>
 
       <Contador tarea={tarea} ahora={ahora} />
 
@@ -66,8 +67,11 @@ export function DetalleTarea({ id }: { id: string }) {
         <legend className="kicker">Checklist · {hechos} de {total}</legend>
         {tarea.checklist.map((p) => (
           <label key={p.id} className="paso">
-            <input type="checkbox" checked={p.hecho} onChange={() => marcarPaso(tarea.id, p.id)} />
-            <span>{p.texto}</span>
+            <span className="casilla">
+              <input type="checkbox" checked={p.hecho} onChange={() => marcarPaso(tarea.id, p.id)} />
+              <Icono nombre="check" clase="ic marca-check" />
+            </span>
+            <span className="texto-paso">{p.texto}</span>
           </label>
         ))}
       </fieldset>

@@ -25,6 +25,8 @@ export interface Tarea {
   responsables: string[]
   checklist: PasoChecklist[]
   urgente: boolean
+  /** Momento en que el staff marcó el primer paso (R6). Una vez iniciada, sigue en ejecución aunque se desmarquen pasos. */
+  iniciadaEn?: string
   observaciones?: string
   /** Id del usuario que la completó (R24). */
   completadaPor?: string

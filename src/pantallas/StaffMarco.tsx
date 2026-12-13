@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Aviso } from '../components/Aviso'
 import { Icono } from '../components/Icono'
-import { hora, porVencer, visibleParaStaff } from '../data/reglas'
-import { useTareas } from '../state/Tareas'
+import { cuando, porVencer, visibleParaStaff } from '../data/reglas'
+import { useTareas } from '../state/contexto'
 
 /** Marco del celular: aviso «por vencer» fijo arriba (R26) y navegación inferior (7.12). */
 export function StaffMarco({ activa, ocultarNav = false, children }: {
@@ -25,7 +25,7 @@ export function StaffMarco({ activa, ocultarNav = false, children }: {
     <div className="movil">
       {urgente && (
         <div className="aviso-fijo">
-          <Aviso tipo="por-vencer">«{urgente.titulo}» vence a las {hora(urgente.vence)}.</Aviso>
+          <Aviso tipo="por-vencer">«{urgente.titulo}» vence a las {cuando(urgente.vence, ahora)}.</Aviso>
         </div>
       )}
       <main className="movil-cuerpo">{children}</main>
