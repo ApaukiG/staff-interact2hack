@@ -1,7 +1,7 @@
 # 04 · Gestión de usuarios
 
-**Estado:** En revisión
-**Rama:** `spec/04-usuarios` · **PR:** pendiente
+**Estado:** Hecha
+**Rama:** `spec/04-usuarios` · **PR:** #8
 **Historias:** HU-04, HU-05 y HU-06 (`docs/backlog/E2-usuarios.md`)
 
 ## 1. Historia
@@ -37,7 +37,7 @@ HU-04 dice que el usuario nuevo «recibe sus credenciales por correo». El corre
 - **S-04-7.** El nombre tiene hasta 80 caracteres y el teléfono hasta 20 (revisión adversarial, hallazgo 7).
 - **S-04-8.** El teléfono es un celular de Ecuador (09 y 8 dígitos más) o un número con «+» y el código de país (8 a 15 dígitos), por si llega staff de otro país. Se ignoran espacios, guiones y paréntesis. Lo propuso Pedro al probar (13 de diciembre); queda como pregunta al cliente.
 
-Lo que **no** cubre esta spec: envío de credenciales por correo, recuperación y cambio de contraseña (DT-11, spec 05), disponibilidad por día (DT-06), reactivar usuarios y administradores con permisos distintos (A3-08).
+Lo que **no** cubre esta spec: envío de credenciales por correo, recuperación y cambio de contraseña (DT-11, spec 06), disponibilidad por día (DT-06), reactivar usuarios y administradores con permisos distintos (A3-08).
 
 ## 3. Criterios de aceptación
 
@@ -147,4 +147,4 @@ Revisión adversarial (otro agente, sin ver la construcción): `npm run build` y
 - **Pregunta al cliente:** ¿las credenciales tienen que llegar por correo? Hacerlo exige un servicio de correo propio (con dominio) en Supabase Auth. Mientras tanto, contraseña temporal entregada en persona (decisión del 13 de diciembre).
 - **Pregunta al cliente:** confirmar S-04-8 (formato del teléfono).
 - **Pregunta al cliente:** confirmar S-04-5 (qué pasa con las tareas de un usuario eliminado) y S-04-3 (el correo no se edita).
-- Cambio de contraseña del propio usuario y recuperación: spec 05 (DT-11). Es importante porque el usuario queda con la contraseña temporal.
+- Cambio de contraseña del propio usuario y recuperación: spec 06 (DT-11). Es importante porque el usuario queda con la contraseña temporal.

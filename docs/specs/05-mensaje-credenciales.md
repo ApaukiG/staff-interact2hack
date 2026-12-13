@@ -1,0 +1,94 @@
+# 05 · Mensaje con las credenciales para WhatsApp
+
+**Estado:** Borrador
+**Rama:** `spec/05-mensaje-credenciales` · **PR:** pendiente
+**Historias:** HU-04, criterio «recibe sus credenciales» (`docs/backlog/E2-usuarios.md`)
+
+## 1. Historia
+
+**Como** administrador, **quiero** que al crear un usuario la app me prepare un mensaje con su correo, su contraseña temporal y la dirección de la app, **para** enviárselo por WhatsApp sin escribirlo a mano ni equivocarme.
+
+## 2. Reglas que cubre
+
+| Regla | Qué dice | Cómo se cumple |
+| --- | --- | --- |
+| P-18 | «Las enviamos en correo con sus credenciales. También se podría enviar por WhatsApp.» | Al crear el usuario, la app muestra el mensaje listo con dos acciones: «Copiar mensaje» y «Abrir en WhatsApp». El envío por correo queda para cuando exista un servicio de correo propio (spec 06). |
+| P-07 | El administrador pone la contraseña inicial. | Se usa la contraseña temporal que escribió en el formulario (spec 04). |
+| R1 | Solo el administrador crea usuarios. | La pantalla solo aparece después de crear un usuario desde «Nuevo usuario». |
+
+### Decisión de Pedro (13 de diciembre)
+
+Entre enviar las credenciales por correo ahora (configurar un servicio de correo propio en Supabase) y preparar el mensaje para WhatsApp, se elige **WhatsApp**: es la alternativa que el mismo cliente dio en P-18 y no necesita configurar nada. El correo se hará junto con la recuperación de contraseña (spec 06), que también lo necesita.
+
+### Supuestos de esta spec
+
+- **S-05-1.** El mensaje se muestra una sola vez, justo después de crear el usuario. La contraseña no se guarda en ningún lado de la app: si el administrador sale de la pantalla, ya no puede volver a verla.
+- **S-05-2.** «Abrir en WhatsApp» abre el chat con el número del usuario (`https://wa.me/<número>?text=<mensaje>`). Un celular de Ecuador (09…) se convierte a formato internacional (593 9…); un número con «+» se usa tal cual, sin el «+».
+- **S-05-3.** La dirección del mensaje es la de la app que está usando el administrador (en producción, `https://staff-interact2hack.vercel.app`).
+
+Lo que **no** cubre esta spec: envío por correo y recuperación o cambio de contraseña (spec 06, DT-11), volver a enviar las credenciales de un usuario ya creado.
+
+## 3. Criterios de aceptación
+
+- [ ] **DADO** el formulario de nuevo usuario lleno, **CUANDO** el administrador pulsa «Crear usuario» y se crea bien, **ENTONCES** ve la pantalla «Envía sus datos» con el mensaje listo, en lugar de volver directo a la lista.
+- [ ] **DADO** esa pantalla, **CUANDO** pulsa «Copiar mensaje», **ENTONCES** el mensaje queda en el portapapeles y ve «Mensaje copiado.».
+- [ ] **DADO** que el navegador no deja copiar, **CUANDO** pulsa «Copiar mensaje», **ENTONCES** ve «No se pudo copiar. Selecciona el mensaje y cópialo a mano.» y el mensaje sigue a la vista.
+- [ ] **DADO** esa pantalla, **CUANDO** pulsa «Abrir en WhatsApp», **ENTONCES** se abre en otra pestaña el chat de WhatsApp con el número del usuario y el mensaje ya escrito.
+- [ ] **DADO** esa pantalla, **CUANDO** pulsa «Ir a usuarios», **ENTONCES** vuelve a la lista con el aviso «Se creó a …».
+- [ ] **DADO** que el administrador sale de la pantalla, **CUANDO** vuelve a la lista o al formulario, **ENTONCES** la contraseña ya no aparece en ningún lado (S-05-1).
+
+## 4. Pantallas
+
+| Pantalla | Ruta | Wireframe |
+| --- | --- | --- |
+| Envía sus datos (después de crear) | `#/admin/usuarios/nuevo` (mismo formulario, otro estado) | [mensaje-credenciales.png](05-mensaje-credenciales/wireframes/mensaje-credenciales.png) |
+
+- **Encabezado:** kicker «Usuario creado», título «Envía sus datos».
+- **Aviso de éxito:** «Se creó a Nombre. Envíale sus datos por WhatsApp o en persona.».
+- **Mensaje:** bloque de solo lectura con el texto, respetando saltos de línea:
+
+  > Hola, Camila. Ya tienes tu cuenta del staff del Interact2Hack.
+  > Entra en: https://staff-interact2hack.vercel.app
+  > Correo: candrade@estud.usfq.edu.ec
+  > Contraseña temporal: Sol-Cotacachi-24
+  > No compartas tu contraseña con nadie.
+
+  El saludo usa el primer nombre. La contraseña se ve completa en pantalla (el administrador acaba de escribirla).
+- **Acciones:** «Copiar mensaje» (primario), «Abrir en WhatsApp» (secundario, enlace que abre otra pestaña, con el texto «se abre en otra pestaña» para lectores de pantalla) e «Ir a usuarios» (secundario).
+- **Nota:** «La contraseña no se guarda en la app: cuando salgas de esta pantalla ya no podrás verla.»
+
+Componentes del DESIGN.md §7: Botón (§7.1), Aviso (§7.10) y el bloque de solo lectura de «Observaciones del organizador» (§7.11) como base del mensaje. Tokens nuevos: ninguno.
+
+## 5. Archivos
+
+| Archivo | Cambio | Para qué |
+| --- | --- | --- |
+| `src/data/reglas.ts` | Modificado | `mensajeCredenciales()` y `enlaceWhatsApp()` (S-05-2, S-05-3), funciones puras. |
+| `src/pantallas/FormUsuario.tsx` | Modificado | Después de crear, muestra el estado «Envía sus datos» en lugar de volver a la lista. |
+| `src/pantallas/MensajeCredenciales.tsx` | Nuevo | La pantalla «Envía sus datos». |
+| `src/styles/componentes.css` | Modificado | Estilo del bloque del mensaje, con tokens. |
+| `docs/specs/05-mensaje-credenciales/` | Nuevo | Wireframe y capturas. |
+| `docs/prd/PRD.md`, `docs/backlog/`, specs 03 y 04, `src/pantallas/Cuenta.tsx` | Modificado | La recuperación de contraseña pasa a ser la spec 06; E2 dice cómo se entregan las credenciales. |
+
+## 6. Verificación
+
+| # | Cómo se verifica | Resultado esperado |
+| --- | --- | --- |
+| V-1 | `npm run build` | Sin errores |
+| V-2 | `npm run lint` | Sin errores |
+| V-3 | Crear un usuario de prueba en la vista previa | Aparece «Envía sus datos» con el mensaje correcto |
+| V-4 | «Copiar mensaje» y pegarlo | El texto pegado es el mensaje completo |
+| V-5 | «Abrir en WhatsApp» con un celular 09… y con un número con «+» | Abre `wa.me` con el número en formato internacional y el texto |
+| V-6 | «Ir a usuarios» y volver atrás | La contraseña ya no aparece |
+| V-7 | Captura comparada con el wireframe | Coinciden en estructura y textos |
+
+No toca la base de datos ni la función `usuarios`: no hace falta el asesor de seguridad ni `pruebas-rls.sql`.
+
+## 7. Resultados
+
+_Se completa al terminar la implementación._
+
+## 8. Pendientes
+
+- Envío de credenciales por correo: spec 06, junto con la recuperación de contraseña (necesita un servicio de correo propio en Supabase Auth).
+- **Pregunta al cliente:** ¿le sirve recibir las credenciales por WhatsApp mientras tanto?
