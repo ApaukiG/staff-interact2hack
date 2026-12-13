@@ -1,6 +1,6 @@
 # 06 · Recuperar y cambiar la contraseña
 
-**Estado:** Borrador
+**Estado:** En revisión
 **Rama:** `spec/06-contrasenas` · **PR:** pendiente
 **Historias:** HU-02 y HU-03 (`docs/backlog/E1-acceso.md`)
 
@@ -60,6 +60,7 @@ Lo que **no** cubre esta spec: credenciales por correo al crear un usuario (sigu
 - **¿Olvidaste tu contraseña?:** kicker «Staff · Interact2Hack», título «Recupera tu contraseña», campo «Correo de la universidad», botón primario «Enviar enlace» y enlace «Volver a entrar». Al enviar, el mensaje de S-06-2 en un Aviso de información.
 - **Crea tu contraseña:** título «Crea tu contraseña», campos «Contraseña nueva» y «Repite la contraseña nueva», nota «Al menos 8 caracteres.» y botón primario «Guardar contraseña». En el primer ingreso, además: «Por seguridad, cambia la contraseña temporal que te entregaron.» y «Cerrar sesión» como salida.
 - **Cambiar contraseña:** título «Cambiar contraseña», campos «Contraseña actual», «Contraseña nueva» y «Repite la contraseña nueva», botón primario «Guardar contraseña» y «Cancelar». Para el staff va dentro del marco del celular; para el administrador, dentro del marco de escritorio.
+- **Formulario de nuevo usuario (spec 04 y 05):** la nota bajo «Contraseña temporal» pasa a decir «Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. La primera vez que entre tendrá que cambiarla.».
 - **Accesos:** en «Tu perfil» del staff, el botón «Cambiar contraseña» deja de estar deshabilitado. En la barra del administrador, junto a su nombre, el enlace «Cambiar contraseña».
 - Todos los campos de contraseña con `type="password"`, `autocomplete` correcto (`current-password` / `new-password`) y errores debajo del campo con `role="alert"`.
 
@@ -96,7 +97,24 @@ Componentes del DESIGN.md §7: Botón (§7.1), Campo de formulario (§7.2), Avis
 
 ## 7. Resultados
 
-_Se completa al terminar la implementación._
+Verificado el 13 de diciembre en la vista previa de Vercel (`spec/06-contrasenas`) contra Supabase real, con el correo configurado (Gmail de Pedro como SMTP). Usuario de prueba: «Lucía Mora (prueba)», creado desde la app y eliminado al terminar (desactivado y bloqueado, R23). La migración `20261213000006_clave_temporal.sql` y la función `usuarios` (versión 5) ya están aplicadas.
+
+| # | Resultado | Evidencia |
+| --- | --- | --- |
+| V-1 | ✅ | `npm run build` sin errores |
+| V-2 | ✅ | `npm run lint` sin errores ni avisos |
+| V-3 | ✅ con nota | Una alerta nueva del mismo tipo que las de la spec 03: `clave_cambiada()` la puede llamar cualquier usuario con sesión. Es a propósito: cada usuario quita **su propia** marca y la función no recibe parámetros. |
+| V-4 | ✅ | 63 pruebas: las 5 nuevas de la spec 06 dan «ok» (nadie quita la marca escribiendo directo, `clave_cambiada()` solo quita la propia, sin sesión no se llama). En esa corrida solo se mostraron las filas 50 a 63; las 1 a 49 son las mismas que pasaron en la spec 04 y no cambiaron. |
+| V-5 | ✅ | Lucía pidió el enlace, le llegó el correo en español a la bandeja de entrada en menos de un minuto ([correo-recuperacion.png](06-contrasenas/capturas/correo-recuperacion.png)), lo abrió, creó la contraseña y llegó a «Mis tareas». Los registros de Supabase muestran el enlace usado (12:28:15) y la contraseña cambiada (12:28:51). |
+| V-6 | ⚠️ Parcial | Con `+noexiste` la pantalla mostró el mismo mensaje ([recuperar-enviado.png](06-contrasenas/capturas/recuperar-enviado.png) es el del correo real). No se confirmó en el Gmail que no llegara nada. |
+| V-7 | ✅ | El enlace ya usado lleva a «El enlace ya no sirve. Pide uno nuevo.»: [enlace-vencido.png](06-contrasenas/capturas/enlace-vencido.png) |
+| V-8 | ✅ | Actual incorrecta ([cambiar-actual-incorrecta.png](06-contrasenas/capturas/cambiar-actual-incorrecta.png)), igual a la actual ([cambiar-igual-a-la-actual.png](06-contrasenas/capturas/cambiar-igual-a-la-actual.png)) y cambio correcto ([cambiar-listo.png](06-contrasenas/capturas/cambiar-listo.png)). «No coinciden» se probó en el primer ingreso ([no-coinciden.png](06-contrasenas/capturas/no-coinciden.png)). La contraseña corta no se probó en el navegador (la valida `validarClaveNueva()`). |
+| V-9 | ✅ | Lucía entró con la temporal y vio «Crea tu contraseña» antes que nada ([primer-ingreso.png](06-contrasenas/capturas/primer-ingreso.png)); después llegó a «Mis tareas» ([primer-ingreso-listo.png](06-contrasenas/capturas/primer-ingreso-listo.png)) y no se la volvió a pedir. |
+| V-10 | ✅ | Las capturas coinciden con el wireframe. |
+
+No se probó: que el primer ingreso rechace la **misma** contraseña temporal (depende de Supabase, que devuelve `same_password`; la app lo muestra en el campo).
+
+Revisión adversarial: pendiente.
 
 ## 8. Pendientes
 

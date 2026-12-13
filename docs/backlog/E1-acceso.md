@@ -15,7 +15,7 @@ Reglas: R1, R2, R3 · Estado: En spec · Spec: [03-supabase](../specs/03-supabas
 
 **Como** usuario que olvidó su contraseña, **quiero** recibir un enlace por correo, **para** volver a entrar sin pedirle ayuda al organizador.
 
-Reglas: E1 · Estado: Pendiente
+Reglas: E1 · Estado: En spec ([06](../specs/06-contrasenas.md))
 
 - **DADO** un correo registrado, **CUANDO** pide recuperar la contraseña, **ENTONCES** recibe un correo con un enlace para crear una nueva.
 - **DADO** cualquier correo, **CUANDO** pide recuperar la contraseña, **ENTONCES** ve el mismo mensaje de confirmación, exista o no la cuenta.
@@ -24,7 +24,7 @@ Reglas: E1 · Estado: Pendiente
 
 **Como** usuario, **quiero** cambiar mi contraseña desde mi cuenta, **para** reemplazar la que me enviaron por correo.
 
-Reglas: E1, P-37 · Estado: Pendiente
+Reglas: E1, P-37 · Estado: En spec ([06](../specs/06-contrasenas.md))
 
 - **DADO** un usuario con sesión iniciada, **CUANDO** escribe una contraseña nueva válida dos veces y guarda, **ENTONCES** la contraseña cambia y ve un aviso de éxito.
 - **DADO** que las dos contraseñas no coinciden, **CUANDO** guarda, **ENTONCES** ve el error debajo del campo y no cambia nada.

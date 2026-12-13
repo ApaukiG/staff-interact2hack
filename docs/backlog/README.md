@@ -18,8 +18,8 @@ Historias de usuario por épica del PRD (`docs/prd/PRD.md` §7). Cada historia c
 | Historia | Título | Épica | Estado | Spec |
 | --- | --- | --- | --- | --- |
 | HU-01 | Iniciar sesión | E1 | En spec | [03](../specs/03-supabase.md) |
-| HU-02 | Recuperar la contraseña | E1 | Pendiente | — |
-| HU-03 | Cambiar la contraseña | E1 | Pendiente | — |
+| HU-02 | Recuperar la contraseña | E1 | En spec | [06](../specs/06-contrasenas.md) |
+| HU-03 | Cambiar la contraseña | E1 | En spec | [06](../specs/06-contrasenas.md) |
 | HU-04 | Ver y crear usuarios | E2 | En spec | [04](../specs/04-usuarios.md) |
 | HU-05 | Editar un usuario | E2 | En spec | [04](../specs/04-usuarios.md) |
 | HU-06 | Eliminar un usuario | E2 | En spec | [04](../specs/04-usuarios.md) |
