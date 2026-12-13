@@ -30,9 +30,9 @@ Reglas: R7, R16, R21 · Estado: Prototipo
 - **DADO** una tarea pendiente, no asignada o vencida, **CUANDO** la elimina y confirma, **ENTONCES** deja de verse en el tablero y en el celular, pero queda en el registro.
 - **DADO** una tarea en ejecución o completada, **CUANDO** intenta eliminarla, **ENTONCES** no hay opción de eliminar.
 
-## HU-10 · Observaciones del administrador al crear la tarea
+## HU-10 · Observaciones del administrador al crear o editar la tarea
 
-**Como** administrador, **quiero** escribir observaciones al crear una tarea, **para** darle al staff indicaciones que no son pasos del checklist.
+**Como** administrador, **quiero** escribir observaciones al crear o editar una tarea, **para** darle al staff indicaciones que no son pasos del checklist.
 
 Reglas: R30, C-02 · Estado: En spec · Spec: [01-observaciones-admin](../specs/01-observaciones-admin.md)
 

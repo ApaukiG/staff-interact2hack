@@ -178,7 +178,8 @@ Variantes del producto:
 - **Urgente:** casilla «Esta tarea es urgente (abierta a todo el staff)» (R18).
 - **Pasos del checklist:** lista editable con «Agregar paso».
 - **Observaciones:** área de texto opcional, al final de la ejecución de una tarea (P-04).
-- **Observaciones del organizador:** área de texto opcional «Observaciones para el staff (opcional)» en el formulario de tarea, después de los pasos del checklist (R30, C-02). En el celular del staff se muestran entre el contador y el checklist como bloque sobre `--color-superficie`, con barra izquierda de `--borde-estado` en `--color-borde-control`, título «Observaciones del organizador» en `--texto-kicker` y el texto en `--texto-base`. No es un Aviso (§7.10): no es una alerta. Si la tarea no tiene, el bloque no aparece.
+- **Observaciones del organizador:** área de texto opcional «Observaciones para el staff (opcional)» en el formulario de tarea, después de los pasos del checklist (R30, C-02). Cómo las ve el staff: §7.16.
+- **Observaciones del staff:** en la ejecución se rotulan «Tus observaciones (opcional)», para no confundirlas con las del organizador.
 
 ### 7.3 Insignia de estado
 
@@ -254,6 +255,10 @@ Tabla con `caption` «Tablero de tareas, ordenado por prioridad» (A-14). Column
 | Vacío | Texto que explica qué falta: «No tienes tareas asignadas. Cuando un organizador te asigne una, aparecerá aquí.» |
 | Sin conexión | Aviso de error fijo arriba y «Desliza para finalizar» deshabilitado con el motivo (R20, R29). |
 | Error | Aviso de error con la acción «Reintentar». |
+
+### 7.16 Observaciones del organizador (lectura)
+
+Bloque de solo lectura en el detalle de la tarea del celular, entre el contador y el checklist, y en la vista de tarea completada (R30, C-02). Fondo `--color-superficie`, barra izquierda de `--borde-estado` en `--color-borde-control`, título «Observaciones del organizador» en `--texto-kicker` y texto en `--texto-base`, respetando los saltos de línea. No es un Aviso (§7.10) porque no es una alerta: no lleva icono ni rol `status`. Si la tarea no tiene observaciones, el bloque no aparece.
 
 ## 8. Accesibilidad
 
