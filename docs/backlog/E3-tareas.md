@@ -34,11 +34,11 @@ Reglas: R7, R16, R21 · Estado: Prototipo
 
 **Como** administrador, **quiero** escribir observaciones al crear una tarea, **para** darle al staff indicaciones que no son pasos del checklist.
 
-Reglas: C-02 (nuevo: el PRD se actualiza en la spec) · Estado: Pendiente
+Reglas: R30, C-02 · Estado: En spec · Spec: [01-observaciones-admin](../specs/01-observaciones-admin.md)
 
 - **DADO** el formulario de tarea, **CUANDO** el administrador escribe observaciones y guarda, **ENTONCES** se guardan con la tarea.
 - **DADO** una tarea con observaciones del administrador, **CUANDO** el staff la abre en su celular, **ENTONCES** las ve antes del checklist.
-- **DADO** el formulario sin observaciones, **CUANDO** guarda, **ENTONCES** la tarea se guarda igual: el campo es opcional. `[SUPUESTO: el cliente no dijo si es obligatorio]`
+- **DADO** el formulario sin observaciones, **CUANDO** guarda, **ENTONCES** la tarea se guarda igual: el campo es opcional (R30).
 
 ## HU-11 · Gestionar los lugares
 

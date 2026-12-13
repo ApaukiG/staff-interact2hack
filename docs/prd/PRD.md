@@ -24,7 +24,7 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 **Must**
 - Inicio de sesión con usuarios creados por el administrador (sin registro abierto).
 - Gestión de usuarios: ver, crear, editar y eliminar usuarios con nombre, correo de la universidad, teléfono, perfil y disponibilidad.
-- Gestión de tareas: título, fecha y hora de vencimiento, lugar, checklist y responsables.
+- Gestión de tareas: título, fecha y hora de vencimiento, lugar, checklist, responsables y observaciones opcionales para el staff.
 - Lista de lugares precargada y editable.
 - Ejecución de tareas por el staff con checklist obligatorio, campo opcional de observaciones y doble confirmación.
 - Estados de tarea y tablero ordenado por prioridad.
@@ -86,12 +86,13 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 - **R27.** El administrador ve todas las tareas.
 - **R28.** Una tarea urgente se cierra cuando el primer miembro del staff la completa.
 - **R29.** Sin conexión, el sistema no permite guardar cambios.
+- **R30.** Al crear o editar una tarea, el administrador puede escribir observaciones para el staff; el campo es opcional.
 
 ## 7. Épicas
 
 - **E1 · Acceso y cuentas (Must).** Inicio de sesión, recuperación de contraseña por correo y cambio de contraseña desde el perfil.
 - **E2 · Administración de usuarios (Must).** Ver, crear, editar y eliminar usuarios con perfil y disponibilidad, y enviar credenciales por correo.
-- **E3 · Gestión de tareas (Must).** Crear, editar y reasignar tareas con lugar, checklist, vencimiento y responsables; marcar como urgentes.
+- **E3 · Gestión de tareas (Must).** Crear, editar y reasignar tareas con lugar, checklist, vencimiento, responsables y observaciones para el staff; marcar como urgentes.
 - **E4 · Ejecución de tareas en el celular (Must).** Ver tareas asignadas y su estado, ver el detalle completo, ejecutar el checklist, escribir observaciones opcionales, ver el contador y finalizar con doble confirmación.
 - **E5 · Tablero del administrador (Must).** Vista única del estado de todas las tareas, ordenada por prioridad, con avisos de vencimiento.
 - **E6 · Historial y registro (Should).** Historial del staff, pestaña de completadas y bitácora.
@@ -143,3 +144,4 @@ Durante el Interact2Hack, los organizadores coordinan al staff de estudiantes po
 | R27 | P-25 |
 | R28 | P-21 |
 | R29 | P-39 |
+| R30 | C-02 (presentación del 2 de diciembre, `docs/cliente/demo-2-dic.md`) |

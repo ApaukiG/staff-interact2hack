@@ -178,6 +178,7 @@ Variantes del producto:
 - **Urgente:** casilla «Esta tarea es urgente (abierta a todo el staff)» (R18).
 - **Pasos del checklist:** lista editable con «Agregar paso».
 - **Observaciones:** área de texto opcional, al final de la ejecución de una tarea (P-04).
+- **Observaciones del organizador:** área de texto opcional «Observaciones para el staff (opcional)» en el formulario de tarea, después de los pasos del checklist (R30, C-02). En el celular del staff se muestran entre el contador y el checklist como bloque sobre `--color-superficie`, con barra izquierda de `--borde-estado` en `--color-borde-control`, título «Observaciones del organizador» en `--texto-kicker` y el texto en `--texto-base`. No es un Aviso (§7.10): no es una alerta. Si la tarea no tiene, el bloque no aparece.
 
 ### 7.3 Insignia de estado
 

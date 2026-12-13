@@ -9,7 +9,7 @@ Una spec por funcionalidad, en `docs/specs/NN-slug.md`, con su rama `spec/NN-slu
 
 | Spec | Historias | Estado | PR |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| [01 · Observaciones del organizador](01-observaciones-admin.md) | HU-10 | En curso | — |
 
 ## Plantilla
 
