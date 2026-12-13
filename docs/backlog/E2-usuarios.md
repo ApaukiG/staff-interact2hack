@@ -9,7 +9,7 @@ Pedido del cliente el 2 de diciembre: C-01.
 Reglas: R1, R2, C-01 · Estado: En spec ([04](../specs/04-usuarios.md))
 
 - **DADO** un administrador, **CUANDO** abre «Usuarios», **ENTONCES** ve a todos los usuarios activos con nombre, correo, teléfono, perfil y disponibilidad.
-- **DADO** el formulario de usuario lleno con datos válidos, **CUANDO** guarda, **ENTONCES** el usuario aparece en la lista y recibe sus credenciales por correo.
+- **DADO** el formulario de usuario lleno con datos válidos, **CUANDO** guarda, **ENTONCES** el usuario aparece en la lista y el administrador tiene un mensaje listo con sus credenciales para enviarlo por WhatsApp (P-18, spec 05); el envío por correo queda para la spec 06.
 - **DADO** un correo que ya existe, **CUANDO** intenta guardar, **ENTONCES** ve «Ya existe un usuario con ese correo» y no se crea otro.
 - **DADO** un campo obligatorio vacío, **CUANDO** intenta guardar, **ENTONCES** ve el error debajo de ese campo.
 

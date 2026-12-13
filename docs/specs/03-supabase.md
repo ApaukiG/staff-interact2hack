@@ -24,7 +24,7 @@ Hoy los datos viven en memoria y se pierden al recargar (DT-01), cualquiera entr
 | R30, R31 | Observaciones del organizador; lugares editables y sin repetir. | Columna `observaciones_admin`; índice único sobre el nombre normalizado del lugar (salda DT-13). |
 | AGENTS §5.6 | `.env.local` fuera del repo; solo la clave pública; RLS en la base de datos. | `.env.local` ignorado por git, `.env.example` sin valores, RLS en todas las tablas. |
 
-Lo que **no** cubre esta spec: gestión de usuarios desde la app (spec 04), recuperación y cambio de contraseña (spec 05), bloqueo «En edición» (R17) y aviso sin conexión (R20, R29). Ver §8.
+Lo que **no** cubre esta spec: gestión de usuarios desde la app (spec 04), recuperación y cambio de contraseña (spec 06), bloqueo «En edición» (R17) y aviso sin conexión (R20, R29). Ver §8.
 
 ## 3. Criterios de aceptación
 
@@ -134,6 +134,6 @@ Un agente distinto revisó el diff contra esta spec, el PRD y el DESIGN.md con f
 ## 8. Pendientes
 
 - Gestión de usuarios desde la app (C-01, HU-04 a HU-06): spec 04. Mientras tanto, los usuarios se crean en el panel de Supabase.
-- Recuperar y cambiar la contraseña (HU-02, HU-03): spec 05.
+- Recuperar y cambiar la contraseña (HU-02, HU-03): spec 06.
 - Bloqueo «En edición» entre administradores (R17, HU-17).
 - Aviso y bloqueo sin conexión (R20, R29).

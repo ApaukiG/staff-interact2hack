@@ -148,7 +148,9 @@ export const LARGO_MAXIMO_TELEFONO = 20
  * para staff que venga de otro país. Espacios, guiones y paréntesis se ignoran. Mismo patrón en la función de servidor.
  */
 export const PATRON_TELEFONO = /^(09\d{8}|\+\d{8,15})$/
-export const telefonoValido = (t: string) => PATRON_TELEFONO.test(t.replace(/[\s\-()]/g, ''))
+/** Quita espacios, guiones y paréntesis del teléfono (S-04-8). */
+export const limpiarTelefono = (t: string) => t.replace(/[\s\-()]/g, '')
+export const telefonoValido = (t: string) => PATRON_TELEFONO.test(limpiarTelefono(t))
 export const ERROR_TELEFONO = 'Escribe un celular que empiece con 09 (10 dígitos) o un número con + y el código de país.'
 
 // Dominio con partes separadas por un solo punto y sin punto al final («gmail.com.» no vale).
@@ -174,6 +176,8 @@ export function validarUsuario(d: DatosUsuario, usuarios: Usuario[], nuevo: bool
   if (d.perfil !== 'admin' && d.perfil !== 'staff') e.perfil = 'Elige un perfil.' // R2
   if (d.hasta <= d.desde) e.disponibilidad = 'La hora final tiene que ser después de la inicial.'
   if (nuevo && (d.clave ?? '').length < LARGO_MINIMO_CLAVE) e.clave = `La contraseña temporal necesita al menos ${LARGO_MINIMO_CLAVE} caracteres.`
+  // S-05-4: WhatsApp convierte *texto*, _texto_, ~texto~ y `texto` en formato y borra esos signos.
+  else if (nuevo && /^[*_~`]|[*_~`]$/.test(d.clave ?? '')) e.clave = 'La contraseña no puede empezar ni terminar con *, _, ~ o `, porque WhatsApp le cambia el formato.'
   return e
 }
 
@@ -193,3 +197,30 @@ export function motivoParaNoEliminar(u: Usuario, miId: string | undefined, tarea
 export const HORAS_DESDE = Array.from({ length: 24 }, (_, h) => h)
 export const HORAS_HASTA = Array.from({ length: 24 }, (_, h) => h + 1)
 export const textoHora = (h: number) => `${dos(h)}:00`
+
+// ─── Spec 05 · Mensaje con las credenciales (P-18)
+
+/** P-18: texto que el administrador envía al usuario nuevo. S-05-3: `url` es la dirección de la app en uso. */
+export function mensajeCredenciales(d: { nombre: string; correo: string; clave: string; url: string }): string {
+  const primerNombre = d.nombre.trim().split(/\s+/)[0]
+  return [
+    `Hola, ${primerNombre}. Ya tienes tu cuenta del staff del Interact2Hack.`,
+    `Ingresa a: ${d.url}`,
+    `Correo: ${d.correo.trim().toLowerCase()}`,
+    `Contraseña temporal: ${d.clave}`,
+    'No compartas tu contraseña con nadie.',
+  ].join('\n')
+}
+
+/**
+ * S-05-2: enlace de WhatsApp al número del usuario con el mensaje escrito. Un celular de Ecuador (09…)
+ * pasa a 593 9…; un número con «+» va sin el «+», y «+593 0…» sin el 0 de marcación nacional.
+ * Si el número no cumple S-04-8, undefined.
+ * S-05-6 (riesgo aceptado): el mensaje, con la contraseña, va en la dirección del enlace y queda en el historial del navegador.
+ */
+export function enlaceWhatsApp(telefono: string, texto: string): string | undefined {
+  const t = limpiarTelefono(telefono)
+  if (!PATRON_TELEFONO.test(t)) return undefined
+  const numero = t.startsWith('09') ? `593${t.slice(1)}` : t.slice(1).replace(/^5930/, '593')
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+}

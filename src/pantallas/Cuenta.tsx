@@ -3,7 +3,7 @@ import { ir } from '../state/ruta'
 import { useTareas } from '../state/contexto'
 import { StaffMarco } from './StaffMarco'
 
-/** Cuenta del staff: sus datos y cerrar sesión (P-37). Cambiar la contraseña llega en la spec 05. */
+/** Cuenta del staff: sus datos y cerrar sesión (P-37). Cambiar la contraseña llega en la spec 06. */
 export function Cuenta() {
   const { usuario, cerrarSesion } = useTareas()
   if (!usuario) return null
