@@ -12,12 +12,12 @@ insert into _c values
   ('staff2', 'correo-de-luis@ejemplo.com');
 
 create temporary table resultados (n serial, prueba text, esperado text, obtenido text) on commit drop;
-grant all on resultados to authenticated, anon;
-grant usage on sequence resultados_n_seq to authenticated, anon;
+grant all on resultados to authenticated, anon, service_role;
+grant usage on sequence resultados_n_seq to authenticated, anon, service_role;
 -- Ids reales leídos antes de cambiar de rol, para probar accesos directos por id.
 create temporary table _t on commit drop as select id, titulo, urgente from public.tareas where not eliminada;
 create temporary table _u on commit drop as select p.id, c.rol from public.perfiles p join _c c on c.correo = p.correo;
-grant select on _t, _u, _c to authenticated, anon;
+grant select on _t, _u, _c to authenticated, anon, service_role;
 
 create function pg_temp.como(rol text) returns void language plpgsql as $$
 begin
