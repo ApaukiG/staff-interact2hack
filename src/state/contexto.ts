@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { CampoUsuario, DatosUsuario } from '../data/reglas'
+import type { CampoClave, CampoUsuario, DatosUsuario } from '../data/reglas'
 import type { Lugar, Tarea, Usuario } from '../data/tipos'
 
 /** Datos de una tarea que envía el formulario del administrador (guardar_tarea en la base de datos). */
@@ -49,6 +49,22 @@ export interface Contexto {
   editarUsuario: (id: string, datos: DatosUsuario) => Promise<string | undefined>
   /** Spec 04 · HU-06. Devuelve el mensaje de error, si lo hay. */
   eliminarUsuario: (id: string) => Promise<{ error?: string }>
+  /** Spec 06: llegó por el enlace del correo para crear una contraseña nueva. */
+  recuperando: boolean
+  /** Spec 06 · HU-02. Devuelve el mensaje de error de conexión, si lo hay (S-06-2: nunca dice si el correo existe). */
+  pedirRecuperacion: (correo: string) => Promise<string | undefined>
+  /** Spec 06: contraseña nueva por el enlace del correo o en el primer ingreso (S-06-4). */
+  guardarClaveNueva: (nueva: string, yaCambiada?: boolean) => Promise<ResultadoClave>
+  /** Spec 06 · HU-03: con la sesión iniciada, pidiendo la actual (S-06-3). */
+  cambiarClave: (actual: string, nueva: string) => Promise<ResultadoClave>
+}
+
+/** Error de un campo de contraseña o error general. Vacío si salió bien. */
+export interface ResultadoClave {
+  campo?: CampoClave
+  error?: string
+  /** La contraseña ya cambió en Supabase Auth pero falta quitar la marca: el reintento solo hace ese paso. */
+  claveCambiada?: boolean
 }
 
 export const Ctx = createContext<Contexto | null>(null)

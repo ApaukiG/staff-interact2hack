@@ -198,6 +198,21 @@ export const HORAS_DESDE = Array.from({ length: 24 }, (_, h) => h)
 export const HORAS_HASTA = Array.from({ length: 24 }, (_, h) => h + 1)
 export const textoHora = (h: number) => `${dos(h)}:00`
 
+// ─── Spec 06 · Contraseñas
+
+export type CampoClave = 'actual' | 'nueva' | 'repetida'
+
+/** S-06-5: al menos 8 caracteres (S-04-2), escrita igual dos veces y, si se pide la actual, distinta de ella. */
+export function validarClaveNueva(d: { actual?: string; nueva: string; repetida: string }, pideActual: boolean): Partial<Record<CampoClave, string>> {
+  const e: Partial<Record<CampoClave, string>> = {}
+  if (pideActual && !d.actual) e.actual = 'Escribe tu contraseña actual.' // S-06-3
+  if (d.nueva.length < LARGO_MINIMO_CLAVE) e.nueva = `La contraseña nueva necesita al menos ${LARGO_MINIMO_CLAVE} caracteres.`
+  else if (!d.nueva.trim()) e.nueva = 'La contraseña no puede ser solo espacios.'
+  else if (pideActual && d.nueva === d.actual) e.nueva = 'La contraseña nueva tiene que ser distinta de la actual.'
+  if (!e.nueva && d.repetida !== d.nueva) e.repetida = 'Las contraseñas no coinciden.'
+  return e
+}
+
 // ─── Spec 05 · Mensaje con las credenciales (P-18)
 
 /** P-18: texto que el administrador envía al usuario nuevo. S-05-3: `url` es la dirección de la app en uso. */

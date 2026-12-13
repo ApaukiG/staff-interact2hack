@@ -1,7 +1,7 @@
 # 05 · Mensaje con las credenciales para WhatsApp
 
-**Estado:** En revisión
-**Rama:** `spec/05-mensaje-credenciales` · **PR:** pendiente
+**Estado:** Hecha
+**Rama:** `spec/05-mensaje-credenciales` · **PR:** #9
 **Historias:** HU-04, criterio «recibe sus credenciales» (`docs/backlog/E2-usuarios.md`)
 
 ## 1. Historia
@@ -57,7 +57,7 @@ Lo que **no** cubre esta spec: envío por correo y recuperación o cambio de con
   > No compartas tu contraseña con nadie.
 
   El saludo usa el primer nombre. La contraseña se ve completa en pantalla (el administrador acaba de escribirla).
-- **Formulario de nuevo usuario:** la nota bajo «Contraseña temporal» dice «Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. Podrá entrar con ella desde el primer momento.».
+- **Formulario de nuevo usuario:** la nota bajo «Contraseña temporal» dice «Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. La primera vez que entre tendrá que cambiarla.».
 - **Acciones:** «Copiar mensaje» (primario), «Abrir en WhatsApp» (secundario, enlace que abre otra pestaña, con el texto «se abre en otra pestaña» para lectores de pantalla) e «Ir a usuarios» (secundario).
 - **Nota:** «La contraseña no se guarda en la app: cuando salgas de esta pantalla ya no podrás verla.» Si el navegador va a recargar o cerrar la pestaña, pregunta antes.
 - **Sin WhatsApp:** si el teléfono no tiene un formato que WhatsApp reconozca, en lugar del botón sale «El teléfono no tiene un formato que WhatsApp reconozca: copia el mensaje y envíalo tú.».

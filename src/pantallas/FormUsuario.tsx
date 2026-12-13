@@ -170,7 +170,7 @@ function Formulario({ original }: { original?: Usuario }) {
               <label htmlFor="clave">Contraseña temporal</label>
               <input id="clave" type="text" autoComplete="new-password" spellCheck={false} value={d.clave}
                 onChange={(e) => cambiar('clave', e.target.value)} aria-invalid={!!errores.clave} aria-describedby={describe('clave', 'nota-clave')} />
-              <span id="nota-clave" className="pequeno suave">Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. Podrá entrar con ella desde el primer momento.</span>
+              <span id="nota-clave" className="pequeno suave">Después de crearlo podrás enviársela por WhatsApp o entregársela en persona. La primera vez que entre tendrá que cambiarla.</span>
               {mensaje('clave')}
             </div>
           )}

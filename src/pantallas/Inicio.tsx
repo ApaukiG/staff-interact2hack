@@ -37,6 +37,7 @@ export function Inicio() {
           <input id="clave" type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} />
         </div>
         <button type="submit" className="boton primario" aria-disabled={entrando}>{entrando ? 'Entrando…' : 'Entrar'}</button>
+        <a className="volver" href="#/recuperar">¿Olvidaste tu contraseña?</a>
         <p className="pequeno suave">Tu cuenta la crea el organizador del evento.</p>
       </form>
     </main>

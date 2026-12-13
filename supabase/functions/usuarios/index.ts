@@ -58,10 +58,12 @@ Deno.serve(async (req) => {
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
   const { data: sesion } = await servidor.auth.getUser(token)
   if (!sesion?.user) return responder(401, { error: 'Inicia sesión de nuevo.' })
-  const { data: quien } = await servidor.from('perfiles').select('perfil, activo').eq('id', sesion.user.id).maybeSingle()
+  const { data: quien } = await servidor.from('perfiles').select('perfil, activo, debe_cambiar_clave').eq('id', sesion.user.id).maybeSingle()
   if (!quien || quien.perfil !== 'admin' || !quien.activo) {
     return responder(403, { error: 'Solo un administrador puede gestionar usuarios.' })
   }
+  // S-06-4: un administrador con la contraseña temporal no gestiona usuarios hasta cambiarla.
+  if (quien.debe_cambiar_clave) return responder(403, { error: 'Primero cambia tu contraseña temporal.' })
 
   let d: Record<string, unknown>
   try { d = await req.json() } catch { return responder(400, { error: 'Solicitud inválida.' }) }
@@ -96,7 +98,8 @@ Deno.serve(async (req) => {
     // Por eso el perfil y la disponibilidad se guardan aquí (R2, R15). Si falla, se borra la cuenta recién
     // creada para no dejar a nadie como staff disponible todo el día (hallazgo 3 de la revisión).
     const { data: guardado, error: errPerfil } = await servidor.from('perfiles')
-      .update({ perfil: d.perfil, disponible_desde: Number(d.disponible_desde), disponible_hasta: Number(d.disponible_hasta) })
+      // S-06-4 (spec 06): quien entra con la contraseña temporal tiene que cambiarla antes de seguir.
+      .update({ perfil: d.perfil, disponible_desde: Number(d.disponible_desde), disponible_hasta: Number(d.disponible_hasta), debe_cambiar_clave: true })
       .eq('id', creado.user.id).select('id')
     if (errPerfil || !guardado?.length) {
       await servidor.auth.admin.deleteUser(creado.user.id)
