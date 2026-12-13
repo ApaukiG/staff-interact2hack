@@ -34,7 +34,7 @@ Reglas: R7, R16, R21 · Estado: Prototipo
 
 **Como** administrador, **quiero** escribir observaciones al crear o editar una tarea, **para** darle al staff indicaciones que no son pasos del checklist.
 
-Reglas: R30, C-02 · Estado: En spec · Spec: [01-observaciones-admin](../specs/01-observaciones-admin.md)
+Reglas: R30, C-02 · Estado: Hecho · Spec: [01-observaciones-admin](../specs/01-observaciones-admin.md)
 
 - **DADO** el formulario de tarea, **CUANDO** el administrador escribe observaciones y guarda, **ENTONCES** se guardan con la tarea.
 - **DADO** una tarea con observaciones del administrador, **CUANDO** el staff la abre en su celular, **ENTONCES** las ve antes del checklist.
@@ -44,7 +44,7 @@ Reglas: R30, C-02 · Estado: En spec · Spec: [01-observaciones-admin](../specs/
 
 **Como** administrador, **quiero** agregar y editar lugares, no solo elegirlos de la lista, **para** usar los espacios reales del evento.
 
-Reglas: R31, P-26, C-03 · Estado: En spec · Spec: [02-lugares](../specs/02-lugares.md)
+Reglas: R31, P-26, C-03 · Estado: Hecho · Spec: [02-lugares](../specs/02-lugares.md)
 
 - **DADO** la lista precargada de P-26, **CUANDO** el administrador agrega un lugar nuevo, **ENTONCES** aparece en el campo «Lugar» del formulario de tareas.
 - **DADO** un lugar existente, **CUANDO** el administrador cambia su nombre, **ENTONCES** el cambio se ve en todas las tareas de ese lugar.
