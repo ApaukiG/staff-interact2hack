@@ -93,7 +93,8 @@ export const franja = (f: { desde: number; hasta: number }) =>
  * porque la tarea no tiene hora de inicio.
  */
 export const disponibleA = (f: { desde: number; hasta: number }, venceIso: string) => {
-  const h = new Date(venceIso).getHours()
+  // Hora de Ecuador, igual que la validación de la base de datos (validar_responsable).
+  const h = Number(new Intl.DateTimeFormat('es-EC', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Guayaquil' }).format(new Date(venceIso)))
   return h >= f.desde && h < f.hasta
 }
 

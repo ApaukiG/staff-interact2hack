@@ -6,19 +6,22 @@ import { Insignia, MarcaTiempo } from '../components/Estado'
 import { NotaOrganizador } from '../components/NotaOrganizador'
 import { Icono } from '../components/Icono'
 import { cuando, estadoDe, nombreLugar, visibleParaStaff } from '../data/reglas'
-import { ir } from '../state/ruta'
-import { usuarioPorId } from '../data/demo'
+import type { Usuario } from '../data/tipos'
 import { useTareas } from '../state/contexto'
+import { EstadoCargando } from '../components/EstadoCargando'
 import { StaffMarco } from './StaffMarco'
-
-// Si el usuario ya no existe (eliminado, R23), se usa un texto de respaldo.
-const primerNombre = (id: string) => usuarioPorId(id)?.nombre.split(' ')[0] ?? 'quien la finalizó'
 
 /** Ejecución de una tarea en el celular (E4). */
 export function DetalleTarea({ id }: { id: string }) {
-  const { tareas, lugares, ahora, usuarioId, marcarPaso, finalizar } = useTareas()
+  const { tareas, lugares, ahora, usuario, usuarioPorId, marcarPaso, finalizar, cargando } = useTareas()
+  const usuarioId = usuario?.id ?? ''
+  // Si el usuario ya no existe o no se puede ver (R23), se usa un texto de respaldo.
+  const primerNombre = (id: string) => usuarioPorId(id)?.nombre.split(' ')[0] ?? 'quien la finalizó'
   const [observaciones, setObservaciones] = useState('')
+  const [error, setError] = useState('')
   const tarea = tareas.find((t) => t.id === id)
+
+  if (cargando) return <StaffMarco><EstadoCargando /></StaffMarco>
 
   if (!tarea || !visibleParaStaff(tarea, usuarioId)) {
     return (
@@ -34,7 +37,7 @@ export function DetalleTarea({ id }: { id: string }) {
   const hechos = tarea.checklist.filter((p) => p.hecho).length
   const total = tarea.checklist.length
   const faltan = total - hechos
-  const companeros = tarea.responsables.filter((r) => r !== usuarioId).map(usuarioPorId).filter(Boolean)
+  const companeros = tarea.responsables.filter((r) => r !== usuarioId).map(usuarioPorId).filter((u): u is Usuario => Boolean(u))
 
   if (tarea.completadaPor) {
     return (
@@ -75,12 +78,14 @@ export function DetalleTarea({ id }: { id: string }) {
 
       <NotaOrganizador texto={tarea.observacionesAdmin} />
 
+      {error && <div role="alert"><Aviso tipo="error">{error}</Aviso></div>}
+
       <fieldset className="checklist">
         <legend className="kicker">Checklist · {hechos} de {total}</legend>
         {tarea.checklist.map((p) => (
           <label key={p.id} className="paso">
             <span className="casilla">
-              <input type="checkbox" checked={p.hecho} onChange={() => marcarPaso(tarea.id, p.id)} />
+              <input type="checkbox" checked={p.hecho} onChange={async () => setError((await marcarPaso(tarea.id, p.id)) ?? '')} />
               <Icono nombre="check" clase="ic marca-check" />
             </span>
             <span className="texto-paso">{p.texto}</span>
@@ -92,9 +97,9 @@ export function DetalleTarea({ id }: { id: string }) {
         <section className="bloque">
           <h2 className="kicker suave">Con quién la haces</h2>
           {companeros.map((c) => (
-            <div key={c!.id} className="contacto">
-              <span className="destacado">{c!.nombre}</span>
-              <a href={`tel:${c!.telefono}`}><Icono nombre="tel" clase="ic ic-chico" />Llamar</a>
+            <div key={c.id} className="contacto">
+              <span className="destacado">{c.nombre}</span>
+              <a href={`tel:${c.telefono}`}><Icono nombre="tel" clase="ic ic-chico" />Llamar</a>
             </div>
           ))}
         </section>
@@ -109,7 +114,7 @@ export function DetalleTarea({ id }: { id: string }) {
       <DeslizaFinalizar
         habilitado={faltan === 0}
         motivo={`Marca ${faltan === 1 ? 'el paso que falta' : `los ${faltan} pasos que faltan`} para poder finalizar.`}
-        alFinalizar={() => { finalizar(tarea.id, observaciones); ir(`/tarea/${tarea.id}`) }}
+        alFinalizar={async () => setError((await finalizar(tarea.id, observaciones)) ?? '')}
       />
     </StaffMarco>
   )

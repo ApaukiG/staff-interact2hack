@@ -34,9 +34,13 @@ export function EditorLugares({ elegirNuevo, alAgregar, alCerrar }: {
 
   const limpiarError = (clave: string) => setErrores((er) => ({ ...er, [clave]: '' }))
 
-  const guardar = (id: string, actual: string) => {
-    if (!cambio(id, actual)) return
-    const error = renombrarLugar(id, valorDe(id, actual))
+  const [ocupado, setOcupado] = useState(false)
+
+  const guardar = async (id: string, actual: string) => {
+    if (!cambio(id, actual) || ocupado) return
+    setOcupado(true)
+    const error = await renombrarLugar(id, valorDe(id, actual))
+    setOcupado(false)
     setErrores((er) => ({ ...er, [id]: error ?? '' }))
     if (error) return setEstado('')
     setNombres(({ [id]: _guardado, ...resto }) => resto)
@@ -44,8 +48,11 @@ export function EditorLugares({ elegirNuevo, alAgregar, alCerrar }: {
     anunciar('Nombre guardado.')
   }
 
-  const agregar = () => {
-    const r = agregarLugar(nuevo)
+  const agregar = async () => {
+    if (ocupado) return
+    setOcupado(true)
+    const r = await agregarLugar(nuevo)
+    setOcupado(false)
     setErrores((er) => ({ ...er, nuevo: r.error ?? '' }))
     if (!r.id) return setEstado('')
     if (elegirNuevo) alAgregar(r.id)
@@ -62,8 +69,8 @@ export function EditorLugares({ elegirNuevo, alAgregar, alCerrar }: {
     alCerrar()
   }
 
-  const conEnter = (accion: () => void) => (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') { e.preventDefault(); accion() }
+  const conEnter = (accion: () => void | Promise<void>) => (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') { e.preventDefault(); void accion() }
   }
 
   return (
@@ -84,7 +91,7 @@ export function EditorLugares({ elegirNuevo, alAgregar, alCerrar }: {
               <button type="button" className="boton secundario chico" aria-disabled={!hayCambio}
                 aria-label={`Guardar el nombre de ${l.nombre}`}
                 aria-describedby={hayCambio ? undefined : `${base}-motivo`}
-                onClick={() => guardar(l.id, l.nombre)}>Guardar</button>
+                onClick={() => void guardar(l.id, l.nombre)}>Guardar</button>
             </div>
             {error && <span id={`${base}-error-${l.id}`} className="mensaje" role="alert">{error}</span>}
           </div>
@@ -97,7 +104,7 @@ export function EditorLugares({ elegirNuevo, alAgregar, alCerrar }: {
           <input id={`${base}-nuevo`} autoFocus value={nuevo} placeholder="Por ejemplo, Da Vinci 105"
             aria-describedby={errores.nuevo ? `${base}-error-nuevo` : undefined}
             onChange={(e) => { setNuevo(e.target.value); limpiarError('nuevo') }} onKeyDown={conEnter(agregar)} />
-          <button type="button" className="boton secundario chico" onClick={agregar}>Agregar</button>
+          <button type="button" className="boton secundario chico" aria-disabled={ocupado} onClick={() => void agregar()}>Agregar</button>
         </div>
         {errores.nuevo && <span id={`${base}-error-nuevo`} className="mensaje" role="alert">{errores.nuevo}</span>}
       </div>

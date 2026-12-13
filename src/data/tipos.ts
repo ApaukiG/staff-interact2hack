@@ -8,6 +8,8 @@ export interface Usuario {
   perfil: Perfil
   /** Franja diaria de disponibilidad durante el evento, en horas (p. ej. 8 a 14). */
   disponibilidad: { desde: number; hasta: number }
+  /** R23: un usuario eliminado queda inactivo. */
+  activo: boolean
 }
 
 /** Lugar del evento (P-26). Las tareas guardan su id para que un cambio de nombre se vea en todas (R31). */

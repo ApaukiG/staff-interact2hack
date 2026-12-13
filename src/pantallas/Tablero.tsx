@@ -1,14 +1,14 @@
 import { Insignia, MarcaTiempo } from '../components/Estado'
 import { Icono } from '../components/Icono'
 import { cuando, estadoDe, GRUPOS, grupoDe, nombreLugar, porVencer } from '../data/reglas'
-import { usuarioPorId } from '../data/demo'
 import { useTareas } from '../state/contexto'
 import { AdminMarco } from './AdminMarco'
+import { EstadoCargando } from '../components/EstadoCargando'
 import { Aviso } from '../components/Aviso'
 
 /** E5 · Tablero del administrador: todas las tareas (R27), agrupadas por prioridad (R13). */
 export function Tablero() {
-  const { tareas, lugares, ahora } = useTareas()
+  const { tareas, lugares, ahora, usuarioPorId, cargando } = useTareas()
   const visibles = tareas.filter((t) => !t.eliminada) // R21
   const porGrupo = GRUPOS.map((g) => ({
     ...g,
@@ -16,6 +16,7 @@ export function Tablero() {
   }))
   const proxima = visibles.filter((t) => porVencer(t, ahora)).sort((a, b) => a.vence.localeCompare(b.vence))[0]
 
+  if (cargando) return <AdminMarco><EstadoCargando bloques={6} /></AdminMarco>
   return (
     <AdminMarco>
       {proxima && <Aviso tipo="por-vencer">«{proxima.titulo}» vence a las {cuando(proxima.vence, ahora)}.</Aviso>}

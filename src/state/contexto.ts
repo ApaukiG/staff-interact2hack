@@ -1,20 +1,43 @@
 import { createContext, useContext } from 'react'
-import type { Lugar, Tarea } from '../data/tipos'
+import type { Lugar, Tarea, Usuario } from '../data/tipos'
+
+/** Datos de una tarea que envía el formulario del administrador (guardar_tarea en la base de datos). */
+export interface TareaAGuardar {
+  id?: string
+  titulo: string
+  vence: string
+  lugarId: string
+  urgente: boolean
+  observacionesAdmin?: string
+  /** Los pasos nuevos llevan id que empieza con «nuevo-»; los existentes, su id real (conservan su avance, R25). */
+  pasos: { id: string; texto: string }[]
+  responsables: string[]
+}
 
 export interface Contexto {
+  /** Estado de la sesión: cargando la sesión guardada, sin sesión o con sesión. */
+  sesion: 'cargando' | 'fuera' | 'dentro'
+  /** Perfil del usuario con sesión. */
+  usuario?: Usuario
+  /** Si la primera carga de datos todavía no terminó. */
+  cargando: boolean
   tareas: Tarea[]
   lugares: Lugar[]
+  /** Perfiles que el usuario puede ver (RLS): el administrador, todos; el staff, él y sus compañeros de tarea. */
+  usuarios: Usuario[]
   ahora: number
-  usuarioId: string
-  setUsuarioId: (id: string) => void
-  marcarPaso: (tareaId: string, pasoId: string) => void
-  finalizar: (tareaId: string, observaciones: string) => void
-  guardarTarea: (tarea: Tarea) => void
-  eliminarTarea: (tareaId: string) => void
+  usuarioPorId: (id: string) => Usuario | undefined
+  iniciarSesion: (correo: string, clave: string) => Promise<string | undefined>
+  cerrarSesion: () => Promise<void>
+  /** Las acciones devuelven el mensaje de error para el usuario, o undefined si salió bien. */
+  marcarPaso: (tareaId: string, pasoId: string) => Promise<string | undefined>
+  finalizar: (tareaId: string, observaciones: string) => Promise<string | undefined>
+  guardarTarea: (tarea: TareaAGuardar) => Promise<string | undefined>
+  eliminarTarea: (tareaId: string) => Promise<string | undefined>
   /** R31. Devuelve el id del lugar nuevo, o el mensaje de error. */
-  agregarLugar: (nombre: string) => { id?: string; error?: string }
+  agregarLugar: (nombre: string) => Promise<{ id?: string; error?: string }>
   /** R31. Devuelve el mensaje de error, si lo hay. */
-  renombrarLugar: (id: string, nombre: string) => string | undefined
+  renombrarLugar: (id: string, nombre: string) => Promise<string | undefined>
 }
 
 export const Ctx = createContext<Contexto | null>(null)
