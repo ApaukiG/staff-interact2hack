@@ -93,3 +93,13 @@ npm run dev      # servidor local en http://localhost:5173
 npm run build    # verificación de tipos + build de producción
 npm run lint     # oxlint
 ```
+
+## 9. Permisos de los agentes
+
+`.claude/settings.json` lleva a la práctica las reglas de §5.6 y §6.6 para Claude Code:
+
+- **Permitido sin preguntar:** `npm run build`, `npm run lint`, `npm run dev`, `git status`, `git diff` y `git log`.
+- **Pregunta antes:** `git push` y `npm install`.
+- **Prohibido:** leer o editar `.env` y `.env.local`; hacer push a `main` o con `--force`; `git merge` y `gh pr merge` (el merge lo hace Pedro).
+
+Los ajustes personales van en `.claude/settings.local.json`, que no se sube al repositorio.
