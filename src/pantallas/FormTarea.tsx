@@ -28,6 +28,7 @@ export function FormTarea({ id }: { id?: string }) {
   const [pasos, setPasos] = useState<PasoChecklist[]>(original?.checklist ?? [{ id: nuevoId('p'), texto: '', hecho: false }])
   const [responsables, setResponsables] = useState<string[]>(original?.responsables ?? [])
   const [urgente, setUrgente] = useState(original?.urgente ?? false)
+  const [observacionesAdmin, setObservacionesAdmin] = useState(original?.observacionesAdmin ?? '')
   const [errores, setErrores] = useState<Record<string, string>>({})
 
   if (id && !original) {
@@ -78,6 +79,7 @@ export function FormTarea({ id }: { id?: string }) {
       checklist: pasos.filter((p) => p.texto.trim()).map((p) => ({ ...p, texto: p.texto.trim() })),
       responsables: responsables.filter((r) => disponibles.some((d) => d.id === r)),
       urgente,
+      observacionesAdmin: observacionesAdmin.trim() || undefined, // R30: opcional
     }
     guardarTarea(tarea)
     ir('/admin')
@@ -134,6 +136,13 @@ export function FormTarea({ id }: { id?: string }) {
             </button>
             {mensaje('checklist')}
           </fieldset>
+
+          {/* R30, C-02: observaciones opcionales del organizador para el staff */}
+          <div className="campo">
+            <label htmlFor="observaciones-admin">Observaciones para el staff (opcional)</label>
+            <textarea id="observaciones-admin" value={observacionesAdmin} onChange={(e) => setObservacionesAdmin(e.target.value)}
+              placeholder="Indicaciones que no son pasos del checklist" />
+          </div>
         </div>
 
         <div className="columna">

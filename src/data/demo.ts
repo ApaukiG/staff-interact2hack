@@ -30,6 +30,7 @@ export function tareasDemo(): Tarea[] {
     {
       id: 't-1', titulo: 'Revisar sonido y proyector', lugar: 'Teatro Calderón de la Barca', vence: enMinutos(38),
       responsables: ['u-apauki', 'u-ana'], urgente: false,
+      observacionesAdmin: 'El control del proyector está en la bodega del segundo piso; pide la llave en seguridad.',
       checklist: pasos('Encender el proyector y probar la imagen', 'Probar los dos micrófonos inalámbricos', 'Revisar el cable HDMI del atril', 'Avisar al organizador que todo está listo'),
     },
     {
@@ -55,6 +56,7 @@ export function tareasDemo(): Tarea[] {
     {
       id: 't-6', titulo: 'Colocar señalética de baños', lugar: 'Teatro Shakespeare', vence: enMinutos(-90),
       responsables: ['u-apauki'], urgente: false,
+      observacionesAdmin: 'Los carteles están impresos en la mesa de registro.',
       checklist: pasos('Pegar carteles en el pasillo', 'Pegar carteles en las puertas').map((p) => ({ ...p, hecho: true })),
       iniciadaEn: enMinutos(-115), completadaPor: 'u-apauki', completadaEn: enMinutos(-110), observaciones: 'Faltó un cartel en el segundo piso.',
     },

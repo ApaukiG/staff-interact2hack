@@ -27,7 +27,10 @@ export interface Tarea {
   urgente: boolean
   /** Momento en que el staff marcó el primer paso (R6). Una vez iniciada, sigue en ejecución aunque se desmarquen pasos. */
   iniciadaEn?: string
+  /** Observaciones del staff al completar (R22). */
   observaciones?: string
+  /** Observaciones del organizador para el staff, escritas al crear o editar (R30). */
+  observacionesAdmin?: string
   /** Id del usuario que la completó (R24). */
   completadaPor?: string
   completadaEn?: string

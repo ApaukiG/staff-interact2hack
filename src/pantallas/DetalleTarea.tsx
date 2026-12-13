@@ -3,6 +3,7 @@ import { Aviso } from '../components/Aviso'
 import { Contador } from '../components/Contador'
 import { DeslizaFinalizar } from '../components/DeslizaFinalizar'
 import { Insignia, MarcaTiempo } from '../components/Estado'
+import { NotaOrganizador } from '../components/NotaOrganizador'
 import { Icono } from '../components/Icono'
 import { cuando, estadoDe, visibleParaStaff } from '../data/reglas'
 import { ir } from '../state/ruta'
@@ -39,7 +40,13 @@ export function DetalleTarea({ id }: { id: string }) {
           Tarea finalizada por {usuarioPorId(tarea.completadaPor)?.nombre} · {cuando(tarea.completadaEn!, ahora)}.
         </Aviso>
         <h1 className="titulo-pantalla">{tarea.titulo}</h1>
-        {tarea.observaciones && <p className="suave bloque">Observaciones: {tarea.observaciones}</p>}
+        <NotaOrganizador texto={tarea.observacionesAdmin} />
+        {tarea.observaciones && (
+          <section className="bloque">
+            <h2 className="kicker suave">{tarea.completadaPor === usuarioId ? 'Tus observaciones' : `Observaciones de ${usuarioPorId(tarea.completadaPor)?.nombre.split(' ')[0]}`}</h2>
+            <p>{tarea.observaciones}</p>
+          </section>
+        )}
         <a className="boton secundario" href="#/tareas">Volver a mis tareas</a>
       </StaffMarco>
     )
@@ -62,6 +69,8 @@ export function DetalleTarea({ id }: { id: string }) {
       <p className="dato con-icono"><Icono nombre="lugar" clase="ic ic-chico" />{tarea.lugar} · vence {cuando(tarea.vence, ahora)}</p>
 
       <Contador tarea={tarea} ahora={ahora} />
+
+      <NotaOrganizador texto={tarea.observacionesAdmin} />
 
       <fieldset className="checklist">
         <legend className="kicker">Checklist · {hechos} de {total}</legend>
