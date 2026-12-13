@@ -56,17 +56,26 @@ export function cuando(iso: string, ahora: number) {
   return `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${hora(iso)}`
 }
 
-/** R31: el nombre de un lugar no puede estar vacío ni repetirse (sin distinguir mayúsculas ni espacios de los extremos). */
+/** R31: nombre de lugar sin espacios en los extremos ni espacios dobles. Así se guarda. */
+export const limpiarNombreLugar = (nombre: string) => nombre.trim().replace(/\s+/g, ' ')
+
+// Para comparar: sin mayúsculas, sin tildes y sin espacios dobles («Salon  azul» = «Salón Azul»).
+const claveLugar = (nombre: string) =>
+  limpiarNombreLugar(nombre).toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '')
+
+/** R31: el nombre de un lugar no puede estar vacío ni repetirse. */
 export function validarNombreLugar(nombre: string, lugares: Lugar[], idPropio?: string): string | undefined {
-  const limpio = nombre.trim()
-  if (!limpio) return 'Escribe el nombre del lugar.'
-  const clave = limpio.toLocaleLowerCase('es')
-  if (lugares.some((l) => l.id !== idPropio && l.nombre.trim().toLocaleLowerCase('es') === clave)) return 'Ese lugar ya existe.'
+  if (!limpiarNombreLugar(nombre)) return 'Escribe el nombre del lugar.'
+  const clave = claveLugar(nombre)
+  if (lugares.some((l) => l.id !== idPropio && claveLugar(l.nombre) === clave)) return 'Ese lugar ya existe.'
   return undefined
 }
 
-/** Nombre que se muestra para el lugar de una tarea. */
-export const nombreLugar = (lugares: Lugar[], id: string) => lugares.find((l) => l.id === id)?.nombre ?? 'Lugar sin nombre'
+/** P-26: el lugar de una tarea tiene que ser uno de la lista. */
+export const lugarValido = (lugares: Lugar[], id: string) => lugares.some((l) => l.id === id)
+
+/** Nombre que se muestra para el lugar de una tarea. Si el id no existe, lo dice en lugar de fallar. */
+export const nombreLugar = (lugares: Lugar[], id: string) => lugares.find((l) => l.id === id)?.nombre ?? 'Lugar no encontrado'
 
 /** R22, R30: las observaciones son opcionales; vacías o solo con espacios no se guardan. */
 export const limpiarObservaciones = (texto?: string) => texto?.trim() || undefined

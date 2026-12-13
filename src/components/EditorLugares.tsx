@@ -1,42 +1,65 @@
 import { useId, useState, type KeyboardEvent } from 'react'
+import { limpiarNombreLugar } from '../data/reglas'
 import { useTareas } from '../state/contexto'
-import { Aviso } from './Aviso'
+import { Icono } from './Icono'
 
 /**
  * Editor «Lugares del evento» dentro del formulario de tarea (R31, C-03; DESIGN.md §7.2, variante Lugar).
- * Agrega lugares y les cambia el nombre sin perder lo escrito en el formulario.
- * Vive dentro de un <form>: Enter no envía la tarea, solo hace la acción de su fila.
- * El error de un campo se borra en cuanto se vuelve a escribir en él.
+ * - Agrega lugares y les cambia el nombre sin perder lo escrito en el formulario.
+ * - Vive dentro de un <form>: Enter no envía la tarea, solo hace la acción de su fila.
+ * - El lugar agregado se elige para la tarea solo si el campo Lugar estaba vacío (`elegirNuevo`).
+ * - «Listo» con cambios sin guardar avisa primero; un segundo «Listo» los descarta.
  */
-export function EditorLugares({ alAgregar, alCerrar }: { alAgregar: (id: string) => void; alCerrar: () => void }) {
+export function EditorLugares({ elegirNuevo, alAgregar, alCerrar }: {
+  elegirNuevo: boolean
+  alAgregar: (id: string) => void
+  alCerrar: () => void
+}) {
   const { lugares, agregarLugar, renombrarLugar } = useTareas()
   const base = useId()
   const [nombres, setNombres] = useState<Record<string, string>>({})
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [nuevo, setNuevo] = useState('')
-  const [exito, setExito] = useState('')
+  const [estado, setEstado] = useState('') // texto de la región viva
+  const [avisoBorradores, setAvisoBorradores] = useState(false)
 
-  const nombreEnCampo = (id: string, actual: string) => nombres[id] ?? actual
+  const valorDe = (id: string, actual: string) => nombres[id] ?? actual
+  const cambio = (id: string, actual: string) => limpiarNombreLugar(valorDe(id, actual)) !== actual
+
+  // Vacía la región viva y la vuelve a llenar para que un mismo mensaje se anuncie otra vez.
+  const anunciar = (texto: string) => {
+    setEstado('')
+    requestAnimationFrame(() => setEstado(texto))
+  }
+
+  const limpiarError = (clave: string) => setErrores((er) => ({ ...er, [clave]: '' }))
 
   const guardar = (id: string, actual: string) => {
-    const nombre = nombreEnCampo(id, actual)
-    if (nombre.trim() === actual) return
-    const error = renombrarLugar(id, nombre)
-    setErrores((e) => ({ ...e, [id]: error ?? '' }))
-    if (!error) {
-      setNombres((n) => { const { [id]: _quitado, ...resto } = n; return resto })
-      setExito('Nombre guardado.')
-    } else setExito('')
+    if (!cambio(id, actual)) return
+    const error = renombrarLugar(id, valorDe(id, actual))
+    setErrores((er) => ({ ...er, [id]: error ?? '' }))
+    if (error) return setEstado('')
+    setNombres(({ [id]: _guardado, ...resto }) => resto)
+    setAvisoBorradores(false)
+    anunciar('Nombre guardado.')
   }
 
   const agregar = () => {
     const r = agregarLugar(nuevo)
-    setErrores((e) => ({ ...e, nuevo: r.error ?? '' }))
-    if (r.id) {
-      alAgregar(r.id)
-      setNuevo('')
-      setExito('Lugar agregado.')
-    } else setExito('')
+    setErrores((er) => ({ ...er, nuevo: r.error ?? '' }))
+    if (!r.id) return setEstado('')
+    if (elegirNuevo) alAgregar(r.id)
+    setNuevo('')
+    setAvisoBorradores(false)
+    anunciar(elegirNuevo ? 'Lugar agregado y elegido para esta tarea.' : 'Lugar agregado. Elígelo en la lista si es el de esta tarea.')
+  }
+
+  const pendientes = lugares.filter((l) => cambio(l.id, l.nombre)).map((l) => l.nombre)
+  if (limpiarNombreLugar(nuevo)) pendientes.push('Nuevo lugar')
+
+  const cerrar = () => {
+    if (pendientes.length > 0 && !avisoBorradores) return setAvisoBorradores(true)
+    alCerrar()
   }
 
   const conEnter = (accion: () => void) => (e: KeyboardEvent<HTMLInputElement>) => {
@@ -46,23 +69,24 @@ export function EditorLugares({ alAgregar, alCerrar }: { alAgregar: (id: string)
   return (
     <section className="editor-lugares" aria-labelledby={`${base}-titulo`}>
       <h2 id={`${base}-titulo`} className="kicker suave">Lugares del evento</h2>
+      <p id={`${base}-motivo`} className="pequeno suave">Cambia un nombre para poder guardarlo.</p>
 
-      {lugares.map((l, i) => {
-        const valor = nombreEnCampo(l.id, l.nombre)
-        const cambio = valor.trim() !== l.nombre
+      {lugares.map((l) => {
+        const hayCambio = cambio(l.id, l.nombre)
         const error = errores[l.id]
         return (
           <div key={l.id} className={error ? 'campo error' : 'campo'}>
             <div className="fila-paso">
-              <input aria-label={`Nombre del lugar ${i + 1}`} value={valor}
+              <input aria-label={`Nombre de ${l.nombre}`} value={valorDe(l.id, l.nombre)}
                 aria-describedby={error ? `${base}-error-${l.id}` : undefined}
-                onChange={(e) => { setNombres((n) => ({ ...n, [l.id]: e.target.value })); setErrores((er) => ({ ...er, [l.id]: '' })); setExito('') }}
+                onChange={(e) => { setNombres((n) => ({ ...n, [l.id]: e.target.value })); limpiarError(l.id) }}
                 onKeyDown={conEnter(() => guardar(l.id, l.nombre))} />
-              <button type="button" className="boton secundario chico" aria-disabled={!cambio}
+              <button type="button" className="boton secundario chico" aria-disabled={!hayCambio}
                 aria-label={`Guardar el nombre de ${l.nombre}`}
-                onClick={() => cambio && guardar(l.id, l.nombre)}>Guardar</button>
+                aria-describedby={hayCambio ? undefined : `${base}-motivo`}
+                onClick={() => guardar(l.id, l.nombre)}>Guardar</button>
             </div>
-            {error && <span id={`${base}-error-${l.id}`} className="mensaje">{error}</span>}
+            {error && <span id={`${base}-error-${l.id}`} className="mensaje" role="alert">{error}</span>}
           </div>
         )
       })}
@@ -72,15 +96,27 @@ export function EditorLugares({ alAgregar, alCerrar }: { alAgregar: (id: string)
         <div className="fila-paso">
           <input id={`${base}-nuevo`} autoFocus value={nuevo} placeholder="Por ejemplo, Da Vinci 105"
             aria-describedby={errores.nuevo ? `${base}-error-nuevo` : undefined}
-            onChange={(e) => { setNuevo(e.target.value); setErrores((er) => ({ ...er, nuevo: '' })); setExito('') }} onKeyDown={conEnter(agregar)} />
+            onChange={(e) => { setNuevo(e.target.value); limpiarError('nuevo') }} onKeyDown={conEnter(agregar)} />
           <button type="button" className="boton secundario chico" onClick={agregar}>Agregar</button>
         </div>
-        {errores.nuevo && <span id={`${base}-error-nuevo`} className="mensaje">{errores.nuevo}</span>}
+        {errores.nuevo && <span id={`${base}-error-nuevo`} className="mensaje" role="alert">{errores.nuevo}</span>}
       </div>
 
-      {exito && <Aviso tipo="exito">{exito}</Aviso>}
+      {/* Región viva siempre montada: los lectores de pantalla anuncian cada cambio de texto. */}
+      <div role="status" aria-live="polite">
+        {estado && (
+          <div className="aviso a-exito"><Icono nombre="check" /><div>{estado}</div></div>
+        )}
+      </div>
 
-      <button type="button" className="boton secundario chico" onClick={alCerrar}>Listo</button>
+      {avisoBorradores && pendientes.length > 0 && (
+        <div className="aviso a-info" role="alert">
+          <Icono nombre="info" />
+          <div>Tienes cambios sin guardar en: {pendientes.join(', ')}. Guárdalos, o pulsa «Listo» otra vez para descartarlos.</div>
+        </div>
+      )}
+
+      <button type="button" className="boton secundario chico" onClick={cerrar}>Listo</button>
     </section>
   )
 }

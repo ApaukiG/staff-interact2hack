@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { lugaresDemo, tareasDemo, USUARIOS } from '../data/demo'
-import { limpiarObservaciones, validarNombreLugar } from '../data/reglas'
+import { limpiarNombreLugar, limpiarObservaciones, validarNombreLugar } from '../data/reglas'
 import type { Lugar, Tarea } from '../data/tipos'
 import { Ctx, type Contexto } from './contexto'
 
@@ -49,13 +49,13 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       const error = validarNombreLugar(nombre, lugares)
       if (error) return { error }
       const id = `l-nuevo-${++siguienteLugar}`
-      setLugares((ls) => [...ls, { id, nombre: nombre.trim() }])
+      setLugares((ls) => [...ls, { id, nombre: limpiarNombreLugar(nombre) }])
       return { id }
     },
     renombrarLugar: (id, nombre) => {
       const error = validarNombreLugar(nombre, lugares, id)
       if (error) return error
-      setLugares((ls) => ls.map((l) => (l.id === id ? { ...l, nombre: nombre.trim() } : l)))
+      setLugares((ls) => ls.map((l) => (l.id === id ? { ...l, nombre: limpiarNombreLugar(nombre) } : l)))
       return undefined
     },
   }

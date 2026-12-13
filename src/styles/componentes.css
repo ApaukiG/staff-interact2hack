@@ -32,7 +32,7 @@
 .campo input:not([type="checkbox"]), .campo select, .campo textarea { min-height: var(--alto-tactil); background: var(--color-superficie); color: var(--color-texto); border: var(--borde-control) var(--color-borde-control); border-radius: var(--radio); padding: var(--espacio-2) var(--espacio-3); font: var(--texto-base); width: 100%; }
 .campo textarea { min-height: calc(var(--alto-tactil) * 2); resize: vertical; }
 .campo .mensaje { font: var(--texto-pequeno); color: var(--color-vencida); }
-.campo.error input, .campo.error select { border-color: var(--color-vencida); }
+.campo.error > input, .campo.error > select, .campo.error > textarea, .campo.error > .fila-paso > input { border-color: var(--color-vencida); }
 
 /* 7.3 Insignia y 7.4 Marca de tiempo */
 .insignia { display: inline-flex; align-items: center; gap: var(--espacio-1); padding: var(--espacio-1) var(--espacio-2); font: var(--texto-dato); border: var(--borde-control) transparent; white-space: nowrap; }
@@ -172,6 +172,7 @@ fieldset.campo legend { margin-bottom: var(--espacio-2); }
 .acciones { display: flex; flex-wrap: wrap; gap: var(--espacio-3); margin-top: var(--espacio-3); }
 
 /* Editor de lugares (DESIGN.md §7.2, variante Lugar; R31) */
+.boton-lugares { align-self: flex-start; }
 .editor-lugares { display: flex; flex-direction: column; gap: var(--espacio-3); background: var(--color-superficie); border-left: var(--borde-estado) solid var(--color-borde-control); padding: var(--espacio-4); margin-top: var(--espacio-2); }
 .editor-lugares .boton.chico { align-self: flex-start; }
 .editor-lugares .fila-paso .boton.chico { align-self: stretch; }
