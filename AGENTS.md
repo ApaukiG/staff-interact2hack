@@ -1,0 +1,88 @@
+# AGENTS.md · Staff Interact2Hack
+
+Instrucciones para cualquier agente que trabaje en este repositorio. Léelas completas antes de empezar una tarea.
+
+## 1. El proyecto
+
+Herramienta web para organizar al staff durante el Interact2Hack (USFQ). Reemplaza al grupo de WhatsApp donde las tareas se pierden:
+
+- **Administrador** (organizador, en computadora): crea tareas con checklist, lugar y vencimiento, las asigna a estudiantes del staff y ve el cumplimiento en un tablero.
+- **Staff** (estudiante, en el celular): ve sus tareas, marca los pasos del checklist y finaliza con doble confirmación.
+
+**Cliente:** Andrés Parra (docente de Desarrollo Web 2), que también será el administrador.
+**Responsable:** Pedro Apauki Guandinango Vinueza (trabaja solo).
+
+## 2. Fuentes de verdad
+
+Nada se construye fuera de estas fuentes. Si algo no está en ellas, **no lo inventes**: anótalo como pendiente en la spec y pregunta.
+
+| Archivo | Qué decide |
+| --- | --- |
+| `docs/prd/PRD.md` | Qué se construye: alcance MoSCoW, reglas R1…R29, épicas E1…E6, supuestos y puntos abiertos |
+| `DESIGN.md` | Cómo se ve: tokens, componentes, estados y verificaciones D-01…D-16 |
+| `docs/cliente/` | Lo que dijo el cliente: `preguntas.md` (P-xx), `demo-2-dic.md` (C-xx) |
+| `docs/specs/NN-slug.md` | Qué hace una funcionalidad concreta y cómo se verifica |
+
+Cuando el PRD y lo que dijo el cliente en una presentación posterior no coinciden, manda lo más reciente del cliente, y el PRD se actualiza en el mismo pull request.
+
+## 3. Stack
+
+- **React 19 + TypeScript + Vite.** Sin librerías de UI ni de enrutamiento.
+- **Estilos:** CSS plano con variables. `src/styles/tokens.css` (tokens del DESIGN.md §5), `base.css` y `componentes.css`.
+- **Fuentes locales** en `public/fonts/` (Big Shoulders Display y Sora). Nunca desde Google Fonts.
+- **Enrutador propio** con el hash de la URL (`src/state/ruta.ts`): `#/`, `#/tareas`, `#/tarea/:id`, `#/admin`…
+- **Datos:** hoy en memoria (`src/data/demo.ts` + `src/state/Tareas.tsx`). Siguiente etapa: Supabase (Auth + base de datos con RLS).
+
+## 4. Estructura
+
+```
+src/
+├── components/   piezas reutilizables del DESIGN.md §7 (Insignia, Tarjeta, Checklist…)
+├── pantallas/    una pantalla por archivo; *Marco.tsx = layout de celular o escritorio
+├── data/         tipos.ts, reglas.ts (reglas del PRD como funciones puras), demo.ts
+├── state/        estado global (Tareas.tsx) y enrutador (ruta.ts)
+└── styles/       tokens.css, base.css, componentes.css
+docs/
+├── prd/          PRD y su revisión
+├── backlog/      historias por épica, con DADO / CUANDO / ENTONCES
+├── specs/        NN-slug.md + NN-slug/wireframes/ + NN-slug/capturas/
+├── cliente/      preguntas y notas de cada presentación
+├── diseno/       brief, direcciones, críticas y brand board
+└── deuda-tecnica.md
+```
+
+## 5. Reglas
+
+1. **Lee `DESIGN.md` antes de cualquier tarea visual.** Usa solo sus tokens: ningún color, fuente o tamaño literal fuera de `tokens.css` (D-02).
+2. **Cada regla del PRD que implementes se cita en el código** con un comentario corto: `// R11`. Las reglas de negocio van en `src/data/reglas.ts`, no dentro de los componentes.
+3. **Nunca muestres códigos internos al usuario** (R19, P-04, C-02…). Van en comentarios, specs y commits, no en textos de pantalla.
+4. **Textos en español de Ecuador**, en el tono del DESIGN.md. Datos de ejemplo realistas del Interact2Hack: lugares de P-26, nombres reales de tareas. Nada de «Lorem ipsum» ni «Tarea 1».
+5. **Accesibilidad:** áreas táctiles de al menos `--alto-tactil`, foco visible, estados con texto y no solo color, botones deshabilitados con `aria-disabled` y su motivo en texto.
+6. **Seguridad:** `.env.local` nunca se sube. En el frontend solo va la clave pública (anon) de Supabase, nunca la `service_role`. Quién puede ver y modificar qué se define con RLS en la base de datos, no solo en la interfaz.
+7. **Una cosa a la vez.** Si una tarea pide algo fuera de su spec, se anota en «Pendientes» y no se hace.
+
+## 6. Flujo de trabajo
+
+1. Tomar la siguiente historia del backlog y escribir su spec en `docs/specs/NN-slug.md` (plantilla en `docs/specs/README.md`).
+2. Crear la rama `spec/NN-slug` desde `main`.
+3. Implementar solo lo que dice la spec, con un commit por paso.
+4. Verificar: `npm run build` sin errores, `npm run lint` sin errores, y capturas de cada pantalla comparadas con sus wireframes en `docs/specs/NN-slug/capturas/`.
+5. Revisión adversarial: un agente distinto revisa el diff contra la spec, el PRD y el DESIGN.md, y sus hallazgos se resuelven o se anotan.
+6. Abrir el pull request. **Pedro revisa y hace el merge**; el agente nunca mergea a `main`.
+
+## 7. Commits
+
+Formato `tipo(alcance): descripción en español`, en minúsculas y en presente.
+
+- Tipos: `feat`, `fix`, `docs`, `style`, `refactor`, `chore`, `test`.
+- Alcances habituales: `admin`, `staff`, `prd`, `diseño`, `cliente`, `spec-NN`, `harness`.
+- Ejemplo: `feat(spec-03): caja de observaciones al crear la tarea`.
+
+## 8. Comandos
+
+```bash
+npm install      # dependencias
+npm run dev      # servidor local en http://localhost:5173
+npm run build    # verificación de tipos + build de producción
+npm run lint     # oxlint
+```
