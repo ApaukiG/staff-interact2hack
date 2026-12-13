@@ -4,79 +4,157 @@
 
 begin;
 
-create temporary table resultados (prueba text, esperado text, obtenido text) on commit drop;
-grant all on resultados to authenticated, anon;
--- Ids reales leídos antes de cambiar de rol, para probar accesos directos por id.
-create temporary table _t on commit drop as select id, titulo from public.tareas;
-create temporary table _u on commit drop as select id, correo from public.perfiles;
-grant select on _t, _u to authenticated, anon;
+-- Correos de los usuarios de prueba (creados en Auth según el README). Cámbialos aquí si usas otros.
+create temporary table _c (rol text primary key, correo text not null) on commit drop;
+insert into _c values
+  ('admin',  'correo-del-admin@ejemplo.com'),
+  ('staff',  'correo-de-ana@ejemplo.com'),
+  ('staff2', 'correo-de-luis@ejemplo.com');
 
-create function pg_temp.como(correo text) returns void language plpgsql as $$
+create temporary table resultados (n serial, prueba text, esperado text, obtenido text) on commit drop;
+grant all on resultados to authenticated, anon;
+grant usage on sequence resultados_n_seq to authenticated, anon;
+-- Ids reales leídos antes de cambiar de rol, para probar accesos directos por id.
+create temporary table _t on commit drop as select id, titulo, urgente from public.tareas where not eliminada;
+create temporary table _u on commit drop as select p.id, c.rol from public.perfiles p join _c c on c.correo = p.correo;
+grant select on _t, _u, _c to authenticated, anon;
+
+create function pg_temp.como(rol text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims',
-    json_build_object('sub', (select id from _u where _u.correo = como.correo), 'role', 'authenticated')::text, true);
+    json_build_object('sub', (select id from _u where _u.rol = como.rol), 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
 end $$;
+
+create function pg_temp.id_de(rol text) returns uuid language sql as $$ select id from _u where _u.rol = id_de.rol $$;
 
 create function pg_temp.intenta(prueba text, sql text) returns void language plpgsql as $$
 declare filas int;
 begin
   execute sql;
   get diagnostics filas = row_count;
-  insert into resultados values (prueba, 'bloqueado', case when filas = 0 then 'bloqueado (0 filas)' else 'PERMITIDO (' || filas || ' filas)' end);
+  insert into resultados (prueba, esperado, obtenido)
+    values (prueba, 'bloqueado', case when filas = 0 then 'bloqueado (0 filas)' else 'PERMITIDO (' || filas || ' filas)' end);
 exception when others then
-  insert into resultados values (prueba, 'bloqueado', 'bloqueado: ' || sqlerrm);
+  insert into resultados (prueba, esperado, obtenido) values (prueba, 'bloqueado', 'bloqueado: ' || sqlerrm);
 end $$;
 
+create function pg_temp.logra(prueba text, sql text) returns void language plpgsql as $$
+begin
+  execute sql;
+  insert into resultados (prueba, esperado, obtenido) values (prueba, 'permitido', 'permitido');
+exception when others then
+  insert into resultados (prueba, esperado, obtenido) values (prueba, 'permitido', 'FALLÓ: ' || sqlerrm);
+end $$;
+
+insert into resultados (prueba, esperado, obtenido)
+  select 'Los tres usuarios de prueba existen', '3', count(*)::text from _u;
+
 -- ───────── Staff: Luis Paredes
-select pg_temp.como('guandinangoapauki+staff2@gmail.com');
-insert into resultados select 'Luis ve solo sus tareas y las urgentes (R14, R18)', 'Armar el registro de equipos, Reponer agua en las mesas, Revisar sonido y proyector',
-  string_agg(titulo, ', ' order by titulo) from public.tareas;
-insert into resultados select 'Luis no ve los pasos de una tarea ajena', '0', count(*)::text from public.pasos
+select pg_temp.como('staff2');
+insert into resultados (prueba, esperado, obtenido) select 'Luis ve solo sus tareas y las urgentes (R14, R18)',
+  'Armar el registro de equipos, Reponer agua en las mesas, Revisar sonido y proyector',
+  string_agg(titulo, ', ' order by titulo) from public.tareas where not eliminada;
+insert into resultados (prueba, esperado, obtenido) select 'Luis ve todas las urgentes aunque no sean suyas (R18)',
+  (select count(*) from _t where urgente)::text, count(*)::text from public.tareas where urgente and not eliminada;
+insert into resultados (prueba, esperado, obtenido) select 'Luis no ve los pasos de una tarea ajena', '0', count(*)::text from public.pasos
   where tarea_id = (select id from _t where titulo = 'Guiar a los jurados al Salón Azul');
-insert into resultados select 'Luis ve perfiles: él, su compañera de tarea y nadie más', 'Ana Torres, Luis Paredes',
+insert into resultados (prueba, esperado, obtenido) select 'Luis ve perfiles: él, su compañera de tarea y nadie más', 'Ana Torres, Luis Paredes',
   string_agg(nombre, ', ' order by nombre) from public.perfiles;
 select pg_temp.intenta('Luis no crea tareas', $q$insert into public.tareas (titulo, vence, lugar_id) select 'x', now() + interval '1 day', id from public.lugares limit 1$q$);
 select pg_temp.intenta('Luis no crea lugares', $q$insert into public.lugares (nombre) values ('Aula pirata')$q$);
-select pg_temp.intenta('Luis no se cambia a administrador', $q$update public.perfiles set perfil = 'admin' where correo = 'guandinangoapauki+staff2@gmail.com'$q$);
+select pg_temp.intenta('Luis no se cambia a administrador', $q$update public.perfiles set perfil = 'admin' where id = auth.uid()$q$);
 select pg_temp.intenta('Luis no marca pasos directo en la tabla', $q$update public.pasos set hecho = true$q$);
 select pg_temp.intenta('Luis no usa guardar_tarea', $q$select public.guardar_tarea(null, 'x', now() + interval '1 day', (select id from public.lugares limit 1), false, null, '[{"texto":"a"}]', null)$q$);
 select pg_temp.intenta('Luis no finaliza con pasos pendientes (R8)', $q$select public.finalizar_tarea((select id from public.tareas where titulo = 'Revisar sonido y proyector'), null)$q$);
 
 -- ───────── Staff: Ana Torres
 reset role;
-create temporary table _p on commit drop as select p.id, t.titulo from public.pasos p join public.tareas t on t.id = p.tarea_id;
+create temporary table _p on commit drop as select p.id, p.orden, t.titulo from public.pasos p join public.tareas t on t.id = p.tarea_id;
 grant select on _p to authenticated;
-select pg_temp.como('guandinangoapauki+staff@gmail.com');
+select pg_temp.como('staff');
 select pg_temp.intenta('Ana no marca pasos de una tarea ajena', $q$select public.marcar_paso((select id from _p where titulo = 'Armar el registro de equipos' limit 1), true)$q$);
-insert into resultados select 'Ana no ve la tarea ajena «Armar el registro de equipos»', '0', count(*)::text from public.tareas where titulo = 'Armar el registro de equipos';
+insert into resultados (prueba, esperado, obtenido) select 'Ana no ve la tarea ajena «Armar el registro de equipos»', '0', count(*)::text from public.tareas where titulo = 'Armar el registro de equipos';
 -- Ana marca un paso de su tarea: debe pasar a en ejecución (R6)
-select public.marcar_paso((select p.id from public.pasos p join public.tareas t on t.id = p.tarea_id where t.titulo = 'Guiar a los jurados al Salón Azul' and p.orden = 1), true);
-select public.marcar_paso((select p.id from public.pasos p join public.tareas t on t.id = p.tarea_id where t.titulo = 'Guiar a los jurados al Salón Azul' and p.orden = 1), false);
-insert into resultados select 'R6: marcar y desmarcar deja la tarea iniciada', 'iniciada', case when iniciada_en is not null then 'iniciada' else 'no iniciada' end
+select public.marcar_paso((select id from _p where titulo = 'Guiar a los jurados al Salón Azul' and orden = 1), true);
+select public.marcar_paso((select id from _p where titulo = 'Guiar a los jurados al Salón Azul' and orden = 1), false);
+insert into resultados (prueba, esperado, obtenido) select 'R6: marcar y desmarcar deja la tarea iniciada', 'iniciada', case when iniciada_en is not null then 'iniciada' else 'no iniciada' end
   from public.tareas where titulo = 'Guiar a los jurados al Salón Azul';
 select pg_temp.intenta('Ana no se pone como completadora con un update directo (R24)', $q$update public.tareas set completada_por = auth.uid() where titulo = 'Guiar a los jurados al Salón Azul'$q$);
 
 -- ───────── Administrador
-select pg_temp.como('guandinangoapauki+admin@gmail.com');
-insert into resultados select 'El administrador ve todas las tareas (R27)', '7', count(*)::text from public.tareas;
+select pg_temp.como('admin');
+insert into resultados (prueba, esperado, obtenido) select 'El administrador ve todas las tareas (R27)', (select count(*) from _t)::text, count(*)::text from public.tareas where not eliminada;
 select pg_temp.intenta('El administrador no edita una tarea en ejecución (R7)', $q$update public.tareas set titulo = 'Cambio' where titulo = 'Guiar a los jurados al Salón Azul'$q$);
 select pg_temp.intenta('El administrador no edita una completada (R16)', $q$update public.tareas set titulo = 'Cambio' where titulo = 'Colocar señalética de baños'$q$);
 select pg_temp.intenta('guardar_tarea rechaza una tarea en ejecución (R7)', $q$select public.guardar_tarea((select id from public.tareas where titulo = 'Guiar a los jurados al Salón Azul'), 'x', now() + interval '1 day', (select id from public.lugares limit 1), false, null, '[{"texto":"a"}]', null)$q$);
+select pg_temp.intenta('El administrador no marca pasos directo en la tabla (R6)', $q$update public.pasos set hecho = true$q$);
+select pg_temp.intenta('El administrador no reordena pasos de una tarea en ejecución (R7)', $q$update public.pasos set orden = 9 where tarea_id = (select id from _t where titulo = 'Guiar a los jurados al Salón Azul')$q$);
+select pg_temp.intenta('El administrador no agrega pasos a una tarea en ejecución (R7)', $q$insert into public.pasos (tarea_id, orden, texto) select id, 9, 'Paso extra' from _t where titulo = 'Guiar a los jurados al Salón Azul'$q$);
+select pg_temp.intenta('El administrador no escribe las observaciones del staff (R22)', $q$update public.tareas set observaciones = 'Falsa' where titulo = 'Armar el registro de equipos'$q$);
+select pg_temp.intenta('El administrador no marca quién completó (R24)', $q$update public.tareas set completada_por = auth.uid() where titulo = 'Armar el registro de equipos'$q$);
 select pg_temp.intenta('Nadie borra tareas (R21)', $q$delete from public.tareas$q$);
-select pg_temp.intenta('No se asigna staff no disponible (R15): Luis a las 09:00', $q$select public.guardar_tarea(null, 'Abrir la puerta principal', '2026-12-15 09:00 America/Guayaquil', (select id from public.lugares limit 1), false, null, '[{"texto":"Abrir"}]', array[(select id from _u where correo = 'guandinangoapauki+staff2@gmail.com')])$q$);
+select pg_temp.intenta('No se asigna staff no disponible (R15): Luis a las 09:00', $q$select public.guardar_tarea(null, 'Abrir la puerta principal', '2026-12-15 09:00 America/Guayaquil', (select id from public.lugares limit 1), false, null, '[{"texto":"Abrir"}]', array[pg_temp.id_de('staff2')])$q$);
+select pg_temp.intenta('guardar_tarea pide al menos un paso (R8)', $q$select public.guardar_tarea(null, 'Tarea sin pasos', now() + interval '1 day', (select id from public.lugares limit 1), false, null, '[{"texto":"  "}]', null)$q$);
 select pg_temp.intenta('Lugar repetido sin tildes ni mayúsculas (R31)', $q$insert into public.lugares (nombre) values ('  salon   AZUL ')$q$);
 select pg_temp.intenta('El administrador no ejecuta tareas', $q$select public.marcar_paso((select id from public.pasos limit 1), true)$q$);
-insert into resultados select 'El administrador crea una tarea válida con guardar_tarea', 'creada',
+select pg_temp.intenta('El administrador no se desactiva a sí mismo', $q$update public.perfiles set activo = false where id = auth.uid()$q$);
+select pg_temp.intenta('El administrador no se quita su perfil', $q$update public.perfiles set perfil = 'staff' where id = auth.uid()$q$);
+select pg_temp.intenta('El correo del perfil no se cambia desde la API', $q$update public.perfiles set correo = 'otro@ejemplo.com' where id = pg_temp.id_de('staff2')$q$);
+insert into resultados (prueba, esperado, obtenido) select 'El administrador crea una tarea válida con guardar_tarea', 'creada',
   case when public.guardar_tarea(null, 'Cerrar el Teatro Shakespeare', '2026-12-14 17:00 America/Guayaquil', (select id from public.lugares where nombre = 'Teatro Shakespeare'), false, null,
-    '[{"texto":"Apagar las luces"},{"texto":"Cerrar con llave"}]', array[(select id from _u where correo = 'guandinangoapauki+staff@gmail.com')]) is not null then 'creada' else 'no' end;
+    '[{"texto":"Apagar las luces"},{"texto":"Cerrar con llave"}]', array[pg_temp.id_de('staff')]) is not null then 'creada' else 'no' end;
+
+-- ───────── R28: dos finalizaciones de la misma tarea
+reset role;
+create temporary table _n on commit drop as
+  select p.id from public.pasos p join public.tareas t on t.id = p.tarea_id where t.titulo = 'Cerrar el Teatro Shakespeare';
+grant select on _n to authenticated;
+select pg_temp.como('staff');
+select public.marcar_paso(id, true) from _n;
+select pg_temp.logra('Ana finaliza su tarea con todos los pasos', $q$select public.finalizar_tarea((select id from public.tareas where titulo = 'Cerrar el Teatro Shakespeare'), 'Todo cerrado')$q$);
+select pg_temp.intenta('La misma tarea no se finaliza dos veces (R28)', $q$select public.finalizar_tarea((select id from public.tareas where titulo = 'Cerrar el Teatro Shakespeare'), null)$q$);
+select pg_temp.intenta('Ana no desmarca pasos de una tarea completada', $q$select public.marcar_paso((select id from _n limit 1), false)$q$);
+
+-- ───────── R7 y R25 en una tarea vencida que ya empezó
+reset role;
+-- Preparación: la tarea venció hace una hora (sus responsables quedan disponibles a cualquier hora para la prueba).
+update public.perfiles set disponible_desde = 0, disponible_hasta = 24
+  where id in (select perfil_id from public.tarea_responsables r join _t on _t.id = r.tarea_id where _t.titulo = 'Guiar a los jurados al Salón Azul');
+select set_config('app.desde_funcion', 'si', true);
+update public.tareas set vence = now() - interval '1 hour' where titulo = 'Guiar a los jurados al Salón Azul';
+select set_config('app.desde_funcion', '', true);
+select pg_temp.como('admin');
+select pg_temp.intenta('Una vencida en ejecución no se elimina (R7)', $q$update public.tareas set eliminada = true where titulo = 'Guiar a los jurados al Salón Azul'$q$);
+select pg_temp.intenta('Una vencida en ejecución no cambia su título (R7)', $q$update public.tareas set titulo = 'Cambio' where titulo = 'Guiar a los jurados al Salón Azul'$q$);
+select pg_temp.logra('Una vencida en ejecución se reprograma con guardar_tarea (R25)', $q$select public.guardar_tarea((select id from public.tareas where titulo = 'Guiar a los jurados al Salón Azul'),
+  'Título ignorado', '2026-12-14 15:00 America/Guayaquil', (select lugar_id from public.tareas where titulo = 'Guiar a los jurados al Salón Azul'), false, null, '[]',
+  array(select perfil_id from public.tarea_responsables r join public.tareas t on t.id = r.tarea_id where t.titulo = 'Guiar a los jurados al Salón Azul'))$q$);
+insert into resultados (prueba, esperado, obtenido) select 'Al reprogramar se conservan título y avance (R25)', 'Guiar a los jurados al Salón Azul · iniciada',
+  titulo || ' · ' || case when iniciada_en is not null then 'iniciada' else 'no iniciada' end
+  from public.tareas where id = (select id from _t where titulo = 'Guiar a los jurados al Salón Azul');
+
+-- ───────── Alta de usuarios: el perfil de administrador no lo elige quien se registra
+reset role;
+insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
+  values (gen_random_uuid(), 'intruso@ejemplo.com', '{"nombre":"Intruso","perfil":"admin"}', '{}');
+insert into resultados (prueba, esperado, obtenido) select 'Pedir «admin» en los datos del registro crea un perfil de staff', 'staff', perfil
+  from public.perfiles where correo = 'intruso@ejemplo.com';
+
+-- ───────── Usuario desactivado
+update public.perfiles set activo = false where id = pg_temp.id_de('staff2');
+select pg_temp.como('staff2');
+insert into resultados (prueba, esperado, obtenido) select 'Un usuario desactivado no ve tareas', '0', count(*)::text from public.tareas;
+select pg_temp.intenta('Un usuario desactivado no marca pasos', $q$select public.marcar_paso((select id from _p where titulo = 'Revisar sonido y proyector' limit 1), true)$q$);
 
 -- ───────── Sin sesión
 reset role;
 select set_config('request.jwt.claims', '', true);
 set local role anon;
-insert into resultados select 'Sin sesión no se ve ninguna tarea', '0', count(*)::text from public.tareas;
+insert into resultados (prueba, esperado, obtenido) select 'Sin sesión no se ve ninguna tarea', '0', count(*)::text from public.tareas;
 reset role;
 
-select * from resultados;
+select n, case when obtenido = esperado or (esperado = 'bloqueado' and obtenido like 'bloqueado%') then 'ok' else 'FALLA' end as estado,
+  prueba, esperado, obtenido
+from resultados order by n;
 rollback;
