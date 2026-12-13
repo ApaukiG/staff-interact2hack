@@ -1,7 +1,7 @@
 # 06 · Recuperar y cambiar la contraseña
 
-**Estado:** En revisión
-**Rama:** `spec/06-contrasenas` · **PR:** pendiente
+**Estado:** Hecha
+**Rama:** `spec/06-contrasenas` · **PR:** #12
 **Historias:** HU-02 y HU-03 (`docs/backlog/E1-acceso.md`)
 
 ## 1. Historia

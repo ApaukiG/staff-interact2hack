@@ -1,7 +1,7 @@
 # 03 · Base de datos, seguridad e inicio de sesión
 
-**Estado:** En revisión
-**Rama:** `spec/03-supabase` · **PR:** pendiente
+**Estado:** Hecha
+**Rama:** `spec/03-supabase` · **PR:** #6
 **Historias:** HU-01 (`docs/backlog/E1-acceso.md`) y la persistencia de HU-07 a HU-09, HU-11 a HU-16 y HU-18
 
 ## 1. Historia
