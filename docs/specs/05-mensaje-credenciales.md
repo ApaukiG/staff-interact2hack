@@ -1,7 +1,7 @@
 # 05 · Mensaje con las credenciales para WhatsApp
 
-**Estado:** En revisión
-**Rama:** `spec/05-mensaje-credenciales` · **PR:** pendiente
+**Estado:** Hecha
+**Rama:** `spec/05-mensaje-credenciales` · **PR:** #9
 **Historias:** HU-04, criterio «recibe sus credenciales» (`docs/backlog/E2-usuarios.md`)
 
 ## 1. Historia
