@@ -6,6 +6,7 @@ import { Aviso } from './Aviso'
  * Editor «Lugares del evento» dentro del formulario de tarea (R31, C-03; DESIGN.md §7.2, variante Lugar).
  * Agrega lugares y les cambia el nombre sin perder lo escrito en el formulario.
  * Vive dentro de un <form>: Enter no envía la tarea, solo hace la acción de su fila.
+ * El error de un campo se borra en cuanto se vuelve a escribir en él.
  */
 export function EditorLugares({ alAgregar, alCerrar }: { alAgregar: (id: string) => void; alCerrar: () => void }) {
   const { lugares, agregarLugar, renombrarLugar } = useTareas()
@@ -55,7 +56,7 @@ export function EditorLugares({ alAgregar, alCerrar }: { alAgregar: (id: string)
             <div className="fila-paso">
               <input aria-label={`Nombre del lugar ${i + 1}`} value={valor}
                 aria-describedby={error ? `${base}-error-${l.id}` : undefined}
-                onChange={(e) => { setNombres((n) => ({ ...n, [l.id]: e.target.value })); setExito('') }}
+                onChange={(e) => { setNombres((n) => ({ ...n, [l.id]: e.target.value })); setErrores((er) => ({ ...er, [l.id]: '' })); setExito('') }}
                 onKeyDown={conEnter(() => guardar(l.id, l.nombre))} />
               <button type="button" className="boton secundario chico" aria-disabled={!cambio}
                 aria-label={`Guardar el nombre de ${l.nombre}`}
@@ -71,7 +72,7 @@ export function EditorLugares({ alAgregar, alCerrar }: { alAgregar: (id: string)
         <div className="fila-paso">
           <input id={`${base}-nuevo`} autoFocus value={nuevo} placeholder="Por ejemplo, Da Vinci 105"
             aria-describedby={errores.nuevo ? `${base}-error-nuevo` : undefined}
-            onChange={(e) => { setNuevo(e.target.value); setExito('') }} onKeyDown={conEnter(agregar)} />
+            onChange={(e) => { setNuevo(e.target.value); setErrores((er) => ({ ...er, nuevo: '' })); setExito('') }} onKeyDown={conEnter(agregar)} />
           <button type="button" className="boton secundario chico" onClick={agregar}>Agregar</button>
         </div>
         {errores.nuevo && <span id={`${base}-error-nuevo`} className="mensaje">{errores.nuevo}</span>}
