@@ -1,7 +1,7 @@
 # 02 · Gestión de lugares desde el formulario de tarea
 
-**Estado:** En revisión
-**Rama:** `spec/02-lugares` · **PR:** pendiente
+**Estado:** Hecha
+**Rama:** `spec/02-lugares` · **PR:** #5
 **Historias:** HU-11 (`docs/backlog/E3-tareas.md`)
 
 ## 1. Historia

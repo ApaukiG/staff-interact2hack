@@ -10,7 +10,7 @@ Una spec por funcionalidad, en `docs/specs/NN-slug.md`, con su rama `spec/NN-slu
 | Spec | Historias | Estado | PR |
 | --- | --- | --- | --- |
 | [01 · Observaciones del organizador](01-observaciones-admin.md) | HU-10 | Hecha | #4 |
-| [02 · Gestión de lugares](02-lugares.md) | HU-11 | En curso | — |
+| [02 · Gestión de lugares](02-lugares.md) | HU-11 | Hecha | #5 |
 
 ## Plantilla
 
