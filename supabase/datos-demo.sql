@@ -1,18 +1,25 @@
 -- Datos de demostración del Interact2Hack (spec 03). No es una migración: se carga una vez en el SQL Editor.
 -- Requiere los usuarios de prueba creados en Authentication (sus correos se buscan aquí; no hay ids fijos).
+-- Antes de ejecutarlo, cambia los dos correos de ejemplo por los de tus usuarios de staff (no se suben al repositorio).
 -- Las horas son de Ecuador y rodean la presentación final del lunes 14 de diciembre de 2026 (12:00–14:00).
 
 begin;
 
 create temporary table _ids on commit drop as
 select
-  (select id from public.perfiles where correo = 'guandinangoapauki+staff@gmail.com')  as ana,
-  (select id from public.perfiles where correo = 'guandinangoapauki+staff2@gmail.com') as luis,
+  (select id from public.perfiles where correo = 'correo-de-ana@ejemplo.com')  as ana,
+  (select id from public.perfiles where correo = 'correo-de-luis@ejemplo.com') as luis,
   (select id from public.lugares where nombre = 'Casa Blanca')                 as casa_blanca,
   (select id from public.lugares where nombre = 'Salón Azul')                  as salon_azul,
   (select id from public.lugares where nombre = 'Da Vinci')                    as da_vinci,
   (select id from public.lugares where nombre = 'Teatro Calderón de la Barca') as calderon,
   (select id from public.lugares where nombre = 'Teatro Shakespeare')          as shakespeare;
+
+do $$ begin
+  if exists (select 1 from _ids where ana is null or luis is null) then
+    raise exception 'No encuentro a los usuarios de staff: revisa los correos de arriba.';
+  end if;
+end $$;
 
 -- Crea una tarea con sus pasos y responsables. Devuelve su id.
 create function pg_temp.tarea(p_titulo text, p_vence text, p_lugar uuid, p_urgente boolean, p_obs text,

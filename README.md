@@ -19,8 +19,9 @@ Requisitos: Node.js 22 o superior y un proyecto de Supabase.
 3. En el proyecto de Supabase:
    - aplica las migraciones de `supabase/migrations/` en orden;
    - en *Authentication → Sign In / Providers*, desactiva «Allow new users to sign up» (R1: no hay registro público);
-   - crea los usuarios en *Authentication → Users*; cada uno recibe un perfil de staff automáticamente, y el administrador se marca con `perfil = 'admin'` en la tabla `perfiles`;
-   - opcional: carga `supabase/datos-demo.sql` para tener tareas de ejemplo.
+   - crea los usuarios en *Authentication → Users*; cada uno recibe un perfil de staff automáticamente. El primer administrador se marca desde el *SQL Editor* con `update public.perfiles set perfil = 'admin' where correo = '…'` (desde la app nadie puede darse ese perfil);
+   - opcional: carga `supabase/datos-demo.sql` para tener tareas de ejemplo, después de poner arriba los correos de tus usuarios de staff;
+   - opcional: ejecuta `supabase/pruebas-rls.sql` (también con tus correos arriba). Revisa permisos dentro de una transacción que se deshace y cada fila debe salir «ok».
 4. `npm run dev` y abre `http://localhost:5173`.
 
 Las credenciales de los usuarios de prueba (un administrador y un miembro del staff) se entregan por D2L; **no** están en este repositorio.
