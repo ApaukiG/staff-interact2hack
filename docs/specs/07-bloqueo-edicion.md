@@ -89,15 +89,16 @@ Componentes del DESIGN.md §7 que usa: Insignia y Marca de tiempo (§7.3, §7.4)
 
 ## 7. Resultados
 
-Verificado el 14 de diciembre de 2026 por el agente, en su propio entorno (sin acceso al proyecto de Supabase ni a un navegador).
+Verificado el 14 de diciembre de 2026 por el agente: primero en su propio entorno y, con el permiso de Pedro, en el proyecto de Supabase, donde aplicó la migración. No tuvo un navegador.
 
 | # | Resultado | Evidencia |
 | --- | --- | --- |
 | V-1 | ✅ | `npm run build` sin errores |
 | V-2 | ✅ | `npm run lint` (oxlint) sin errores ni advertencias |
 | V-3 | ✅ | Postgres 16 local con todas las migraciones y `datos-demo.sql`: 84 pruebas «ok», 0 fallas (66 de antes y 18 nuevas de R17) |
-| V-4 a V-8 | Pendiente | Necesitan la migración aplicada en Supabase y dos administradores; los hace Pedro |
-| V-9 | Pendiente | Asesor de seguridad, después de aplicar la migración |
+| V-3 en Supabase | ✅ | Migración aplicada el 14 dic. Prueba de R17 en una transacción que se deshace (sin datos basura): 12 de 12 «ok» (A toma; B no toma, no guarda, no cambia pasos ni escribe la marca; el staff no ve ni toma marcas y sí marca pasos; el dueño guarda y suelta; sin sesión no toma). Después: 0 marcas, nada cambió |
+| V-4 a V-8 | Pendiente | Dos navegadores con dos administradores activos; hoy hay uno solo activo. Los hace Pedro |
+| V-9 | ✅ | Asesor de seguridad: sin errores. Solo el aviso de siempre de funciones `security definer` que llama un usuario con sesión, ahora también para `tomar_edicion` y `soltar_edicion`; es a propósito, como `guardar_tarea`: cada una comprueba que sea administrador |
 | V-10 | Pendiente | Capturas junto a `07-bloqueo-edicion/wireframes/` |
 
 Revisión adversarial (un agente aparte, solo lectura, sobre el diff contra la spec, el PRD y el DESIGN.md):
@@ -118,8 +119,8 @@ Revisión adversarial (un agente aparte, solo lectura, sobre el diff contra la s
 
 Para Pedro, en este orden:
 
-1. Aplicar `supabase/migrations/20261214000008_bloqueo_edicion.sql` en Supabase (*SQL Editor*) **antes** de unir el PR, y correr `supabase/pruebas-rls.sql`.
-2. Probar V-4 a V-8 con dos administradores en dos navegadores (hace falta un segundo usuario administrador) y revisar el asesor de seguridad (V-9).
+1. ~~Aplicar la migración en Supabase~~: hecho el 14 dic.
+2. Probar V-4 a V-8 con dos administradores en dos navegadores (hace falta un segundo administrador activo).
 3. Tomar las capturas del tablero y del formulario junto a sus wireframes (V-10) y completar esta sección.
 
 Fuera de esta spec: quitarle la marca a otro administrador (S-07-2 lo descarta), el desfase de reloj del tablero (DT-20) y la excepción al eliminar usuarios (DT-21).
