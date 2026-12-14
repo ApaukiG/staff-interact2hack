@@ -7,6 +7,7 @@ import type { PasoChecklist, Tarea } from '../data/tipos'
 import { EstadoCargando } from '../components/EstadoCargando'
 import { ir } from '../state/ruta'
 import { useTareas } from '../state/contexto'
+import { useEdicion } from '../state/edicion'
 import { AdminMarco } from './AdminMarco'
 
 // datetime-local trabaja con hora local sin zona.
@@ -18,6 +19,11 @@ const aLocal = (iso: string) => {
 // Los pasos nuevos llevan «nuevo-» para que la base de datos les asigne su id.
 let siguiente = 0
 const nuevoPaso = (): PasoChecklist => ({ id: `nuevo-${++siguiente}`, texto: '', hecho: false })
+
+const primerNombre = (nombre: string) => nombre.split(' ')[0]
+/** S-07-4: otro administrador tomó la tarea mientras no se pudo renovar la marca. */
+const textoPerdida = (por: string) =>
+  `Ahora ${primerNombre(por)} está editando esta tarea, porque no se pudo renovar tu edición a tiempo. Tus cambios no se pueden guardar: vuelve al tablero.`
 
 /** E3 · Crear, editar y reasignar tareas. Espera a que lleguen los datos antes de armar el formulario. */
 export function FormTarea({ id }: { id?: string }) {
@@ -42,6 +48,9 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [guardando, setGuardando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState('')
+  // R17: una tarea existente que todavía se puede editar o reasignar se abre con la marca «En edición».
+  const estadoAlAbrir = original ? estadoDe(original, ahora) : undefined
+  const edicion = useEdicion(original && estadoAlAbrir !== 'ejecucion' && estadoAlAbrir !== 'completada' ? original.id : undefined)
   const elegirLugar = (id: string) => {
     setLugarId(id)
     setErrores(({ lugar: _resuelto, ...resto }) => resto)
@@ -51,12 +60,26 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
     return <AdminMarco><Aviso tipo="error">Esa tarea no existe.</Aviso><a className="boton secundario" href="#/admin">Volver al tablero</a></AdminMarco>
   }
 
-  const estado = original ? estadoDe(original, ahora) : undefined
+  const estado = estadoAlAbrir
   // R7 y R16: una tarea en ejecución o completada no se edita.
   if (estado === 'ejecucion' || estado === 'completada') {
     return (
       <AdminMarco>
         <Aviso tipo="info">«{original!.titulo}» está {estado === 'ejecucion' ? 'en ejecución' : 'completada'} y no se puede editar ni eliminar.</Aviso>
+        <a className="boton secundario" href="#/admin">Volver al tablero</a>
+      </AdminMarco>
+    )
+  }
+
+  // R17: mientras se pide la marca, el formulario espera; si otro administrador la tiene, no se abre (S-07-2).
+  if (edicion.tipo === 'pidiendo') return <AdminMarco><EstadoCargando /></AdminMarco>
+  if (edicion.tipo === 'ocupada') {
+    return (
+      <AdminMarco>
+        <a className="volver" href="#/admin"><Icono nombre="atras" />Tablero</a>
+        <p className="kicker">{estado === 'vencida' ? 'Reasignar tarea vencida' : 'Editar tarea'}</p>
+        <h1 className="titulo-pantalla">{original!.titulo}</h1>
+        <Aviso tipo="info">Esta tarea está en edición por {primerNombre(edicion.por)}. Se abrirá sola cuando la suelte.</Aviso>
         <a className="boton secundario" href="#/admin">Volver al tablero</a>
       </AdminMarco>
     )
@@ -90,6 +113,7 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
     setErrores(e)
     setErrorGeneral('')
     if (Object.keys(e).length) return
+    if (edicion.tipo === 'perdida') return setErrorGeneral(textoPerdida(edicion.por)) // S-07-4
     setGuardando(true)
     const fallo = await guardarTarea({
       id: original?.id,
@@ -108,6 +132,7 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
   }
 
   const eliminar = async () => {
+    if (edicion.tipo === 'perdida') return setErrorGeneral(textoPerdida(edicion.por)) // S-07-4
     if (!original || !window.confirm(`¿Eliminar «${original.titulo}»?`)) return
     const fallo = await eliminarTarea(original.id)
     if (fallo) return setErrorGeneral(fallo)
@@ -128,6 +153,10 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
       <h1 className="titulo-pantalla">{original ? original.titulo : 'Crear tarea'}</h1>
 
       {errorGeneral && <div role="alert"><Aviso tipo="error">{errorGeneral}</Aviso></div>}
+      {edicion.tipo === 'perdida' && !errorGeneral && <Aviso tipo="error">{textoPerdida(edicion.por)}</Aviso>}
+      {edicion.tipo === 'sin-comprobar' && (
+        <Aviso tipo="info">No se pudo comprobar si otro administrador está editando esta tarea. Si alguien más la tiene abierta, no se podrá guardar.</Aviso>
+      )}
       <form className="formulario" onSubmit={guardar} noValidate>
         <div className="columna">
           {soloReasignar && (
