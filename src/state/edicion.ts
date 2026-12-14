@@ -11,20 +11,29 @@ export type EstadoEdicion =
   | { tipo: 'perdida'; por: string } // la tenía, no se pudo renovar a tiempo y otro la tomó (S-07-4)
   | { tipo: 'sin-comprobar' } // no se pudo pedir (sin conexión): la base de datos igual protege la tarea
 
+// Las llamadas de una misma tarea van en fila: si el formulario se cierra y se vuelve a abrir enseguida,
+// el «soltar» del anterior nunca llega después del «tomar» del nuevo.
+const fila = new Map<string, Promise<unknown>>()
+function enFila<T>(tareaId: string, llamada: () => Promise<T>): Promise<T> {
+  const r = (fila.get(tareaId) ?? Promise.resolve()).then(llamada, llamada)
+  fila.set(tareaId, r.catch(() => {}))
+  return r
+}
+
 /**
  * R17: toma la marca de edición de la tarea mientras el formulario está abierto, la renueva cada 30 segundos
  * (S-07-1) y la suelta al guardar, cancelar o salir (S-07-5). Si otro administrador la tiene, vuelve a pedirla
  * cuando la suelta, para que el formulario se abra solo.
  */
 export function useEdicion(tareaId: string | undefined): EstadoEdicion {
-  const { tomarEdicion, soltarEdicion, ediciones, usuario, ahora } = useTareas()
+  const { tomarEdicion, soltarEdicion, reintentar, ediciones, usuario, ahora } = useTareas()
   // La respuesta guarda de qué tarea es: si cambia la tarea, se vuelve a «pidiendo» sin esperar al efecto.
   const [respuesta, setRespuesta] = useState<{ id: string; estado: EstadoEdicion }>()
   const estado: EstadoEdicion = !tareaId ? { tipo: 'libre' } : respuesta?.id === tareaId ? respuesta.estado : { tipo: 'pidiendo' }
 
   // Las funciones del contexto cambian en cada render: se guardan en refs para no reiniciar el efecto.
-  const acciones = useRef({ tomarEdicion, soltarEdicion })
-  useEffect(() => { acciones.current = { tomarEdicion, soltarEdicion } })
+  const acciones = useRef({ tomarEdicion, soltarEdicion, reintentar })
+  useEffect(() => { acciones.current = { tomarEdicion, soltarEdicion, reintentar } })
   const pedir = useRef<() => void>(() => {})
 
   useEffect(() => {
@@ -33,13 +42,15 @@ export function useEdicion(tareaId: string | undefined): EstadoEdicion {
     let tengo = false
     let perdida = false
     const setEstado = (e: EstadoEdicion) => setRespuesta({ id: tareaId, estado: e })
+    const tomar = () => enFila(tareaId, () => acciones.current.tomarEdicion(tareaId))
+    const soltar = () => void enFila(tareaId, () => acciones.current.soltarEdicion(tareaId))
 
     const pedirMarca = async () => {
       if (perdida) return
-      const r = await acciones.current.tomarEdicion(tareaId)
+      const r = await tomar()
       if (!vivo) {
         // El formulario se cerró mientras se pedía: si la marca llegó a ser nuestra, se suelta.
-        if (!r.error && !r.ocupadaPor) void acciones.current.soltarEdicion(tareaId)
+        if (!r.error && !r.ocupadaPor) soltar()
         return
       }
       if (r.error) {
@@ -52,21 +63,30 @@ export function useEdicion(tareaId: string | undefined): EstadoEdicion {
         else setEstado({ tipo: 'ocupada', por: r.ocupadaPor })
         return
       }
-      tengo = true
+      if (!tengo) {
+        // Recién tomada: se leen los datos de nuevo para no editar una versión vieja (el otro administrador pudo guardar).
+        tengo = true
+        await acciones.current.reintentar()
+        if (!vivo) return
+      }
       setEstado({ tipo: 'mia' })
     }
     pedir.current = () => void pedirMarca()
 
     void pedirMarca()
     const renovar = window.setInterval(() => void pedirMarca(), RENOVAR_EDICION_MS) // S-07-1
-    const alSalir = () => { if (tengo) void acciones.current.soltarEdicion(tareaId) } // S-07-5: si no alcanza, caduca
+    const alSalir = () => { if (tengo) soltar() } // S-07-5: si no alcanza, caduca
+    // Si la página vuelve desde la memoria del navegador, la marca ya se soltó: se pide de nuevo.
+    const alVolver = (ev: PageTransitionEvent) => { if (ev.persisted && tengo) void pedirMarca() }
     window.addEventListener('pagehide', alSalir)
+    window.addEventListener('pageshow', alVolver)
     return () => {
       vivo = false
       window.clearInterval(renovar)
       window.removeEventListener('pagehide', alSalir)
+      window.removeEventListener('pageshow', alVolver)
       pedir.current = () => {}
-      if (tengo) void acciones.current.soltarEdicion(tareaId)
+      if (tengo) soltar()
     }
   }, [tareaId])
 

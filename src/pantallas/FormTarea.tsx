@@ -7,7 +7,7 @@ import type { PasoChecklist, Tarea } from '../data/tipos'
 import { EstadoCargando } from '../components/EstadoCargando'
 import { ir } from '../state/ruta'
 import { useTareas } from '../state/contexto'
-import { useEdicion } from '../state/edicion'
+import { useEdicion, type EstadoEdicion } from '../state/edicion'
 import { AdminMarco } from './AdminMarco'
 
 // datetime-local trabaja con hora local sin zona.
@@ -25,47 +25,26 @@ const primerNombre = (nombre: string) => nombre.split(' ')[0]
 const textoPerdida = (por: string) =>
   `Ahora ${primerNombre(por)} está editando esta tarea, porque no se pudo renovar tu edición a tiempo. Tus cambios no se pueden guardar: vuelve al tablero.`
 
-/** E3 · Crear, editar y reasignar tareas. Espera a que lleguen los datos antes de armar el formulario. */
+/**
+ * E3 · Crear, editar y reasignar tareas. Espera a que lleguen los datos y, si es una tarea existente,
+ * a tener la marca «En edición» (R17) antes de armar el formulario, para que sus campos salgan de los datos al día.
+ */
 export function FormTarea({ id }: { id?: string }) {
-  const { tareas, cargando } = useTareas()
+  const { tareas, cargando, ahora } = useTareas()
+  const original = id ? tareas.find((t) => t.id === id) : undefined
+  const estado = original ? estadoDe(original, ahora) : undefined
+  // R7 y R16: una tarea en ejecución o completada no se edita, así que no pide marca.
+  const editable = !!original && estado !== 'ejecucion' && estado !== 'completada'
+  const edicion = useEdicion(!cargando && editable ? original.id : undefined)
+
   if (cargando) return <AdminMarco><EstadoCargando /></AdminMarco>
-  return <Formulario original={id ? tareas.find((t) => t.id === id) : undefined} buscado={id} />
-}
-
-function Formulario({ original, buscado }: { original?: Tarea; buscado?: string }) {
-  const { lugares, usuarios, ahora, guardarTarea, eliminarTarea } = useTareas()
-  const id = buscado
-
-  const [titulo, setTitulo] = useState(original?.titulo ?? '')
-  const [vence, setVence] = useState(original ? aLocal(original.vence) : aLocal(new Date(ahora + 2 * 3_600_000).toISOString()))
-  const [lugarId, setLugarId] = useState(original?.lugarId ?? '')
-  const [editandoLugares, setEditandoLugares] = useState(false)
-  const botonLugares = useRef<HTMLButtonElement>(null)
-  const [pasos, setPasos] = useState<PasoChecklist[]>(original?.checklist ?? [nuevoPaso()])
-  const [responsables, setResponsables] = useState<string[]>(original?.responsables ?? [])
-  const [urgente, setUrgente] = useState(original?.urgente ?? false)
-  const [observacionesAdmin, setObservacionesAdmin] = useState(original?.observacionesAdmin ?? '')
-  const [errores, setErrores] = useState<Record<string, string>>({})
-  const [guardando, setGuardando] = useState(false)
-  const [errorGeneral, setErrorGeneral] = useState('')
-  // R17: una tarea existente que todavía se puede editar o reasignar se abre con la marca «En edición».
-  const estadoAlAbrir = original ? estadoDe(original, ahora) : undefined
-  const edicion = useEdicion(original && estadoAlAbrir !== 'ejecucion' && estadoAlAbrir !== 'completada' ? original.id : undefined)
-  const elegirLugar = (id: string) => {
-    setLugarId(id)
-    setErrores(({ lugar: _resuelto, ...resto }) => resto)
-  }
-
   if (id && !original) {
     return <AdminMarco><Aviso tipo="error">Esa tarea no existe.</Aviso><a className="boton secundario" href="#/admin">Volver al tablero</a></AdminMarco>
   }
-
-  const estado = estadoAlAbrir
-  // R7 y R16: una tarea en ejecución o completada no se edita.
-  if (estado === 'ejecucion' || estado === 'completada') {
+  if (original && !editable) {
     return (
       <AdminMarco>
-        <Aviso tipo="info">«{original!.titulo}» está {estado === 'ejecucion' ? 'en ejecución' : 'completada'} y no se puede editar ni eliminar.</Aviso>
+        <Aviso tipo="info">«{original.titulo}» está {estado === 'ejecucion' ? 'en ejecución' : 'completada'} y no se puede editar ni eliminar.</Aviso>
         <a className="boton secundario" href="#/admin">Volver al tablero</a>
       </AdminMarco>
     )
@@ -83,6 +62,29 @@ function Formulario({ original, buscado }: { original?: Tarea; buscado?: string 
         <a className="boton secundario" href="#/admin">Volver al tablero</a>
       </AdminMarco>
     )
+  }
+  return <Formulario original={original} edicion={edicion} />
+}
+
+function Formulario({ original, edicion }: { original?: Tarea; edicion: EstadoEdicion }) {
+  const { lugares, usuarios, ahora, guardarTarea, eliminarTarea } = useTareas()
+  const estado = original ? estadoDe(original, ahora) : undefined
+
+  const [titulo, setTitulo] = useState(original?.titulo ?? '')
+  const [vence, setVence] = useState(original ? aLocal(original.vence) : aLocal(new Date(ahora + 2 * 3_600_000).toISOString()))
+  const [lugarId, setLugarId] = useState(original?.lugarId ?? '')
+  const [editandoLugares, setEditandoLugares] = useState(false)
+  const botonLugares = useRef<HTMLButtonElement>(null)
+  const [pasos, setPasos] = useState<PasoChecklist[]>(original?.checklist ?? [nuevoPaso()])
+  const [responsables, setResponsables] = useState<string[]>(original?.responsables ?? [])
+  const [urgente, setUrgente] = useState(original?.urgente ?? false)
+  const [observacionesAdmin, setObservacionesAdmin] = useState(original?.observacionesAdmin ?? '')
+  const [errores, setErrores] = useState<Record<string, string>>({})
+  const [guardando, setGuardando] = useState(false)
+  const [errorGeneral, setErrorGeneral] = useState('')
+  const elegirLugar = (id: string) => {
+    setLugarId(id)
+    setErrores(({ lugar: _resuelto, ...resto }) => resto)
   }
 
   // R7, R25: vencida que ya empezó → solo vencimiento y responsables; título, lugar, pasos y observaciones quedan como estaban.
