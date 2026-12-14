@@ -89,12 +89,37 @@ Componentes del DESIGN.md §7 que usa: Insignia y Marca de tiempo (§7.3, §7.4)
 
 ## 7. Resultados
 
+Verificado el 14 de diciembre de 2026 por el agente, en su propio entorno (sin acceso al proyecto de Supabase ni a un navegador).
+
 | # | Resultado | Evidencia |
 | --- | --- | --- |
-| V-1 | — | Se completa al verificar |
+| V-1 | ✅ | `npm run build` sin errores |
+| V-2 | ✅ | `npm run lint` (oxlint) sin errores ni advertencias |
+| V-3 | ✅ | Postgres 16 local con todas las migraciones y `datos-demo.sql`: 84 pruebas «ok», 0 fallas (66 de antes y 18 nuevas de R17) |
+| V-4 a V-8 | Pendiente | Necesitan la migración aplicada en Supabase y dos administradores; los hace Pedro |
+| V-9 | Pendiente | Asesor de seguridad, después de aplicar la migración |
+| V-10 | Pendiente | Capturas junto a `07-bloqueo-edicion/wireframes/` |
 
-Revisión adversarial: se completa al revisar.
+Revisión adversarial (un agente aparte, solo lectura, sobre el diff contra la spec, el PRD y el DESIGN.md):
+
+| Hallazgo | Gravedad | Qué se hizo |
+| --- | --- | --- |
+| El formulario que «se abre solo» se armaba con los datos de antes del guardado del otro administrador: al guardar, los pisaba. | Alta | Corregido: el formulario se monta recién con la marca y antes relee los datos (`FormTarea.tsx`, `edicion.ts`). |
+| Al cerrar y abrir rápido la misma tarea, el «soltar» viejo podía llegar después del «tomar» nuevo. | Media | Corregido: tomar y soltar van en fila por tarea (`edicion.ts`). |
+| Mientras A guardaba, B podía tomar la marca y leer datos a medio guardar. | Media | Corregido: el trigger bloquea la fila de la marca hasta el final del guardado; quien la pide espera. |
+| El tablero compara la caducidad con el reloj de la computadora. | Media | Anotado (DT-20). El formulario no depende de eso: la base de datos decide. |
+| Al eliminar un usuario, la función del servidor quita sus asignaciones aunque otra persona tenga la marca. | Media | Anotado (DT-21). Es la única excepción; el administrador que edita ve el cambio al guardar. |
+| Borrar un perfil fallaba si tenía marcas viejas. | Baja | Corregido: `on delete set null`. |
+| Al volver a la página desde la memoria del navegador, la marca ya estaba suelta. | Baja | Corregido: se vuelve a pedir en `pageshow`. |
+| Se podían marcar tareas en ejecución o completadas por la API. | Baja | Corregido: `tomar_edicion` exige `tarea_reasignable` (R7, R16), con prueba nueva. |
+| Si una tarea se borrara de verdad, Realtime avisaría del borrado de su marca sin RLS. | Baja | Sin cambio: las tareas solo se eliminan con `eliminada = true`. |
 
 ## 8. Pendientes
 
-- Se completa al terminar.
+Para Pedro, en este orden:
+
+1. Aplicar `supabase/migrations/20261214000008_bloqueo_edicion.sql` en Supabase (*SQL Editor*) **antes** de unir el PR, y correr `supabase/pruebas-rls.sql`.
+2. Probar V-4 a V-8 con dos administradores en dos navegadores (hace falta un segundo usuario administrador) y revisar el asesor de seguridad (V-9).
+3. Tomar las capturas del tablero y del formulario junto a sus wireframes (V-10) y completar esta sección.
+
+Fuera de esta spec: quitarle la marca a otro administrador (S-07-2 lo descarta), el desfase de reloj del tablero (DT-20) y la excepción al eliminar usuarios (DT-21).
