@@ -1,6 +1,6 @@
-import { Insignia, MarcaTiempo } from '../components/Estado'
+import { Insignia, MarcaEdicion, MarcaTiempo } from '../components/Estado'
 import { Icono } from '../components/Icono'
-import { cuando, estadoDe, GRUPOS, grupoDe, nombreLugar, porVencer } from '../data/reglas'
+import { cuando, edicionDeOtro, estadoDe, GRUPOS, grupoDe, nombreLugar, porVencer } from '../data/reglas'
 import { useTareas } from '../state/contexto'
 import { AdminMarco } from './AdminMarco'
 import { EstadoCargando } from '../components/EstadoCargando'
@@ -8,7 +8,7 @@ import { Aviso } from '../components/Aviso'
 
 /** E5 · Tablero del administrador: todas las tareas (R27), agrupadas por prioridad (R13). */
 export function Tablero() {
-  const { tareas, lugares, ahora, usuarioPorId, cargando } = useTareas()
+  const { tareas, lugares, ediciones, usuario, ahora, usuarioPorId, cargando } = useTareas()
   const visibles = tareas.filter((t) => !t.eliminada) // R21
   const porGrupo = GRUPOS.map((g) => ({
     ...g,
@@ -57,6 +57,10 @@ export function Tablero() {
               {g.tareas.map((t) => {
                 const estado = estadoDe(t, ahora)
                 const bloqueada = estado === 'ejecucion' || estado === 'completada' // R7, R16
+                // R17: otro administrador la está editando.
+                const edicion = bloqueada ? undefined : edicionDeOtro(ediciones, t.id, usuario?.id, ahora)
+                const editor = edicion?.adminId ? usuarioPorId(edicion.adminId)?.nombre.split(' ')[0] ?? 'otro administrador' : undefined
+                const accion = estado === 'no-asignada' || estado === 'vencida' ? 'Asignar' : 'Editar'
                 const nombres = t.responsables.map((r) => usuarioPorId(r)?.nombre.split(' ')[0]).join(', ')
                 return (
                   <tr key={t.id} className={`f f-${g.id}`}>
@@ -67,14 +71,22 @@ export function Tablero() {
                       {nombres || (t.urgente ? 'Todo el staff' : 'Sin responsables')}
                       {t.completadaPor && <span className="pequeno suave bloque-linea">Completó: {usuarioPorId(t.completadaPor)?.nombre}</span>}
                     </td>
-                    <td><div className="fila-flex"><Insignia estado={estado} /><MarcaTiempo tarea={t} ahora={ahora} /></div></td>
+                    <td>
+                      <div className="fila-flex">
+                        <Insignia estado={estado} /><MarcaTiempo tarea={t} ahora={ahora} />
+                        {editor && <MarcaEdicion nombre={editor} id={`edicion-${t.id}`} />}
+                      </div>
+                    </td>
                     <td>
                       {bloqueada ? (
                         <span className="pequeno suave">{estado === 'completada' ? 'Registro' : 'Bloqueada'}</span>
+                      ) : editor ? (
+                        // R17: deshabilitado; el motivo es la marca «En edición por …» de la columna Estado.
+                        <button type="button" className="boton secundario chico" aria-disabled="true" aria-describedby={`edicion-${t.id}`}>
+                          {accion}
+                        </button>
                       ) : (
-                        <a className="boton secundario chico" href={`#/admin/tarea/${t.id}`}>
-                          {estado === 'no-asignada' || estado === 'vencida' ? 'Asignar' : 'Editar'}
-                        </a>
+                        <a className="boton secundario chico" href={`#/admin/tarea/${t.id}`}>{accion}</a>
                       )}
                     </td>
                   </tr>

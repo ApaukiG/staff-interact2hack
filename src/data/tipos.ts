@@ -49,3 +49,12 @@ export interface Tarea {
 
 /** Ciclo de la tarea que muestra la insignia (DESIGN.md §5.1). */
 export type Estado = 'no-asignada' | 'pendiente' | 'ejecucion' | 'vencida' | 'completada'
+
+/** R17: marca «En edición» de una tarea (tabla `ediciones`). Solo la ven los administradores. */
+export interface Edicion {
+  tareaId: string
+  /** Administrador que la está editando; vacío si nadie. */
+  adminId?: string
+  /** Hasta cuándo vale la marca (ISO). Pasado ese momento, la tarea queda libre (S-07-1). */
+  hasta: string
+}

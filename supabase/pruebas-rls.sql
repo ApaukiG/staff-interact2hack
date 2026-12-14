@@ -134,6 +134,63 @@ insert into resultados (prueba, esperado, obtenido) select 'Al reprogramar se co
   titulo || ' · ' || case when iniciada_en is not null then 'iniciada' else 'no iniciada' end
   from public.tareas where id = (select id from _t where titulo = 'Guiar a los jurados al Salón Azul');
 
+-- ───────── Spec 07 · R17: dos administradores no editan la misma tarea a la vez
+reset role;
+-- Un segundo administrador solo para esta prueba (se deshace con el rollback del final).
+insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
+  values (gen_random_uuid(), 'admin-dos@ejemplo.com', '{"nombre":"Admin Dos"}', '{"perfil":"admin"}');
+insert into _u select id, 'admin2' from public.perfiles where correo = 'admin-dos@ejemplo.com';
+select pg_temp.como('admin');
+select public.guardar_tarea(null, 'Probar los micrófonos del Salón Azul', '2026-12-14 17:00 America/Guayaquil',
+  (select id from public.lugares where nombre = 'Salón Azul'), false, null,
+  '[{"texto":"Probar el micrófono inalámbrico"},{"texto":"Cambiar las pilas"}]', array[pg_temp.id_de('staff')]);
+reset role;
+create temporary table _m on commit drop as select id from public.tareas where titulo = 'Probar los micrófonos del Salón Azul';
+grant select on _m to authenticated, anon;
+select pg_temp.como('admin');
+insert into resultados (prueba, esperado, obtenido) select 'El primer administrador toma la marca de edición (R17)', 'tomada',
+  coalesce(public.tomar_edicion((select id from _m)), 'tomada');
+select pg_temp.como('admin2');
+insert into resultados (prueba, esperado, obtenido) select 'Otro administrador no la toma: recibe el nombre de quien edita (R17)',
+  (select nombre from public.perfiles where id = pg_temp.id_de('admin')), coalesce(public.tomar_edicion((select id from _m)), 'tomada');
+insert into resultados (prueba, esperado, obtenido) select 'Otro administrador ve la marca vigente (R17)', '1',
+  count(*)::text from public.ediciones where tarea_id = (select id from _m) and admin_id = pg_temp.id_de('admin') and hasta > now();
+select pg_temp.intenta('Otro administrador no guarda una tarea en edición (R17)', $q$select public.guardar_tarea((select id from _m), 'Cambio', '2026-12-14 17:00 America/Guayaquil',
+  (select id from public.lugares where nombre = 'Salón Azul'), false, null, '[{"texto":"Otro paso"}]', null)$q$);
+select pg_temp.intenta('Otro administrador no elimina una tarea en edición (R17)', $q$update public.tareas set eliminada = true where id = (select id from _m)$q$);
+select pg_temp.intenta('Otro administrador no cambia los pasos de una tarea en edición (R17)', $q$update public.pasos set texto = 'Cambio' where tarea_id = (select id from _m)$q$);
+select pg_temp.intenta('Otro administrador no quita responsables de una tarea en edición (R17)', $q$delete from public.tarea_responsables where tarea_id = (select id from _m)$q$);
+select pg_temp.intenta('Nadie escribe la marca directo en la tabla (R17)', $q$update public.ediciones set admin_id = auth.uid() where tarea_id = (select id from _m)$q$);
+select pg_temp.intenta('Nadie crea marcas directo en la tabla (R17)', $q$insert into public.ediciones (tarea_id, admin_id, hasta) select id, auth.uid(), now() + interval '1 hour' from _t limit 1$q$);
+select pg_temp.intenta('Una tarea completada no se marca en edición (R16, R17)', $q$select public.tomar_edicion((select id from public.tareas where completada_por is not null limit 1))$q$);
+select public.soltar_edicion((select id from _m));
+insert into resultados (prueba, esperado, obtenido) select 'Soltar no quita la marca de otro administrador (S-07-2)', '1',
+  count(*)::text from public.ediciones where tarea_id = (select id from _m) and admin_id = pg_temp.id_de('admin');
+select pg_temp.como('admin');
+select pg_temp.logra('Quien tiene la marca guarda la tarea (R17)', $q$select public.guardar_tarea((select id from _m), 'Probar los micrófonos del Salón Azul', '2026-12-14 17:00 America/Guayaquil',
+  (select id from public.lugares where nombre = 'Salón Azul'), false, 'Las pilas están en la bodega.',
+  '[{"texto":"Probar el micrófono inalámbrico"},{"texto":"Cambiar las pilas"}]', array[pg_temp.id_de('staff')])$q$);
+select public.soltar_edicion((select id from _m));
+select pg_temp.como('admin2');
+insert into resultados (prueba, esperado, obtenido) select 'Al soltarla, otro administrador la toma (R17, S-07-5)', 'tomada',
+  coalesce(public.tomar_edicion((select id from _m)), 'tomada');
+reset role;
+update public.ediciones set hasta = now() - interval '1 second' where tarea_id = (select id from _m);  -- pasaron los 90 segundos
+select pg_temp.como('admin');
+insert into resultados (prueba, esperado, obtenido) select 'Una marca vencida se puede tomar (S-07-1)', 'tomada',
+  coalesce(public.tomar_edicion((select id from _m)), 'tomada');
+reset role;
+create temporary table _mp on commit drop as select id from public.pasos where tarea_id = (select id from _m) and orden = 1;
+grant select on _mp to authenticated;
+select pg_temp.como('staff');
+insert into resultados (prueba, esperado, obtenido) select 'El staff no ve las marcas de edición', '0', count(*)::text from public.ediciones;
+select pg_temp.intenta('El staff no toma marcas de edición', $q$select public.tomar_edicion((select id from _m))$q$);
+select pg_temp.logra('El staff marca pasos aunque un administrador edite la tarea (S-07-3)', $q$select public.marcar_paso((select id from _mp), true)$q$);
+reset role;
+set local role anon;
+select pg_temp.intenta('Sin sesión no se toman marcas de edición', $q$select public.tomar_edicion((select id from _m))$q$);
+reset role;
+
 -- ───────── Alta de usuarios: el perfil de administrador no lo elige quien se registra
 reset role;
 insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { FunctionsFetchError, isAuthRetryableFetchError, type PostgrestError } from '@supabase/supabase-js'
 import { limpiarNombreLugar, limpiarObservaciones, validarNombreLugar, type CampoUsuario } from '../data/reglas'
-import type { Lugar, Perfil, Tarea, Usuario } from '../data/tipos'
+import type { Edicion, Lugar, Perfil, Tarea, Usuario } from '../data/tipos'
 import { llegoPorRecuperacion, recordarRecuperando, supabase } from '../lib/supabase'
 import { Ctx, type Contexto, type ResultadoClave, type TareaAGuardar } from './contexto'
 
@@ -17,6 +17,7 @@ interface FilaTarea {
   pasos: { id: string; orden: number; texto: string; hecho: boolean }[]
   tarea_responsables: { perfil_id: string }[]
 }
+interface FilaEdicion { tarea_id: string; admin_id: string | null; hasta: string }
 
 const aUsuario = (f: FilaPerfil): Usuario => ({
   id: f.id, nombre: f.nombre, correo: f.correo, telefono: f.telefono, perfil: f.perfil,
@@ -32,6 +33,8 @@ const aTarea = (f: FilaTarea): Tarea => ({
   checklist: [...f.pasos].sort((a, b) => a.orden - b.orden).map((p) => ({ id: p.id, texto: p.texto, hecho: p.hecho })),
   responsables: f.tarea_responsables.map((r) => r.perfil_id),
 })
+
+const aEdicion = (f: FilaEdicion): Edicion => ({ tareaId: f.tarea_id, adminId: f.admin_id ?? undefined, hasta: f.hasta })
 
 /** Respuesta de la función de servidor `usuarios` (supabase/functions/usuarios). */
 interface RespuestaUsuarios { errores?: Partial<Record<CampoUsuario, string>>; error?: string }
@@ -87,6 +90,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
   const [errorCarga, setErrorCarga] = useState<string>()
   const [tareas, setTareas] = useState<Tarea[]>([])
   const [lugares, setLugares] = useState<Lugar[]>([])
+  const [ediciones, setEdiciones] = useState<Edicion[]>([]) // R17
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
   const [ahora, setAhora] = useState(() => Date.now())
 
@@ -117,9 +121,18 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       cambiarUsuario(s?.user.id)
       setSesion(s ? 'dentro' : 'fuera')
       // Al salir no queda nada de la sesión anterior en pantalla.
-      if (!s) { setTareas([]); setLugares([]); setUsuarios([]); setCargando(true); setErrorCarga(undefined) }
+      if (!s) { setTareas([]); setLugares([]); setEdiciones([]); setUsuarios([]); setCargando(true); setErrorCarga(undefined) }
     })
     return () => data.subscription.unsubscribe()
+  }, [])
+
+  // R17: marcas «En edición». RLS solo se las entrega al administrador (al staff le llega una lista vacía).
+  // Si fallan, no se marca error de carga: el tablero sigue funcionando y la base de datos igual protege la tarea.
+  const cargarEdiciones = useCallback(async () => {
+    const gen = generacion.current
+    const { data, error } = await supabase.from('ediciones').select('tarea_id, admin_id, hasta')
+    if (gen !== generacion.current || error) return
+    setEdiciones((data as FilaEdicion[]).map(aEdicion))
   }, [])
 
   // Lee todo lo que el usuario puede ver. RLS decide qué filas llegan (R14, R18, R27).
@@ -137,7 +150,8 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     const error = t.error ?? l.error ?? p.error
     setErrorCarga(error ? 'No se pudieron cargar los datos. Revisa tu conexión.' : undefined)
     setCargando(false)
-  }, [])
+    void cargarEdiciones()
+  }, [cargarEdiciones])
 
   // Carga al entrar y se mantiene al día en tiempo real (el tablero ve el avance del staff sin recargar).
   const espera = useRef<number | undefined>(undefined)
@@ -150,6 +164,8 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     for (const tabla of ['tareas', 'pasos', 'lugares']) {
       canal.on('postgres_changes', { event: '*', schema: 'public', table: tabla }, recargar)
     }
+    // R17: una marca que se toma, se renueva o se suelta solo vuelve a leer las marcas, no todo.
+    canal.on('postgres_changes', { event: '*', schema: 'public', table: 'ediciones' }, () => void cargarEdiciones())
     // Primera carga cuando la suscripción ya escucha: así no se pierde ningún cambio entre medio.
     canal.subscribe((estado) => { if (estado === 'SUBSCRIBED' || estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT') void cargar() })
     const alVolver = () => { if (document.visibilityState === 'visible') recargar() }
@@ -161,7 +177,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       window.removeEventListener('online', recargar)
       void supabase.removeChannel(canal)
     }
-  }, [usuarioId, cargar])
+  }, [usuarioId, cargar, cargarEdiciones])
 
   const usuarioPorId = (id: string) => usuarios.find((u) => u.id === id)
 
@@ -173,6 +189,7 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
     reintentar: async () => { await cargar() },
     tareas,
     lugares,
+    ediciones,
     usuarios,
     ahora,
     usuarioPorId,
@@ -232,6 +249,18 @@ export function ProveedorTareas({ children }: { children: ReactNode }) {
       await cargar()
       if (!error && (!data || data.length === 0)) return 'Esta tarea está en ejecución o completada y no se puede eliminar.'
       return mensajeDe(error)
+    },
+
+    // R17: la base de datos decide quién se queda con la marca (bloquea la fila antes de decidir).
+    tomarEdicion: async (tareaId) => {
+      const { data, error } = await supabase.rpc('tomar_edicion', { p_tarea: tareaId })
+      if (error) return { error: mensajeDe(error) }
+      void cargarEdiciones()
+      return { ocupadaPor: (data as string | null) ?? undefined }
+    },
+    soltarEdicion: async (tareaId) => {
+      await supabase.rpc('soltar_edicion', { p_tarea: tareaId })
+      void cargarEdiciones()
     },
 
     // R31: la interfaz valida para dar el mensaje al momento; la base de datos garantiza la unicidad.
