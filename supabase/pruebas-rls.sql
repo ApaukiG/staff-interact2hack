@@ -162,6 +162,7 @@ select pg_temp.intenta('Otro administrador no cambia los pasos de una tarea en e
 select pg_temp.intenta('Otro administrador no quita responsables de una tarea en edición (R17)', $q$delete from public.tarea_responsables where tarea_id = (select id from _m)$q$);
 select pg_temp.intenta('Nadie escribe la marca directo en la tabla (R17)', $q$update public.ediciones set admin_id = auth.uid() where tarea_id = (select id from _m)$q$);
 select pg_temp.intenta('Nadie crea marcas directo en la tabla (R17)', $q$insert into public.ediciones (tarea_id, admin_id, hasta) select id, auth.uid(), now() + interval '1 hour' from _t limit 1$q$);
+select pg_temp.intenta('Una tarea completada no se marca en edición (R16, R17)', $q$select public.tomar_edicion((select id from public.tareas where completada_por is not null limit 1))$q$);
 select public.soltar_edicion((select id from _m));
 insert into resultados (prueba, esperado, obtenido) select 'Soltar no quita la marca de otro administrador (S-07-2)', '1',
   count(*)::text from public.ediciones where tarea_id = (select id from _m) and admin_id = pg_temp.id_de('admin');

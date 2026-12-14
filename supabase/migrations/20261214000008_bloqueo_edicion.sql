@@ -8,7 +8,7 @@
 -- Realtime no aplica RLS a los delete, y así el staff nunca recibe nada de esta tabla.
 create table public.ediciones (
   tarea_id uuid primary key references public.tareas (id) on delete cascade,
-  admin_id uuid references public.perfiles (id),
+  admin_id uuid references public.perfiles (id) on delete set null,
   hasta timestamptz not null default now()
 );
 
@@ -32,6 +32,10 @@ begin
   if not privado.es_admin() then raise exception 'Solo el administrador gestiona tareas.' using errcode = 'P0001'; end if;
   if not exists (select 1 from public.tareas where id = p_tarea and not eliminada) then
     raise exception 'Esa tarea ya no existe.' using errcode = 'P0001';
+  end if;
+  -- R7, R16: una tarea en ejecución o completada no se edita, así que tampoco se marca.
+  if not privado.tarea_reasignable(p_tarea) then
+    raise exception 'Esta tarea ya no se puede editar.' using errcode = 'P0001';
   end if;
   insert into public.ediciones (tarea_id) values (p_tarea) on conflict (tarea_id) do nothing;
   select * into e from public.ediciones where tarea_id = p_tarea for update;
@@ -71,6 +75,8 @@ begin
     v_tarea := new.tarea_id;
   end if;
   if privado.es_admin() then
+    -- Bloquea la marca hasta el final del guardado: quien la pida mientras tanto espera y luego lee los datos nuevos.
+    perform 1 from public.ediciones where tarea_id = v_tarea for share;
     select p.nombre into v_nombre
       from public.ediciones e join public.perfiles p on p.id = e.admin_id
       where e.tarea_id = v_tarea and e.admin_id <> auth.uid() and e.hasta > now();
