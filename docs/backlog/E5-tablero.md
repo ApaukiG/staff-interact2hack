@@ -15,7 +15,7 @@ Reglas: R11, R12, R13, R26, R27 · Estado: Prototipo
 
 **Como** administrador, **quiero** saber si otro administrador está editando una tarea, **para** no pisar sus cambios.
 
-Reglas: R17 · Estado: Pendiente
+Reglas: R17 · Estado: En spec ([07](../specs/07-bloqueo-edicion.md))
 
 - **DADO** una tarea que otro administrador está editando, **CUANDO** la veo en el tablero, **ENTONCES** muestra «En edición por …» y su botón «Editar» está deshabilitado.
 - **DADO** que el otro administrador guarda o cancela, **CUANDO** se actualiza el tablero, **ENTONCES** la tarea vuelve a poder editarse.

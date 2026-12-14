@@ -33,5 +33,5 @@ Historias de usuario por épica del PRD (`docs/prd/PRD.md` §7). Cada historia c
 | HU-14 | Finalizar la tarea | E4 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
 | HU-15 | Completar una tarea urgente | E4 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
 | HU-16 | Ver el tablero por prioridad | E5 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |
-| HU-17 | Bloqueo «En edición» entre administradores | E5 | Pendiente | — |
+| HU-17 | Bloqueo «En edición» entre administradores | E5 | En spec | [07](../specs/07-bloqueo-edicion.md) |
 | HU-18 | Ver mi historial | E6 | Prototipo, con datos reales | [03](../specs/03-supabase.md) |

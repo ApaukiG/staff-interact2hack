@@ -6,7 +6,6 @@ Atajos que se tomaron para llegar al prototipo del Avance 3 (2 de diciembre de 2
 | --- | --- | --- | --- | --- |
 | DT-04 | El prototipo del Avance 3 se construyó directo en `main`, sin specs, ramas `spec/NN-slug` ni pull requests. | No hay trazabilidad de qué se pidió, qué se verificó y quién lo revisó. | Specs retroactivas de lo construido en `docs/specs/` y, desde ahora, una rama y un PR por spec (AGENTS.md §6). | Alta |
 | DT-06 | La disponibilidad del staff es solo un rango de horas por día, igual para todo el evento. | No representa a quien solo puede el sábado. | Disponibilidad por día y franja, cuando el cliente responda A3-03. | Media |
-| DT-07 | No está el bloqueo «En edición» entre administradores (R17). | Dos administradores pueden pisar la misma tarea. | Marca de edición en la base de datos con caducidad. | Media |
 | DT-08 | «Eliminar tarea» usa la ventana de confirmación del navegador (`window.confirm`). | No sigue el DESIGN.md y no se ve igual en todos los celulares. | Diálogo propio con los tokens del sistema. | Media |
 | DT-09 | `tokens.css` tiene medidas que no están en el DESIGN.md §5 (`--icono`, `--casilla`, `--ancho-movil`, `--alto-nav`…). | El DESIGN.md deja de ser la única fuente de verdad. | Agregarlas al DESIGN.md §5 con su uso. | Media |
 | DT-10 | No hay pruebas automáticas; la verificación fue manual con capturas. | Un cambio puede romper una regla sin que nadie lo note. | Pruebas de `src/data/reglas.ts` (funciones puras) con Vitest. | Media |
@@ -27,4 +26,5 @@ Atajos que se tomaron para llegar al prototipo del Avance 3 (2 de diciembre de 2
 | DT-11 | No había recuperación ni cambio de contraseña. | Spec 06: «¿Olvidaste tu contraseña?» por correo (Gmail como SMTP) y «Cambiar contraseña» con la actual. |
 | DT-12 | La app no estaba publicada. | Despliegue en Vercel con las variables de Supabase: <https://staff-interact2hack.vercel.app>. |
 | DT-18 | La contraseña temporal quedaba en el historial del navegador por el enlace de WhatsApp y seguía vigente. | Spec 06: la temporal se cambia obligatoriamente al primer ingreso; hasta entonces la base de datos no deja ver datos, y la marca solo se quita si la contraseña cambió. Los usuarios anteriores a la spec eran de prueba. |
+| DT-07 | No estaba el bloqueo «En edición» entre administradores (R17). | Spec 07: marca de edición en la base de datos que caduca a los 90 segundos si no se renueva; la base de datos rechaza los cambios de otro administrador. Queda saldada cuando la migración `20261214000008_bloqueo_edicion.sql` esté aplicada en Supabase y el PR unido. |
 | DT-13 | La unicidad de los lugares solo se validaba en la interfaz. | Spec 03: índice único sobre el nombre normalizado (sin mayúsculas, tildes ni espacios de más). |

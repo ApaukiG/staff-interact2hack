@@ -15,6 +15,7 @@ Una spec por funcionalidad, en `docs/specs/NN-slug.md`, con su rama `spec/NN-slu
 | [04 · Gestión de usuarios](04-usuarios.md) | HU-04, HU-05, HU-06 | Hecha | #8 |
 | [05 · Mensaje con las credenciales para WhatsApp](05-mensaje-credenciales.md) | HU-04 (credenciales) | Hecha | #9 |
 | [06 · Recuperar y cambiar la contraseña](06-contrasenas.md) | HU-02, HU-03 | Hecha | #12 |
+| [07 · Bloqueo «En edición» entre administradores](07-bloqueo-edicion.md) | HU-17 | En revisión | — |
 
 ## Plantilla
 
