@@ -1,4 +1,4 @@
-import type { Estado, Lugar, Perfil, Tarea, Usuario } from './tipos'
+import type { Edicion, Estado, Lugar, Perfil, Tarea, Usuario } from './tipos'
 
 /** Minutos que faltan para el vencimiento (negativo si ya venció). */
 export const minutosRestantes = (t: Tarea, ahora: number) =>
@@ -15,6 +15,14 @@ export function estadoDe(t: Tarea, ahora: number): Estado {
 
 /** R7, R25: una tarea vencida que ya empezó solo cambia su vencimiento y sus responsables, y no se elimina. */
 export const soloReasignable = (t: Tarea, ahora: number) => estadoDe(t, ahora) === 'vencida' && !!t.iniciadaEn
+
+/** S-07-1: el formulario renueva la marca de edición cada 30 segundos; la base de datos la da por 90. */
+export const RENOVAR_EDICION_MS = 30_000
+
+/** R17: la marca de otro administrador sobre esta tarea, si sigue vigente. La propia no cuenta. */
+export function edicionDeOtro(ediciones: Edicion[], tareaId: string, yoId: string | undefined, ahora: number): Edicion | undefined {
+  return ediciones.find((e) => e.tareaId === tareaId && !!e.adminId && e.adminId !== yoId && new Date(e.hasta).getTime() > ahora)
+}
 
 /** R12: falta menos de 1 hora y no está completada. */
 export const porVencer = (t: Tarea, ahora: number) => {

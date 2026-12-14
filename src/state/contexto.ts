@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { CampoClave, CampoUsuario, DatosUsuario } from '../data/reglas'
-import type { Lugar, Tarea, Usuario } from '../data/tipos'
+import type { Edicion, Lugar, Tarea, Usuario } from '../data/tipos'
 
 /** Datos de una tarea que envía el formulario del administrador (guardar_tarea en la base de datos). */
 export interface TareaAGuardar {
@@ -28,6 +28,8 @@ export interface Contexto {
   reintentar: () => Promise<void>
   tareas: Tarea[]
   lugares: Lugar[]
+  /** R17: marcas «En edición». RLS solo se las entrega al administrador. */
+  ediciones: Edicion[]
   /** Perfiles que el usuario puede ver (RLS): el administrador, todos; el staff, él y sus compañeros de tarea. */
   usuarios: Usuario[]
   ahora: number
@@ -39,6 +41,10 @@ export interface Contexto {
   finalizar: (tareaId: string, observaciones: string) => Promise<string | undefined>
   guardarTarea: (tarea: TareaAGuardar) => Promise<string | undefined>
   eliminarTarea: (tareaId: string) => Promise<string | undefined>
+  /** R17. Toma o renueva la marca de edición. `ocupadaPor`: nombre del administrador que la tiene; `error`: no se pudo pedir. */
+  tomarEdicion: (tareaId: string) => Promise<{ ocupadaPor?: string; error?: string }>
+  /** R17, S-07-5. Suelta la marca propia al guardar o cancelar. */
+  soltarEdicion: (tareaId: string) => Promise<void>
   /** R31. Devuelve el id del lugar nuevo, o el mensaje de error. */
   agregarLugar: (nombre: string) => Promise<{ id?: string; error?: string }>
   /** R31. Devuelve el mensaje de error, si lo hay. */
