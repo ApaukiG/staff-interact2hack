@@ -1,7 +1,7 @@
 # 07 · Bloqueo «En edición» entre administradores
 
 **Estado:** En revisión
-**Rama:** `spec/07-bloqueo-edicion` · **PR:** #<número>
+**Rama:** `spec/07-bloqueo-edicion` · **PR:** #15
 **Historias:** HU-17 (`docs/backlog/E5-tablero.md`)
 
 ## 1. Historia
