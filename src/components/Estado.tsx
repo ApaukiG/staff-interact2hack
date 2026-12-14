@@ -34,3 +34,12 @@ export function MarcaTiempo({ tarea, ahora }: { tarea: Tarea; ahora: number }) {
     </>
   )
 }
+
+/** 5.1 Marca «En edición» (R17, solo escritorio): otro administrador está editando la tarea. */
+export function MarcaEdicion({ nombre, id }: { nombre: string; id?: string }) {
+  return (
+    <span id={id} className="marca m-edicion">
+      <Icono nombre="candado" clase="ic ic-chico" />En edición por {nombre}
+    </span>
+  )
+}
