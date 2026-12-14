@@ -103,3 +103,17 @@ npm run lint     # oxlint
 - **Prohibido:** leer o editar `.env` y `.env.local`; hacer push a `main` o con `--force`; `git merge` y `gh pr merge` (el merge lo hace Pedro).
 
 Los ajustes personales van en `.claude/settings.local.json`, que no se sube al repositorio.
+
+## 10. Skills, agentes y hooks
+
+El flujo de §6 está guardado en `.claude/`:
+
+| Archivo | Qué hace |
+| --- | --- |
+| `skills/siguiente-spec/SKILL.md` | `/siguiente-spec`: elige la historia, lee las fuentes, escribe la spec y crea la rama (§6.1 y §6.2) |
+| `skills/cerrar-spec/SKILL.md` | `/cerrar-spec`: verifica, pide la revisión adversarial, completa la spec y abre el PR sin merge (§6.4 a §6.6) |
+| `agents/revisor-adversarial.md` | El agente que revisa el diff contra la spec, el PRD y el DESIGN.md. Solo lee |
+| `hooks/lint-archivo.mjs` | Después de cada edición, pasa oxlint por el archivo cambiado y le devuelve al agente los errores y advertencias |
+| `hooks/antes-del-pr.mjs` | Antes de abrir un PR desde `spec/NN-slug`, lo bloquea si la spec no tiene escrita la revisión adversarial |
+
+Los hooks usan Node (el mismo del proyecto), así que funcionan igual en Windows y en Linux.
